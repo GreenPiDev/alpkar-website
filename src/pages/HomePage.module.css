@@ -1,0 +1,10 @@
+/* Ekranı kaplayan açılış bölümü, marka bandı alt kenara oturur. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: 100svh;
+  padding-block: var(--header-height) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}

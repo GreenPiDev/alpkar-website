@@ -1,0 +1,111 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+}
+
+/* Header'ın arkasını ve sayfa başlığını kaplayan fotoğraflı üst bölüm. */
+.top {
+  /* --title-em, başlığın em cinsinden genişliğidir ve PageHero tarafından ölçülür. */
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  /* Başlık fotoğrafın alt kenarına yakın durur. Header payı üstte korunur. */
+  justify-content: flex-end;
+  min-block-size: var(--hero-photo-height);
+  padding-block: var(--header-height) var(--space-sm);
+  padding-inline: var(--gutter);
+  color: var(--surface-fg);
+  /* Fotoğraf inene kadar görünen zemin. */
+  background: var(--color-accent);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Beyaz header ve başlık fotoğrafın açık bölgelerinde de okunsun. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-carbon) 55%, transparent),
+    color-mix(in srgb, var(--color-carbon) 20%, transparent)
+  );
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: var(--space-lg) var(--hero-padding-end, var(--space-md));
+  padding-inline: var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+  will-change: transform;
+}
+
+.grid {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--gutter);
+  display: none;
+  pointer-events: none;
+}
+
+.gridLine {
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.gridLine:first-child {
+  border-inline-start: 0;
+}
+
+.head {
+  position: relative;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* Başlık tek satırdır, uzun adlar genişliğe sığacak kadar küçülür. */
+.title {
+  font-family: var(--font-hero);
+  font-stretch: 105%;
+  font-size: min(var(--text-page-title), calc(100cqw / var(--title-em, 8)));
+  font-weight: 700;
+  /* İ'nin noktası ve Ç'nin çengeli harf maskesinde kesilmesin. */
+  line-height: 1.2;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+
+.content {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+}
+
+.oneColumn {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 37.5rem) {
+  .grid {
+    display: grid;
+  }
+
+  .twoColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-md);
+  }
+}

@@ -1,0 +1,85 @@
+.section {
+  overflow: clip;
+}
+
+/* İki uçta logolar zemine doğru solar. */
+.viewport {
+  overflow: clip;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--brand-fade),
+    #000 calc(100% - var(--brand-fade)),
+    transparent
+  );
+}
+
+.track {
+  display: flex;
+  inline-size: max-content;
+}
+
+.list {
+  display: flex;
+  flex: none;
+}
+
+.item {
+  position: relative;
+  flex: none;
+  inline-size: var(--brand-cell);
+  block-size: calc(var(--brand-cell) * var(--brand-cell-ratio));
+}
+
+/* Hücreler arası ince dikey çizgi, logo yüksekliğinin ortasında. */
+.item::before {
+  position: absolute;
+  inset-block: 22%;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  content: '';
+  background: var(--surface-hairline);
+}
+
+.logo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  /* Kare dosyanın boş üst ve alt payı kırpılır, logo içerikleri ortadaki şeride sığar. */
+  object-fit: cover;
+  opacity: 0.55;
+  filter: var(--surface-logo-filter);
+  user-select: none;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .logo {
+    opacity: 1;
+  }
+}
+
+/* Hareket yok: tek kopya, ortalanmış ve sarmalanan sabit dizilim. */
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    mask-image: none;
+  }
+
+  .track {
+    inline-size: auto;
+  }
+
+  .list {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .duplicate {
+    display: none;
+  }
+
+  .logo {
+    transition: none;
+  }
+}

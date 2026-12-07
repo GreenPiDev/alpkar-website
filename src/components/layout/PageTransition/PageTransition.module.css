@@ -1,0 +1,97 @@
+/*
+ * "Akım" geçişi: ortadaki hat çekilir, üst ve alt yarı hattan büyüyüp ekranı kaplar,
+ * sonra iki yarı kapı gibi ayrılır. Ek yeri görünen ekranın ortasıdır (50dvh).
+ */
+.curtain {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-page-transition);
+  /* Mobil tarayıcı çubuğu kaybolduğunda altta boşluk kalmasın. */
+  block-size: 100lvh;
+  color: var(--color-white);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  inset-block-start: calc(50dvh - var(--curtain-line) / 2);
+  inset-inline: 0;
+  block-size: var(--curtain-line);
+  background: var(--color-accent);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.panelTop,
+.panelBottom {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--color-accent);
+  will-change: transform;
+}
+
+.panelTop {
+  inset-block-start: 0;
+  /* İki yarı arasında piksel yuvarlamasından ince bir boşluk kalmasın. */
+  block-size: calc(50dvh + 1px);
+  transform-origin: center bottom;
+}
+
+.panelBottom {
+  inset-block-start: 50dvh;
+  block-size: calc(100lvh - 50dvh);
+  transform-origin: center top;
+}
+
+.content {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 100dvh;
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
+.label {
+  display: block;
+  font-family: var(--font-curtain);
+  font-size: var(--text-page-transition);
+  font-weight: var(--weight-display);
+  /* İ'nin noktası ve Ç'nin çengeli maskede kesilmesin. */
+  line-height: 1.2;
+  text-wrap: balance;
+  /* Büyük harflerin ortası ekranın ortasına (ek yerine) otursun. Değer fonttan ölçülür. */
+  transform: translateY(var(--curtain-label-shift, 0));
+}
+
+/* Harfler arasında satır kırılmasın, kırılma yalnızca kelime aralarında olur. */
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.char {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Ana sayfaya gidişte sayfa adı yerine logo maskesinden yükselir. */
+.logoMask {
+  overflow: hidden;
+}
+
+.logo {
+  display: block;
+  inline-size: var(--curtain-logo-width);
+  block-size: auto;
+  /* Kırmızı kartal vurgu renkli perdede kaybolmasın: logo tamamen beyaz çizilir. Firmadan beyaz SVG gelince kaldırılır. */
+  filter: brightness(0) invert(1);
+}

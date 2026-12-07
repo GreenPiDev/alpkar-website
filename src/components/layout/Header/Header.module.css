@@ -1,0 +1,207 @@
+.header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-header);
+  font-family: var(--font-hero);
+  color: var(--surface-fg);
+  background: transparent;
+  /* Şeffaf alan altındaki içeriğe tıklamayı engellemesin. */
+  pointer-events: none;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  block-size: var(--header-height);
+  padding-block-start: env(safe-area-inset-top);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+.logo,
+.toggle,
+.navGroup {
+  pointer-events: auto;
+}
+
+/* Geniş ekranda logo ortada, menü hemen altında durur. Mobil ve tablette logo solda, hamburger sağdadır. */
+.header[data-layout='stacked'] {
+  --logo-offset: 0px;
+  --nav-offset: 0px;
+}
+
+.header[data-layout='stacked'] .bar {
+  display: grid;
+  /* Menünün iki yarısı farklı genişlikte olabilir, bu yüzden satır bir bütün olarak ortalanır. */
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'logo logo'
+    'start end';
+  align-content: center;
+  justify-content: center;
+  justify-items: center;
+  row-gap: calc(var(--space-sm) / 2);
+  column-gap: var(--nav-gap);
+}
+
+.header[data-layout='stacked'] .logo {
+  grid-area: logo;
+}
+
+.navStart {
+  grid-area: start;
+  justify-self: end;
+}
+
+.navEnd {
+  grid-area: end;
+  justify-self: start;
+}
+
+/* Kaydırılınca: tek satır, logo ortada, menünün yarısı solda yarısı sağda. */
+.header[data-compact='true'] {
+  --logo-height: var(--logo-height-compact);
+}
+
+.header[data-compact='true'] .bar {
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'start logo end';
+  align-items: center;
+  align-content: normal;
+  column-gap: calc(var(--nav-gap) * 1.5);
+  block-size: var(--header-height-compact);
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: var(--touch-target);
+  /* Logoyu çubuğun ortasından biraz aşağı indirir, menü öğeleri yerinde kalır. */
+  position: relative;
+  inset-block-start: var(--logo-offset);
+}
+
+.toggle {
+  /* Sağdaki buton çubuk ortasından biraz yukarı alınır, logo kendi ofsetiyle ayrıdır. */
+  position: relative;
+  inset-block-start: calc(var(--nav-offset) * -1);
+}
+
+.logoImage {
+  grid-area: 1 / 1;
+  inline-size: auto;
+  block-size: var(--logo-height);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.header[data-surface='dark'] .logoForLight,
+.header[data-surface='light'] .logoForDark {
+  opacity: 0;
+}
+
+.nav {
+  /* Gruplar doğrudan .bar grid'ine yerleşir. */
+  display: contents;
+}
+
+.navGroup,
+.navList {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+.header[data-device='tabletLandscape'] {
+  --nav-gap: var(--space-sm);
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-nav);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-nav);
+  white-space: nowrap;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.55em;
+  block-size: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.roll > span {
+  grid-area: 1 / 1;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.roll > span:last-child {
+  transform: translateY(105%);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .link:hover .roll > span:first-child {
+    transform: translateY(-105%);
+  }
+
+  .link:hover .roll > span:last-child {
+    transform: translateY(0);
+  }
+}
+
+.toggle {
+  position: relative;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  margin-inline-end: -0.5rem;
+}
+
+.toggleLine {
+  position: absolute;
+  inset-block-start: calc(50% - 0.75px);
+  inset-inline-start: 0.5rem;
+  inline-size: 1.75rem;
+  block-size: 1.5px;
+  background: currentColor;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.toggleLine:first-child {
+  transform: translateY(-4px);
+}
+
+.toggleLine:last-child {
+  transform: translateY(4px);
+}
+
+.toggle[data-open='true'] .toggleLine:first-child {
+  transform: rotate(45deg);
+}
+
+.toggle[data-open='true'] .toggleLine:last-child {
+  transform: rotate(-45deg);
+}

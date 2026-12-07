@@ -1,0 +1,41 @@
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
+import { Flip } from 'gsap/Flip';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+
+gsap.registerPlugin(useGSAP, CustomEase, Flip, ScrollTrigger, SplitText);
+
+// tokens.css içindeki --ease-out ile aynı eğri.
+CustomEase.create('brandOut', '0.7, 0, 0.15, 1');
+
+export const MOTION = {
+  ease: 'brandOut',
+  fast: 0.3,
+  base: 0.45,
+  slow: 0.8,
+  stagger: 0.05,
+  // Sayfa geçişi ("Akım"): hattın çekilmesi, yarıların kapanıp açılması ve sayfa adı harfleri.
+  curtainLine: 0.3,
+  curtain: 0.6,
+  curtainLabel: 0.5,
+  curtainLabelDelay: 0.1,
+  curtainLabelStagger: 0.03,
+  curtainHold: 0.15,
+  // Harfler çıkmaya başladıktan sonra yarıların ayrılmaya başlaması.
+  curtainOpenDelay: 0.15,
+  // Perde açılmaya başlarken yeni sayfanın giriş animasyonu bu kadar bekler.
+  curtainReveal: 0.55,
+  // "Kaydır" belirtecindeki harf silindirleri.
+  scrollCueStep: 0.6,
+  scrollCueStagger: 0.065,
+  scrollCuePause: 0.55,
+  // Header'ın sayfa tepesindeki ve kaydırılmış düzeni arasındaki geçiş.
+  headerCompact: 0.6,
+  // Marka bandının akış hızı (px/sn) ve fare üzerine gelince durup yeniden hızlanma süresi.
+  brandMarqueeSpeed: 45,
+  brandMarqueeSettle: 0.8,
+} as const;
+
+export { Flip, gsap, ScrollTrigger, SplitText, useGSAP };
