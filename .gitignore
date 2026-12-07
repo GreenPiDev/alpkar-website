@@ -25,3 +25,5 @@ dist-ssr
 
 # Tasarım kaynak dosyaları (orijinal görseller, renk referansları): yerelde tutulur, repoya ve siteye girmez
 design-assets
+.vercel
+.env*

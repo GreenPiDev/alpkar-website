@@ -23,6 +23,12 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa
 
 ## Yapılanlar
 
+### Vercel yayını
+
+- Vercel projesi: `alpkar-website` (takım `green-pi1`), canlı adres https://alpkar-website.vercel.app. GitHub reposu bağlı, `main` dalına her push production deploy'u tetikler, diğer dallar preview alır.
+- `vercel.json`: framework Vite, tüm yollar `index.html`'e yeniden yazılıyor (React Router'ın `/about`, `/en/about` gibi doğrudan açılan yolları için).
+- Özel alan adı henüz bağlanmadı.
+
 ### Ana sayfa hero'su ve marka bandı
 
 - Ana sayfa artık geçici `DemoPage` değil, `HomePage` (`src/pages/HomePage.tsx`). Şimdilik tek bölümden oluşuyor: açık zeminli, ekranı kaplayan hero (`100svh`). Hero'nun alt kenarında, tabana yakın marka bandı duruyor (görünür başlığı yok, bölüm adı ekran okuyucuya `aria-label` ile verilir), üst kısmı hero içeriği için boş. Hero'da henüz `h1` yok, içerik gelince eklenmeli. `/sample` örnek sayfası `DemoPage` ile model olarak kalıyor.
