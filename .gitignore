@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Tasarım kaynak dosyaları (orijinal görseller, renk referansları): yerelde tutulur, repoya ve siteye girmez
+design-assets
