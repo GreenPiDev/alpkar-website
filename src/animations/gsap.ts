@@ -36,6 +36,11 @@ export const MOTION = {
   // Marka bandının akış hızı (px/sn) ve fare üzerine gelince durup yeniden hızlanma süresi.
   brandMarqueeSpeed: 45,
   brandMarqueeSettle: 0.8,
+  // Bandı sürükleyip bırakınca süzülme: 60 fps karesi başına hız çarpanı, durma eşiği (px/sn) ve
+  // fırlatma sayılması için son hareketle bırakma arasındaki en uzun süre (ms).
+  brandMarqueeFriction: 0.95,
+  brandMarqueeMinVelocity: 20,
+  brandMarqueeFlingWindow: 100,
 } as const;
 
 export { Flip, gsap, ScrollTrigger, SplitText, useGSAP };

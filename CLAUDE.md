@@ -2,7 +2,7 @@
 
 Enerji sektöründe faaliyet gösteren bir firmanın kurumsal web sitesi. Hedef, Awwwards seviyesinde premium bir deneyim.
 
-- **Repo:** [REPO ADRESİ] (ana dal: `main`)
+- **Repo:** https://github.com/GreenPiDev/alpkar-website (ana dal: `main`)
 - **Durum, yapılanlar, açık kararlar ve planlar:** `PROGRESS.md`. Her tamamlanan işten sonra güncellenir. Oradaki açık kararlar için varsayım yapma, kullanıcıya sor.
 
 ## Çalışma Şekli

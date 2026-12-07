@@ -5,6 +5,9 @@
 /* İki uçta logolar zemine doğru solar. */
 .viewport {
   overflow: clip;
+  /* Yatay sürükleme banda aittir, dikey hareket sayfayı kaydırmaya devam eder. */
+  touch-action: pan-y;
+  user-select: none;
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -53,8 +56,30 @@
   transition: opacity var(--duration-base) var(--ease-standard);
 }
 
+/* Aynı logonun marka renkleriyle boyanmış hali, tek renklinin tam üstünde gizli bekler. Renkler açık zemine göre olduğundan yalnızca orada açılır. */
+.colorLogo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .item:hover .logo {
+    opacity: 1;
+  }
+
+  :global([data-surface='light']) .hasColor:hover .logo {
+    opacity: 0;
+  }
+
+  :global([data-surface='light']) .hasColor:hover .colorLogo {
     opacity: 1;
   }
 }
@@ -79,7 +104,8 @@
     display: none;
   }
 
-  .logo {
+  .logo,
+  .colorLogo {
     transition: none;
   }
 }
