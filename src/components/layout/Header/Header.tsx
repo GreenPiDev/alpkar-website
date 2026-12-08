@@ -119,7 +119,7 @@ export function Header() {
   const closeMenu = () => setIsMenuOpen(false);
 
   const renderNavItem = ({ key, path, labelKey }: (typeof NAV_ITEMS)[number]) => {
-    if (key === 'products') return <ProductsMenu key={key} path={path} labelKey={labelKey} />;
+    if (key === 'products') return <ProductsMenu key={key} labelKey={labelKey} />;
     const label = t(labelKey);
     return (
       <li key={key}>

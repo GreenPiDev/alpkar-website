@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
-import { PRODUCT_GROUPS } from '../../../content/products';
+import { getProductPath, PRODUCT_GROUPS } from '../../../content/products';
 import { getLocaleFromPathname, localizePath } from '../../../i18n/locale';
 import styles from './ProductsMenu.module.css';
 
@@ -9,7 +9,6 @@ import styles from './ProductsMenu.module.css';
 const CLOSE_DELAY_MS = 160;
 
 type ProductsMenuProps = {
-  path: string;
   labelKey: 'nav.items.products';
 };
 
@@ -29,14 +28,17 @@ function ArrowIcon() {
   );
 }
 
-/** "Ürünlerimiz" menü öğesi: üzerine gelince ürün grupları açılır, alt grubu olanlar sağa yan pencere açar. */
-export function ProductsMenu({ path, labelKey }: ProductsMenuProps) {
+/**
+ * "Ürünlerimiz" menü öğesi. Kendi sayfası yoktur: üzerine gelince ürün grupları açılır,
+ * alt grubu olanlar sağa yan pencere açar. Dokunma ve klavye için düğme olarak da çalışır.
+ */
+export function ProductsMenu({ labelKey }: ProductsMenuProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const locale = getLocaleFromPathname(pathname);
   const panelId = useId();
   const rootRef = useRef<HTMLLIElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<number>(0);
   const [isOpen, setIsOpen] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -76,7 +78,7 @@ export function ProductsMenu({ path, labelKey }: ProductsMenuProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       close();
-      toggleRef.current?.focus();
+      triggerRef.current?.focus();
     };
     document.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
@@ -88,14 +90,14 @@ export function ProductsMenu({ path, labelKey }: ProductsMenuProps) {
   }, [isOpen]);
 
   const label = t(labelKey);
-  const productsPath = localizePath(path, locale);
+  const isProductRoute = pathname.includes('/products/');
 
   return (
     <li
       ref={rootRef}
       className={styles.root}
       onPointerEnter={(event) => {
-        // Dokunmatikte açma düğmesi kullanılır, fareyle üzerine gelince açılır.
+        // Dokunmatikte tıklama kullanılır, fareyle üzerine gelince açılır.
         if (event.pointerType === 'mouse') open();
       }}
       onPointerLeave={(event) => {
@@ -105,50 +107,45 @@ export function ProductsMenu({ path, labelKey }: ProductsMenuProps) {
         if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      <div className={styles.trigger}>
-        <NavLink className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`} to={productsPath}>
-          <span className={styles.roll}>
-            <span>{label}</span>
-            <span aria-hidden="true">{label}</span>
-          </span>
-        </NavLink>
-        <button
-          ref={toggleRef}
-          type="button"
-          className={styles.toggle}
-          aria-expanded={isOpen}
-          aria-controls={panelId}
-          aria-label={t('nav.productsMenu.label')}
-          onClick={() => (isOpen ? close() : open())}
-        >
-          <ChevronIcon />
-        </button>
-      </div>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`${styles.link} ${isProductRoute ? styles.active : ''}`}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={() => (isOpen ? close() : open())}
+      >
+        <span className={styles.roll}>
+          <span>{label}</span>
+          <span aria-hidden="true">{label}</span>
+        </span>
+        <ChevronIcon />
+      </button>
 
       <div id={panelId} className={styles.dropdown} data-open={isOpen} inert={!isOpen} data-lenis-prevent>
         <ul className={styles.panel} aria-label={t('nav.productsMenu.label')}>
-          {PRODUCT_GROUPS.map(({ key, slug, labelKey: groupLabelKey, children }, index) => {
-            const hasChildren = children.length > 0;
-            const isActive = activeKey === key;
+          {PRODUCT_GROUPS.map((group, index) => {
+            const hasChildren = group.children.length > 0;
+            const isActive = activeKey === group.key;
             return (
               <li
-                key={key}
+                key={group.key}
                 className={styles.item}
                 style={{ '--index': index } as React.CSSProperties}
-                onPointerEnter={() => setActiveKey(hasChildren ? key : null)}
-                onFocus={() => setActiveKey(hasChildren ? key : null)}
+                onPointerEnter={() => setActiveKey(hasChildren ? group.key : null)}
+                onFocus={() => setActiveKey(hasChildren ? group.key : null)}
               >
-                <NavLink className={styles.groupLink} to={`${productsPath}#${slug}`} data-active={isActive}>
-                  <span>{t(groupLabelKey)}</span>
+                <NavLink className={styles.groupLink} to={localizePath(getProductPath(group), locale)} data-active={isActive}>
+                  <span>{t(group.labelKey)}</span>
                   {hasChildren && <ArrowIcon />}
                 </NavLink>
 
                 {hasChildren && (
                   <ul className={styles.flyout} data-open={isOpen && isActive} inert={!(isOpen && isActive)}>
-                    {children.map(({ key: childKey, slug: childSlug, labelKey: childLabelKey }, childIndex) => (
-                      <li key={childKey} style={{ '--index': childIndex } as React.CSSProperties}>
-                        <NavLink className={styles.childLink} to={`${productsPath}#${childSlug}`}>
-                          {t(childLabelKey)}
+                    {group.children.map((child, childIndex) => (
+                      <li key={child.key} style={{ '--index': childIndex } as React.CSSProperties}>
+                        <NavLink className={styles.childLink} to={localizePath(getProductPath(group, child), locale)}>
+                          {t(child.labelKey)}
                         </NavLink>
                       </li>
                     ))}

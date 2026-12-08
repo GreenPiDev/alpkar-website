@@ -7,6 +7,7 @@ import { REDUCED_MOTION_QUERY } from '../../../hooks/useDevice';
 import { getLocaleFromPathname, localizePath } from '../../../i18n/locale';
 import { LanguageSwitch } from './LanguageSwitch';
 import styles from './MobileMenu.module.css';
+import { MobileProducts } from './MobileProducts';
 
 type MobileMenuProps = {
   id: string;
@@ -69,20 +70,24 @@ export function MobileMenu({ id, isOpen, onNavigate, onCoverChange }: MobileMenu
     <div id={id} ref={rootRef} className={styles.menu} data-surface="dark" data-lenis-prevent>
       <nav aria-label={t('nav.label')}>
         <ul className={styles.list}>
-          {NAV_ITEMS.map(({ key, path, labelKey }) => (
-            <li key={key} className={styles.item}>
-              <NavLink
-                className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
-                to={localizePath(path, locale)}
-                end={path === '/'}
-                onClick={onNavigate}
-              >
-                <span className={styles.reveal} data-menu-reveal>
-                  {t(labelKey)}
-                </span>
-              </NavLink>
-            </li>
-          ))}
+          {NAV_ITEMS.map(({ key, path, labelKey }) =>
+            key === 'products' ? (
+              <MobileProducts key={key} labelKey={labelKey} onNavigate={onNavigate} />
+            ) : (
+              <li key={key} className={styles.item}>
+                <NavLink
+                  className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
+                  to={localizePath(path, locale)}
+                  end={path === '/'}
+                  onClick={onNavigate}
+                >
+                  <span className={styles.reveal} data-menu-reveal>
+                    {t(labelKey)}
+                  </span>
+                </NavLink>
+              </li>
+            ),
+          )}
         </ul>
 
         {SHOW_SAMPLE_PAGES && (

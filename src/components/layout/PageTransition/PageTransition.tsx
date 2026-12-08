@@ -4,6 +4,7 @@ import { type BlockerFunction, NavigationType, useBlocker } from 'react-router';
 import { gsap, MOTION, useGSAP } from '../../../animations/gsap';
 import { LOGO_FOR_DARK, LOGO_HEIGHT, LOGO_WIDTH } from '../../../content/brand';
 import { NAV_ITEMS, SAMPLE_NAV_ITEMS } from '../../../content/navigation';
+import { getProductLabelKey } from '../../../content/products';
 import { REDUCED_MOTION_QUERY } from '../../../hooks/useDevice';
 import { getLocaleFromPathname, stripLocale } from '../../../i18n/locale';
 import styles from './PageTransition.module.css';
@@ -195,10 +196,9 @@ export function PageTransition() {
   const targetItem = [...NAV_ITEMS, ...SAMPLE_NAV_ITEMS].find(({ path }) => path === targetRoute);
   // Ana sayfaya dönüşte sayfa adı yerine logo görünür.
   const isHome = targetRoute === '/';
-  const label =
-    targetItem && targetItem.path !== '/'
-      ? i18n.getFixedT(locale)(targetItem.labelKey).toLocaleUpperCase(locale)
-      : '';
+  const productLabelKey = getProductLabelKey(targetRoute);
+  const labelKey = productLabelKey ?? (targetItem && targetItem.path !== '/' ? targetItem.labelKey : null);
+  const label = labelKey ? i18n.getFixedT(locale)(labelKey).toLocaleUpperCase(locale) : '';
 
   return (
     <div ref={rootRef} className={styles.curtain} aria-hidden="true">

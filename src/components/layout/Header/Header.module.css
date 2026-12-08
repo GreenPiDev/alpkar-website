@@ -92,6 +92,11 @@
   inset-block-start: calc(var(--nav-offset) * -1);
 }
 
+/* Mobil ve tablette logo ile hamburger aynı hizada durur: ikisi de aynı miktar aşağı kayar. */
+.header[data-layout='inline'] .toggle {
+  inset-block-start: var(--logo-offset);
+}
+
 .logoImage {
   grid-area: 1 / 1;
   inline-size: auto;

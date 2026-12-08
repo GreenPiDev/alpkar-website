@@ -17,7 +17,18 @@ async function loadKnowledgePage() {
 
 // Ana sayfa kendi hero'suyla başlar (PageHero kullanmaz). Yazılmış sayfalar lazy yüklenir,
 // henüz yazılmamış sayfalar başlıklı hero ve test bölümlerini gösterir.
-const mainRoutes: RouteObject[] = NAV_ITEMS.map(({ path, labelKey }) => {
+async function loadProductPage() {
+  const { ProductPage } = await import('./pages/ProductPage');
+  return { Component: ProductPage };
+}
+
+// "Ürünlerimiz" bir sayfa değildir: ürün sayfaları `/products/:slug` ve `/products/:slug/:childSlug` adreslerindedir.
+const productRoutes: RouteObject[] = [
+  { path: 'products/:slug', lazy: loadProductPage },
+  { path: 'products/:slug/:childSlug', lazy: loadProductPage },
+];
+
+const mainRoutes: RouteObject[] = NAV_ITEMS.filter(({ key }) => key !== 'products').map(({ path, labelKey }) => {
   if (path === '/') return { index: true, element: <HomePage /> };
   if (path === '/contact') return { path: path.slice(1), lazy: loadContactPage };
   return { path: path.slice(1), element: <SectionPage labelKey={labelKey} /> };
@@ -32,7 +43,7 @@ const sampleRoutes: RouteObject[] = SHOW_SAMPLE_PAGES
     })
   : [];
 
-const pageRoutes: RouteObject[] = [...mainRoutes, ...sampleRoutes];
+const pageRoutes: RouteObject[] = [...mainRoutes, ...productRoutes, ...sampleRoutes];
 
 // Header tek layout'ta durur, dil değişse de yeniden oluşturulmaz.
 export const router = createBrowserRouter([

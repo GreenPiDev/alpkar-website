@@ -1,0 +1,119 @@
+/* Ana satır: bağlantı solda, açma düğmesi sağda. Düğme satırın yazı boyutundan bağımsız 44 px'tir. */
+.groupRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.rowButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  inline-size: 100%;
+  text-align: start;
+}
+
+.rowButton .chevron {
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  flex-shrink: 0;
+}
+
+.rowButton[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.toggle {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  margin-inline-end: -0.5rem;
+}
+
+.chevron {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* Akordeon: satır yüksekliği 0fr → 1fr ile açılır, içerik ayrıca yükselerek belirir. */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--duration-base);
+}
+
+.collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.groups,
+.children {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.groups {
+  padding-inline-start: var(--space-sm);
+  border-inline-start: 1px solid var(--surface-hairline);
+  margin-block: 0.5rem;
+}
+
+.group {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.collapse[data-open='true'] > .groups > .group {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: calc(var(--index) * 25ms + 80ms);
+}
+
+.groupLink,
+.childLink {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-block-size: var(--touch-target);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-nav);
+}
+
+.groupLink {
+  font-size: clamp(1.125rem, 4.6vw, 1.5rem);
+}
+
+.children {
+  padding-inline-start: var(--space-sm);
+}
+
+.childLink {
+  font-size: clamp(1rem, 3.9vw, 1.25rem);
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse,
+  .group,
+  .chevron {
+    transition: none;
+  }
+}

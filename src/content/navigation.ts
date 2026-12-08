@@ -5,6 +5,7 @@ export const NAV_ITEMS = [
   { key: 'home', path: '/', labelKey: 'nav.items.home' },
   { key: 'corporate', path: '/corporate', labelKey: 'nav.items.corporate' },
   { key: 'services', path: '/services', labelKey: 'nav.items.services' },
+  // Sayfası yoktur: yol, ürün adreslerinin kökü olarak kullanılır (bkz. content/products.ts).
   { key: 'products', path: '/products', labelKey: 'nav.items.products' },
   { key: 'references', path: '/references', labelKey: 'nav.items.references' },
   { key: 'contact', path: '/contact', labelKey: 'nav.items.contact' },

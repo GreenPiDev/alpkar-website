@@ -3,15 +3,11 @@
   pointer-events: auto;
 }
 
-.trigger {
-  display: inline-flex;
-  align-items: center;
-}
-
 .link {
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 0.3em;
   min-block-size: var(--touch-target);
   font-size: var(--text-nav);
   font-weight: var(--weight-medium);
@@ -51,22 +47,13 @@
   transform: translateY(105%);
 }
 
-/* Açma düğmesi: dokunmatik ve klavye için, 44 px dokunma alanı. */
-.toggle {
-  display: inline-grid;
-  place-items: center;
-  inline-size: var(--touch-target);
-  block-size: var(--touch-target);
-  margin-inline-start: -0.6rem;
-}
-
 .chevron {
   inline-size: 1.1em;
   block-size: 1.1em;
   transition: transform var(--duration-base) var(--ease-out);
 }
 
-.toggle[aria-expanded='true'] .chevron {
+.link[aria-expanded='true'] .chevron {
   transform: rotate(180deg);
 }
 
