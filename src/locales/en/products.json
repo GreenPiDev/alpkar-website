@@ -1,7 +1,16 @@
 {
   "pages": {
     "transformers": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we offer transformer solutions for energy distribution networks and facilities. Transformers raise or lower the voltage level of electrical energy as required and are core components of transmission and distribution."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can browse our product groups below and contact us for the solution that suits your project."
+        }
+      ]
     },
     "distributionTransformers": {
       "blocks": [
@@ -75,7 +84,16 @@
       ]
     },
     "modularCells": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we offer modular cell solutions for medium voltage distribution systems. Modular cells combine switching, measurement and protection functions, allowing energy distribution to be carried out safely and under control."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can browse our product groups, divided by insulation medium, below."
+        }
+      ]
     },
     "gasInsulatedCells": {
       "blocks": [
@@ -304,7 +322,16 @@
       ]
     },
     "kiosks": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we offer kiosk solutions for transformer and distribution substations. Kiosks are enclosed structures that protect the transformer, medium voltage cells and low voltage panels from external factors and are easy to install and operate."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can browse our product groups, divided by construction material, below."
+        }
+      ]
     },
     "monoblockKiosks": {
       "blocks": [
@@ -622,6 +649,14 @@
     "cables": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we supply cables for energy transmission and distribution projects. Cables are fundamental parts of the infrastructure that carries electrical energy safely from the point of generation to the point of consumption."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can contact us to choose cables suited to your project's voltage level and operating conditions."
+        },
+        {
           "type": "image",
           "src": "/products/cables/kablolar-gorseller2.webp",
           "alt": "",
@@ -630,7 +665,16 @@
       ]
     },
     "cableAccessories": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we supply the cable accessories used at the connection and termination points of power cables. Cable accessories help connect cables to one another and to network equipment safely and continuously."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can contact us to choose accessories suited to your cable type and voltage level."
+        }
+      ]
     },
     "panels": {
       "blocks": [
@@ -861,7 +905,16 @@
       ]
     },
     "safetyProtection": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we offer protection products for the safety of personnel and equipment in energy facilities. This group covers electrical safety equipment and earthing and lightning protection products."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can browse our sub-product groups below."
+        }
+      ]
     },
     "electricalSafety": {
       "blocks": [
@@ -1010,6 +1063,14 @@
     "earthingLightning": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we offer earthing and lightning protection products for energy facilities. These products help conduct fault and lightning currents safely to earth, protecting people and equipment."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can contact us to choose products that suit your project."
+        },
+        {
           "type": "heading",
           "level": 5,
           "text": "<strong>Hot-Dip Galvanized Conductors, Electrodes, Distribution Clamps, Copper Electrodes</strong>"
@@ -1025,6 +1086,14 @@
     "conductors": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we supply conductors for energy transmission and distribution lines. Conductors are the basic elements used to carry electrical energy along the lines."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can contact us to choose conductors that suit your project's requirements."
+        },
+        {
           "type": "image",
           "src": "/products/conductors/iletkenler-gorseller-1.webp",
           "alt": "",
@@ -1035,6 +1104,14 @@
     "instrumentTransformers": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we supply current and voltage transformers. These devices convert high current and voltage values to levels that measurement and protection systems can handle safely."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can contact us to choose products that suit your project's measurement and protection requirements."
+        },
+        {
           "type": "image",
           "src": "/products/current-and-voltage-transformers/akim-ve-gerilim-transformatorleri.webp",
           "alt": "",
@@ -1044,6 +1121,14 @@
     },
     "batteryRectifier": {
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "At ALPKAR ENERJİ, we offer battery and rectifier group products. Battery and rectifier systems keep protection, control and communication circuits in switchgear and transformer substations running during grid outages."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can contact us to choose a system that suits your project's requirements."
+        },
         {
           "type": "image",
           "src": "/products/battery-rectifier-group/aku-redresor-grubu.webp",

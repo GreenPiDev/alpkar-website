@@ -1,7 +1,16 @@
 {
   "pages": {
     "transformers": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak enerji dağıtım şebekeleri ve tesisler için transformatör çözümleri sunuyoruz. Transformatörler, elektrik enerjisinin gerilim seviyesini ihtiyaca göre yükselten veya düşüren, iletim ve dağıtımın temel bileşenleridir."
+        },
+        {
+          "type": "paragraph",
+          "text": "Ürün gruplarımızı aşağıdan inceleyebilir, projenize uygun çözüm için bizimle iletişime geçebilirsiniz."
+        }
+      ]
     },
     "distributionTransformers": {
       "blocks": [
@@ -75,7 +84,16 @@
       ]
     },
     "modularCells": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak orta gerilim dağıtım sistemleri için modüler hücre çözümleri sunuyoruz. Modüler hücreler; anahtarlama, ölçme ve koruma işlevlerini bir arada barındırarak enerji dağıtımının güvenli ve kontrollü yapılmasını sağlar."
+        },
+        {
+          "type": "paragraph",
+          "text": "Yalıtım ortamına göre ayrılan ürün gruplarımızı aşağıdan inceleyebilirsiniz."
+        }
+      ]
     },
     "gasInsulatedCells": {
       "blocks": [
@@ -304,7 +322,16 @@
       ]
     },
     "kiosks": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak trafo ve dağıtım merkezleri için köşk çözümleri sunuyoruz. Köşkler; transformatör, orta gerilim hücreleri ve alçak gerilim panolarını dış etkenlerden koruyan, kurulumu ve işletmesi kolay kapalı yapılardır."
+        },
+        {
+          "type": "paragraph",
+          "text": "Yapım malzemesine göre ayrılan ürün gruplarımızı aşağıdan inceleyebilirsiniz."
+        }
+      ]
     },
     "monoblockKiosks": {
       "blocks": [
@@ -622,6 +649,14 @@
     "cables": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak enerji iletim ve dağıtım projeleri için kablo tedariki sağlıyoruz. Kablolar, elektrik enerjisinin üretim noktasından tüketim noktasına güvenle taşınmasını sağlayan altyapının temel parçalarıdır."
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenizin gerilim seviyesine ve kullanım koşullarına uygun kablo seçimi için bizimle iletişime geçebilirsiniz."
+        },
+        {
           "type": "image",
           "src": "/products/cables/kablolar-gorseller2.webp",
           "alt": "",
@@ -630,7 +665,16 @@
       ]
     },
     "cableAccessories": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak enerji kablolarının bağlantı ve sonlandırma noktalarında kullanılan kablo ekipmanlarını tedarik ediyoruz. Kablo ekipmanları, kabloların birbirine ve şebeke cihazlarına güvenli ve sürekli biçimde bağlanmasına yardımcı olur."
+        },
+        {
+          "type": "paragraph",
+          "text": "Kablo tipinize ve gerilim seviyenize uygun ekipman seçimi için bizimle iletişime geçebilirsiniz."
+        }
+      ]
     },
     "panels": {
       "blocks": [
@@ -861,7 +905,16 @@
       ]
     },
     "safetyProtection": {
-      "blocks": []
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak enerji tesislerinde çalışan personelin ve ekipmanın güvenliği için koruma ürünleri sunuyoruz. Bu grup; elektriksel güvenlik malzemelerini ve topraklama ile yıldırımdan korunma ürünlerini kapsar."
+        },
+        {
+          "type": "paragraph",
+          "text": "Alt ürün gruplarımızı aşağıdan inceleyebilirsiniz."
+        }
+      ]
     },
     "electricalSafety": {
       "blocks": [
@@ -1010,6 +1063,14 @@
     "earthingLightning": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak enerji tesisleri için topraklama ve yıldırımdan korunma ürünleri sunuyoruz. Bu ürünler, arıza ve yıldırım akımlarının güvenle toprağa iletilmesine yardımcı olarak insanı ve ekipmanı korur."
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenize uygun ürün seçimi için bizimle iletişime geçebilirsiniz."
+        },
+        {
           "type": "heading",
           "level": 5,
           "text": "<strong>Sıcak Daldırma Galvanizli İletkenler, Elektrodlar, Dağıtım Klemensleri, Bakır Elektrodlar</strong>"
@@ -1025,6 +1086,14 @@
     "conductors": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak enerji iletim ve dağıtım hatları için iletken tedariki sağlıyoruz. İletkenler, elektrik enerjisinin hatlar boyunca taşınmasında kullanılan temel elemanlardır."
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenizin gereksinimlerine uygun iletken seçimi için bizimle iletişime geçebilirsiniz."
+        },
+        {
           "type": "image",
           "src": "/products/conductors/iletkenler-gorseller-1.webp",
           "alt": "",
@@ -1035,6 +1104,14 @@
     "instrumentTransformers": {
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak akım ve gerilim transformatörleri tedarik ediyoruz. Bu cihazlar, yüksek akım ve gerilim değerlerini ölçü ve koruma sistemlerinin güvenle işleyebileceği seviyelere dönüştürür."
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenizin ölçü ve koruma gereksinimlerine uygun ürün seçimi için bizimle iletişime geçebilirsiniz."
+        },
+        {
           "type": "image",
           "src": "/products/current-and-voltage-transformers/akim-ve-gerilim-transformatorleri.webp",
           "alt": "",
@@ -1044,6 +1121,14 @@
     },
     "batteryRectifier": {
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak akü ve redresör grubu ürünleri sunuyoruz. Akü ve redresör sistemleri, şalt ve trafo merkezlerinde koruma, kumanda ve haberleşme devrelerinin şebeke kesintilerinde de çalışmaya devam etmesini sağlar."
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenizin gereksinimlerine uygun sistem seçimi için bizimle iletişime geçebilirsiniz."
+        },
         {
           "type": "image",
           "src": "/products/battery-rectifier-group/aku-redresor-grubu.webp",
