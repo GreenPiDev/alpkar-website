@@ -86,6 +86,39 @@
   line-height: 1.45;
 }
 
+/* Küçük boy: uzun onay metinleri. Kutu görsel olarak küçülür, dokunma alanı 44 px kalır. */
+.compact {
+  --checkbox-box: 1.5rem;
+
+  grid-template-columns: var(--touch-target) minmax(0, 1fr);
+  padding-block: var(--space-sm) 0;
+  border-block-start: 0;
+}
+
+.compact .box {
+  justify-self: center;
+  margin-block-start: calc((var(--touch-target) - var(--checkbox-box)) / 2);
+  inline-size: var(--checkbox-box);
+  block-size: var(--checkbox-box);
+}
+
+.compact .box::after {
+  inset: 0.25rem;
+}
+
+.compact .label {
+  font-size: var(--text-checkbox-description);
+  font-weight: var(--weight-regular);
+  line-height: 1.45;
+  letter-spacing: 0;
+  /* İlk satır kutunun ortasına hizalanır. */
+  padding-block-start: calc((var(--touch-target) - 1lh) / 2);
+}
+
+.compact .input:checked ~ .copy {
+  opacity: 1;
+}
+
 /* Dar ekranda işaret yer kaplamasın diye yalnızca daha geniş ekranlarda görünür. */
 @media (min-width: 37.5rem) {
   .withMarker {

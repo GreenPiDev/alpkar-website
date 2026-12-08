@@ -5,15 +5,23 @@ import { DemoPage } from './pages/DemoPage';
 import { HomePage } from './pages/HomePage';
 import { SectionPage } from './pages/SectionPage';
 
+async function loadContactPage() {
+  const { ContactPage } = await import('./pages/ContactPage');
+  return { Component: ContactPage };
+}
+
 async function loadKnowledgePage() {
   const { KnowledgePage } = await import('./pages/KnowledgePage');
   return { Component: KnowledgePage };
 }
 
-// Ana sayfa kendi hero'suyla başlar (PageHero kullanmaz), henüz yazılmamış sayfalar başlıklı hero ve test bölümlerini gösterir.
-const mainRoutes: RouteObject[] = NAV_ITEMS.map(({ path, labelKey }) =>
-  path === '/' ? { index: true, element: <HomePage /> } : { path: path.slice(1), element: <SectionPage labelKey={labelKey} /> },
-);
+// Ana sayfa kendi hero'suyla başlar (PageHero kullanmaz). Yazılmış sayfalar lazy yüklenir,
+// henüz yazılmamış sayfalar başlıklı hero ve test bölümlerini gösterir.
+const mainRoutes: RouteObject[] = NAV_ITEMS.map(({ path, labelKey }) => {
+  if (path === '/') return { index: true, element: <HomePage /> };
+  if (path === '/contact') return { path: path.slice(1), lazy: loadContactPage };
+  return { path: path.slice(1), element: <SectionPage labelKey={labelKey} /> };
+});
 
 // Örnek sayfalar yalnızca geliştirmede vardır, yayın paketine girmez.
 const sampleRoutes: RouteObject[] = SHOW_SAMPLE_PAGES

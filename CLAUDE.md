@@ -2,6 +2,16 @@
 
 Enerji sektöründe faaliyet gösteren bir firmanın kurumsal web sitesi. Hedef, Awwwards seviyesinde premium bir deneyim.
 
+## Kalite Çıtası
+
+Bu, yüksek bütçeli, ısmarlama bir kurumsal sitedir ve ödenen parayı her sayfada hak etmelidir. Her iş bu soruyla ölçülür: "Bu bölüm bir ajansın vitrininde durabilir mi?"
+
+- Hazır şablon veya "yeterince iyi" çözüm kabul edilmez. Hızlı ile özenli arasında seçim varsa özenli olan seçilir.
+- Her bölümün bir fikri olur: tipografi, düzen ve hareket o fikre hizmet eder, süs için eklenmez.
+- Etkileşimin tüm durumları tasarlanır: boş, odak, hover, yükleniyor, hata, başarı. Varsayılan tarayıcı görünümü kalmaz.
+- Ayrıntı işçiliği görünür olmalı: hizalar, satır kırılmaları, boşluk ritmi, iki dilde metin uzunluğu, mikro etkileşimler.
+- Kurumsal ciddiyet korunur: gösterişli ama abartısız, güven veren, okunaklı.
+
 - **Repo:** https://github.com/GreenPiDev/alpkar-website (ana dal: `main`)
 - **Durum, yapılanlar, açık kararlar ve planlar:** `PROGRESS.md`. Her tamamlanan işten sonra güncellenir. Oradaki açık kararlar için varsayım yapma, kullanıcıya sor.
 
@@ -17,7 +27,7 @@ Enerji sektöründe faaliyet gösteren bir firmanın kurumsal web sitesi. Hedef,
 
 ## Teknoloji
 
-React, Vite, TypeScript (`strict`), GSAP + `@gsap/react`, Lenis, React Router, i18next + react-i18next, CSS Modules + CSS değişkenleri, Geist Variable, sayfa geçişi perdesindeki yazı için Playfair Display (`--font-curtain`), başlık yan yazıları için Big Shoulders Stencil (`--font-transition`). Formlar için `react-hook-form` + `zod`. 3D yalnızca gerçekten değer katan bir an için ve lazy load ile kullanılır.
+React, Vite, TypeScript (`strict`), GSAP + `@gsap/react`, Lenis, React Router, i18next + react-i18next, CSS Modules + CSS değişkenleri, Geist Variable, sayfa geçişi perdesindeki yazı için Playfair Display (`--font-curtain`), başlık yan yazıları için Big Shoulders Stencil (`--font-transition`). Formlar için `react-hook-form` + `zod` (`zod/mini`, şema tarayıcı ve sunucuda ortak: `src/forms/`). Sunucu tarafı Vercel fonksiyonlarıdır (`api/`), e-posta Resend REST API ile gönderilir. Harita, Google Haritalar'ın anahtarsız gömme iframe'idir (yalnızca görsel, CSS filtreyle renklendirilir), harita kütüphanesi eklenmez. 3D yalnızca gerçekten değer katan bir an için ve lazy load ile kullanılır.
 
 ## Kod Kuralları
 

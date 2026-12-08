@@ -1,0 +1,192 @@
+/* Harita kutusu. Boyutunu yerleştiren bileşen verir. */
+.map {
+  --inset: clamp(0.75rem, 1.6vw, 1.5rem);
+  /* Google'ın sol üstteki adres kartı kırpılır, alttaki atfı görünür kalır. */
+  --map-crop: 9rem;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-paper) 94%, var(--color-black));
+}
+
+/* Kâğıt zemine uyan sıcak tonlu gri harita. Yüklenince belirir. */
+.frame {
+  position: absolute;
+  inset-block-start: calc(var(--map-crop) * -1);
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: calc(100% + var(--map-crop));
+  pointer-events: none;
+  border: 0;
+  filter: grayscale(1) sepia(0.18) contrast(0.92) brightness(1.04);
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.map[data-loaded='true'] .frame {
+  opacity: 1;
+}
+
+/* Harita konumu kırpılmış çerçevenin ortasına koyar: görünen alanın ortasından kırpma payının yarısı kadar yukarı. */
+.pin {
+  position: absolute;
+  inset-block-start: calc(50% - var(--map-crop) / 2);
+  inset-inline-start: 50%;
+  z-index: 1;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+
+.pulse,
+.core {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.core {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-white);
+}
+
+.pulse {
+  inline-size: 4rem;
+  block-size: 4rem;
+  border: 2px solid var(--color-accent);
+  opacity: 0;
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Adres kartı: sol alt köşede koyu zeminli. Header zemin algısını şaşırtmasın diye `data-surface` taşımaz, renkleri burada verilir. */
+.card {
+  --card-hairline: color-mix(in srgb, var(--color-white) 16%, transparent);
+
+  position: absolute;
+  inset-block-end: var(--inset);
+  inset-inline-start: var(--inset);
+  z-index: 2;
+  display: grid;
+  gap: 0.75rem;
+  inline-size: min(22rem, calc(100% - 2 * var(--inset)));
+  padding: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  color: var(--color-white);
+  background: var(--color-carbon);
+}
+
+.cardLabel {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: var(--text-contact-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: color-mix(in srgb, currentColor 64%, transparent);
+}
+
+.cardPin {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-contact-field);
+  font-weight: var(--weight-display);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.cardAddress {
+  display: grid;
+  font-size: var(--text-contact-label);
+  font-style: normal;
+  line-height: 1.55;
+  color: color-mix(in srgb, currentColor 78%, transparent);
+}
+
+.cardLine {
+  display: block;
+}
+
+.cardLinks {
+  display: grid;
+  margin-block-start: 0.25rem;
+  border-block-end: 1px solid var(--card-hairline);
+}
+
+.cardLink {
+  --roll-hover-color: var(--color-accent);
+
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-contact-label);
+  font-weight: var(--weight-medium);
+  border-block-start: 1px solid var(--card-hairline);
+}
+
+.cardLink:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Giriş örtüsü. Varsayılanı kapalıdır, hareket azaltıldığında haritayı örtmez. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-paper);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: ripple var(--duration-pulse) var(--ease-standard) infinite;
+  }
+
+  .pulse + .pulse {
+    animation-delay: calc(var(--duration-pulse) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+
+  .pulse:first-child {
+    opacity: 0.5;
+    transform: scale(0.6);
+  }
+}

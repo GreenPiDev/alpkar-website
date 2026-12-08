@@ -2,7 +2,7 @@
 
 ## Durum
 
-Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa başlıklı hero, bölüm rayı, çok dil altyapısı, özel imleç ve scrollbar hazır. Bilgi merkezi sayfası örnek içerikle hazır, diğer sayfaların içerikleri yok.
+Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa başlıklı hero, bölüm rayı, çok dil altyapısı, özel imleç ve scrollbar hazır. Bilgi merkezi sayfası örnek içerikle hazır. İletişim sayfası gerçek içerik ve çalışan formla hazır, diğer sayfaların içerikleri yok.
 
 ## Yeni Projeye Başlarken
 
@@ -22,6 +22,21 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa
 Şablondan kalan sayfalar `/sample` ön ekiyle (`/sample`, `/sample/about`, `/sample/services`, `/sample/projects`, `/sample/contact`, `/sample/knowledge-center`) duruyor, yeni sayfalara model olarak kullanılacak. Header'da "Tüm Butonlar" açılır listesinden (mobilde menü altından) erişilir. Yalnızca geliştirme ortamında görünür: `SHOW_SAMPLE_PAGES = import.meta.env.DEV` (`src/content/navigation.ts`). İşleri bitince silinecekler: `SAMPLE_NAV_ITEMS`, `SampleMenu` bileşeni, `nav.sampleItems` ve `nav.sampleMenu` çevirileri, `router.tsx` içindeki `sampleRoutes`, `KnowledgePage` ve `components/knowledge/`.
 
 ## Yapılanlar
+
+### İletişim sayfası (`/contact`, `/en/contact`)
+
+- `src/pages/ContactPage.tsx`, rota lazy yükleniyor. Metinler ayrı `contact` çeviri paketinde (`src/locales/{tr,en}/contact.json`), sayfayla birlikte iniyor. Bilgiler `src/content/contact.ts` içinde, kaynak firmanın mevcut sitesi.
+- **Sayfa en çok iki bölümdür (kullanıcı kararı, Aralık 2026):** hero'nun içeriği olarak kanallar ve harita, ardından form.
+- **İlk bölüm (`ContactIntro`, hero içeriği):** `PageHero` tek kolon. Geniş ekranda solda çağrı cümlesi, telefon, e-posta, adres, sosyal medya (Instagram, LinkedIn) ve forma inen bağlantı; sağda sayfa kenarına yaslı, hero'nun altına kadar inen harita. Dar ekranda alt alta, harita kenardan kenara. Satırlar maskeden çıkar, ayırıcı çizgiler soldan çizilir, haritanın üstündeki örtü soldan sağa çekilir. Forma inen bağlantı Lenis ile kayar ve odağı formun başlığına taşır.
+- **Harita (`ContactMap`):** ergu projesindeki yöntem (kullanıcı kararı, Aralık 2026): Google Haritalar'ın anahtarsız gömme adresi (`getMapEmbedUrl`, koordinat ve aktif dil), CSS filtresiyle kâğıt zemine uyan sıcak gri tonlar, Google'ın üstteki adres kartı kırpılır, alttaki atıf görünür kalır. Harita yalnızca görseldir (`pointer-events: none`, odak almaz), çünkü yumuşak scroll ve özel imleç iframe içinde çalışmaz. Konumda vurgu renginde atan halkalar, sol altta koyu adres kartı (firma adı, adres, Google ve Apple Haritalar bağlantıları). Harita yüklenince belirir, giriş örtüsü soldan sağa çekilir. Not: Google iframe'i çerez bırakabilir, KVKK aydınlatma/çerez metninde belirtilmeli. İlk deneme MapLibre + OpenFreeMap idi, harita görünmediği için kaldırıldı.
+- **Form (`ContactForm`, koyu zemin):** geniş ekranda solda yapışık başlık. Konu seçimi (firmanın dört hizmet başlığı ve "Diğer"), ad soyad, firma (isteğe bağlı), e-posta, telefon (isteğe bağlı), mesaj (karakter sayacı, aktif dile göre sayı biçimi), KVKK onayı ve açılır aydınlatma metni. Hatalar alandan çıkınca gösterilir, `aria-invalid` ve `aria-describedby` bağlı. Gönderirken ilerleme çizgisi, hata durumunda telefona yönlendiren uyarı, başarıda teşekkür ekranı ve odak yönetimi var. Bot tuzağı alanı var.
+- **Sunucu:** `api/contact.ts` (Vercel fonksiyonu, Web `fetch` imzası). İsteği `src/forms/contactSchema.ts` içindeki ortak şemayla yeniden doğrular, Resend REST API ile firmaya düz metin e-posta gönderir (SDK yok). "Yanıtla" düğmesi formu dolduran kişiye gider, `Idempotency-Key` ile aynı gönderim iki kez e-posta olmaz. Veri saklanmaz. Fonksiyonun tip kontrolü `tsconfig.api.json` ile yapılır. `vercel.json` yönlendirmesi `/api/` yolunu dışarıda bırakır.
+- **Ortam değişkenleri (Vercel'de tanımlanmalı):** `RESEND_API_KEY`, `CONTACT_TO_EMAIL` (virgülle birden fazla), `CONTACT_FROM_EMAIL` (Resend'de doğrulanmış alan adından, örn. `Alpkar Enerji <form@alanadi.com.tr>`). Tanımlı değilken form "gönderilemedi" uyarısı verir.
+- **Bağımlılıklar:** `react-hook-form`, `zod` (yalnızca `zod/mini`, sayfa paketi 45 KB yerine 28 KB gzip), `@hookform/resolvers`.
+- **Ortak değişiklikler:** `GenericCheckbox` artık `ref` alıyor (react-hook-form `register` doğrudan verilebilir) ve `size="compact"` boyutu var. `revealWordsOnScroll` `src/animations/reveal.ts`'e taşındı, yanına `revealFromMask` ve `drawLines` eklendi. `--text-contact-*` boyutları ve `--duration-pulse` token'ları eklendi.
+- **Yer tutucular (yayından önce temizlenecek):** e-posta adresi (mevcut sitede yok, `CONTACT_EMAIL`), KVKK aydınlatma metni (`form.kvkk.body`). Onay ve aydınlatma metni ile İngilizce hukuki çeviriler firma ve hukuk danışmanı onayından geçmeli.
+- **Doğrulanacaklar:** harita koordinatı mevcut sitedeki gömülü haritanın merkezinden alındı, pinin binaya tam oturduğu firmayla kontrol edilmeli. Mevcut sitedeki adres "1440. Cadde", Google'daki kayıt "1440. Sokak" diyor, doğru yazım firmaya sorulmalı. LinkedIn bağlantısı firma sayfası değil, firma yetkilisinin kişisel profili; firmanın bir şirket sayfası varsa o kullanılmalı.
+- Tip kontrolü, lint ve build temiz geçti. Sunucu fonksiyonu sahte Resend ile doğrudan çağrılarak test edildi: eksik ayar, yanlış metot, geçerli istek, geçersiz alanlar, satır sonu eklenmiş ad ve bot tuzağı beklendiği gibi. Tarayıcıda görsel kontrol yapılmadı, Vercel'de canlı gönderim denenmedi. İlk preview deploy'da kontrol edilecekler: fonksiyonun `.js` uzantılı ortak şema ve JSON içe aktarmalarını çözmesi, gerçek e-postanın ulaşması, haritanın 360 px'ten 1920 px'e kadar düzeni ve kartın işareti örtmemesi, atan işaretin Google'ın işaretiyle çakışması, 360 px'te telefon numarasının tek satıra sığması, 1024 px civarında hero ve form düzeni, yatay telefonda hero, Safari'de otomatik doldurma görünümü.
 
 ### Vercel yayını
 
@@ -71,5 +86,7 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa
 - [ ] Kurumsal renkler, logo, içerik ve görsel kaynakları
 - [ ] SEO ve render: saf SPA mı, build sırasında prerender mı? (Öneri: `vite-react-ssg` veya eşdeğeri ile prerender)
 - [ ] İçerik yönetimi: çeviri dosyaları ve tipli veriyle devam mı, headless CMS mi?
-- [ ] İletişim formunun gönderileceği servis
-- [ ] Yayın ortamı
+- [x] İletişim formunun gönderileceği servis: Vercel fonksiyonu + Resend (kullanıcı kararı, Aralık 2026)
+- [ ] İletişim formu: Resend hesabı, gönderen alan adı doğrulaması ve alıcı adres(ler)i
+- [ ] Firmanın e-posta adresi ve KVKK aydınlatma metni
+- [x] Yayın ortamı: Vercel

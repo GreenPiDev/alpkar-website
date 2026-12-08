@@ -1,6 +1,7 @@
 import { type RefObject, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { flashEntryMark, revealWordsOnScroll } from '../../animations/knowledge';
+import { flashEntryMark } from '../../animations/knowledge';
+import { revealWordsOnScroll } from '../../animations/reveal';
 import { gsap, useGSAP } from '../../animations/gsap';
 import type { ChapterKey } from '../../content/knowledge';
 import { usePrefersReducedMotion } from '../../hooks/useDevice';
@@ -107,7 +108,7 @@ export function useChapterReveal(scopeRef: RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
       if (prefersReducedMotion) return;
-      gsap.utils.toArray<HTMLElement>('[data-chapter-title]').forEach(revealWordsOnScroll);
+      gsap.utils.toArray<HTMLElement>('[data-chapter-title]').forEach((title) => revealWordsOnScroll(title));
     },
     { scope: scopeRef, dependencies: [i18n.language, prefersReducedMotion], revertOnUpdate: true },
   );

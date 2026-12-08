@@ -1,0 +1,98 @@
+{
+  "placeholder": "[YER TUTUCU]",
+  "intro": {
+    "title": "Projenizi birlikte planlayalım."
+  },
+  "channels": {
+    "label": "Doğrudan iletişim",
+    "phone": "Telefon",
+    "phoneAction": "{{phone}} numarasını ara",
+    "email": "E-posta",
+    "emailAction": "{{email}} adresine e-posta gönder",
+    "address": "Adres",
+    "social": "Sosyal medya",
+    "socialAction": "{{network}} hesabı, yeni sekmede açılır",
+    "formLink": "Formu doldurun"
+  },
+  "map": {
+    "region": "Alpkar Enerji ofisinin konumunu gösteren harita",
+    "cardLabel": "Ofis",
+    "country": "Türkiye",
+    "directions": "Yol tarifi",
+    "mapLinks": {
+      "google": "Google Haritalar",
+      "apple": "Apple Haritalar"
+    },
+    "newTab": "yeni sekmede açılır"
+  },
+  "form": {
+    "title": "Bize yazın",
+    "lead": "Formu doldurun, talebiniz ilgili ekibe iletilsin. Size en kısa sürede e-posta ya da telefonla dönüş yapılır.",
+    "requiredNote": "Yıldızlı alanlar zorunludur.",
+    "topicLegend": "Konu",
+    "topics": {
+      "supply": "Malzeme Tedarik",
+      "contracting": "Taahhüt",
+      "maintenance": "Bakım ve Onarım",
+      "engineering": "Mühendislik",
+      "other": "Diğer"
+    },
+    "fields": {
+      "name": {
+        "label": "Ad Soyad",
+        "placeholder": "Adınız ve soyadınız"
+      },
+      "company": {
+        "label": "Firma",
+        "placeholder": "Firma adı"
+      },
+      "email": {
+        "label": "E-posta",
+        "placeholder": "ornek@firma.com"
+      },
+      "phone": {
+        "label": "Telefon",
+        "placeholder": "+90 5xx xxx xx xx"
+      },
+      "message": {
+        "label": "Mesajınız",
+        "placeholder": "Projenizden, ihtiyaç duyduğunuz ürün ya da hizmetten kısaca bahsedin."
+      }
+    },
+    "optional": "isteğe bağlı",
+    "counter": "{{count}} / {{max}}",
+    "honeypot": "Bu alanı boş bırakın",
+    "consent": "KVKK Aydınlatma Metni'ni okudum, kişisel verilerimin talebime yanıt verilmesi amacıyla işlenmesini onaylıyorum.",
+    "kvkk": {
+      "open": "Aydınlatma Metni'ni oku",
+      "close": "Aydınlatma Metni'ni kapat",
+      "title": "KVKK Aydınlatma Metni",
+      "body": "[YER TUTUCU] Firma ve hukuk danışmanının onayladığı aydınlatma metni buraya eklenecek: veri sorumlusu, işlenen veriler, işleme amacı ve hukuki sebebi, aktarım, saklama süresi ve ilgili kişinin hakları."
+    },
+    "submit": "Mesajı gönder",
+    "submitting": "Gönderiliyor",
+    "errors": {
+      "topicRequired": "Bir konu seçin.",
+      "nameRequired": "Adınızı ve soyadınızı yazın.",
+      "nameTooLong": "Ad soyad en çok {{max}} karakter olabilir.",
+      "companyTooLong": "Firma adı en çok {{max}} karakter olabilir ve tek satır olmalıdır.",
+      "emailRequired": "E-posta adresinizi yazın.",
+      "emailInvalid": "Geçerli bir e-posta adresi yazın, örneğin ornek@firma.com.",
+      "emailTooLong": "E-posta adresi en çok {{max}} karakter olabilir.",
+      "phoneInvalid": "Geçerli bir telefon numarası yazın ya da alanı boş bırakın.",
+      "messageTooShort": "Mesajınız en az {{min}} karakter olmalı.",
+      "messageTooLong": "Mesajınız en çok {{max}} karakter olabilir.",
+      "consentRequired": "Devam etmek için aydınlatma metnini onaylayın."
+    },
+    "status": {
+      "successTitle": "Mesajınız bize ulaştı.",
+      "successBody": "Teşekkürler {{name}}. Talebinizi aldık, en kısa sürede size dönüş yapılacak.",
+      "again": "Yeni mesaj yaz",
+      "error": "Mesaj şu an gönderilemedi. Lütfen biraz sonra tekrar deneyin ya da bizi <phoneLink>{{phone}}</phoneLink> numarasından arayın."
+    }
+  },
+  "mail": {
+    "subject": "Web sitesi iletişim formu: {{topic}} | {{name}}",
+    "language": "Form dili"
+  }
+}

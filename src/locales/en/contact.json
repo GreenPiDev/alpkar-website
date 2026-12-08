@@ -1,0 +1,98 @@
+{
+  "placeholder": "[YER TUTUCU]",
+  "intro": {
+    "title": "Let's plan your project together."
+  },
+  "channels": {
+    "label": "Direct contact",
+    "phone": "Phone",
+    "phoneAction": "Call {{phone}}",
+    "email": "Email",
+    "emailAction": "Send an email to {{email}}",
+    "address": "Address",
+    "social": "Social media",
+    "socialAction": "{{network}} account, opens in a new tab",
+    "formLink": "Fill in the form"
+  },
+  "map": {
+    "region": "Map showing the location of the Alpkar Enerji office",
+    "cardLabel": "Office",
+    "country": "Türkiye",
+    "directions": "Directions",
+    "mapLinks": {
+      "google": "Google Maps",
+      "apple": "Apple Maps"
+    },
+    "newTab": "opens in a new tab"
+  },
+  "form": {
+    "title": "Write to us",
+    "lead": "Fill in the form and your request will be forwarded to the relevant team. We will get back to you by email or phone as soon as possible.",
+    "requiredNote": "Fields marked with an asterisk are required.",
+    "topicLegend": "Subject",
+    "topics": {
+      "supply": "Material Supply",
+      "contracting": "Contracting",
+      "maintenance": "Maintenance and Repair",
+      "engineering": "Engineering",
+      "other": "Other"
+    },
+    "fields": {
+      "name": {
+        "label": "Full name",
+        "placeholder": "Your first and last name"
+      },
+      "company": {
+        "label": "Company",
+        "placeholder": "Company name"
+      },
+      "email": {
+        "label": "Email",
+        "placeholder": "name@company.com"
+      },
+      "phone": {
+        "label": "Phone",
+        "placeholder": "+90 5xx xxx xx xx"
+      },
+      "message": {
+        "label": "Your message",
+        "placeholder": "Briefly describe your project or the product or service you need."
+      }
+    },
+    "optional": "optional",
+    "counter": "{{count}} / {{max}}",
+    "honeypot": "Leave this field empty",
+    "consent": "I have read the Privacy Notice under the Turkish Personal Data Protection Law (KVKK) and consent to my personal data being processed to respond to my request.",
+    "kvkk": {
+      "open": "Read the Privacy Notice",
+      "close": "Close the Privacy Notice",
+      "title": "KVKK Privacy Notice",
+      "body": "[YER TUTUCU] The privacy notice approved by the company and its legal counsel will be added here: data controller, data processed, purpose and legal basis of processing, transfers, retention period and the rights of the data subject."
+    },
+    "submit": "Send message",
+    "submitting": "Sending",
+    "errors": {
+      "topicRequired": "Choose a subject.",
+      "nameRequired": "Enter your first and last name.",
+      "nameTooLong": "Your name can be at most {{max}} characters.",
+      "companyTooLong": "The company name can be at most {{max}} characters and must fit on one line.",
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address, for example name@company.com.",
+      "emailTooLong": "The email address can be at most {{max}} characters.",
+      "phoneInvalid": "Enter a valid phone number or leave the field empty.",
+      "messageTooShort": "Your message must be at least {{min}} characters.",
+      "messageTooLong": "Your message can be at most {{max}} characters.",
+      "consentRequired": "Please accept the privacy notice to continue."
+    },
+    "status": {
+      "successTitle": "Your message has reached us.",
+      "successBody": "Thank you, {{name}}. We have received your request and will get back to you as soon as possible.",
+      "again": "Write a new message",
+      "error": "Your message could not be sent right now. Please try again shortly or call us on <phoneLink>{{phone}}</phoneLink>."
+    }
+  },
+  "mail": {
+    "subject": "Website contact form: {{topic}} | {{name}}",
+    "language": "Form language"
+  }
+}

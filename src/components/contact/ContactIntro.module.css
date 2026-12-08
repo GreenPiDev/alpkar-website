@@ -1,0 +1,209 @@
+/* Harita hero'nun alt kenarına kadar iner ve formun koyu zeminine değer, bu yüzden alt boşluk kaldırılır. */
+.hero {
+  --hero-padding-end: 0px;
+  --hairline: var(--surface-hairline);
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.scope {
+  display: grid;
+  gap: calc(var(--space-lg) * 1.25);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+/* Sol blok. Yazı boyları blok genişliğinden de sınırlanır, uzun telefon numarası hiçbir genişlikte taşmaz. */
+.info {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.title {
+  max-inline-size: 12em;
+  font-family: var(--font-display);
+  font-size: min(var(--text-contact-statement), 12cqi);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.title > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.channels {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+}
+
+.channel {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding-block: calc(var(--space-md) * 0.85);
+}
+
+/* Ayırıcı ayrı bir eleman: animasyonla soldan sağa çizilir. */
+.rule {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+.channel:last-child {
+  border-block-end: 1px solid var(--hairline);
+}
+
+.channelLabel {
+  font-size: var(--text-contact-label);
+  color: var(--muted);
+}
+
+/* Giriş animasyonunda satırlar bu maskeden yukarı çıkar. */
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+/* Animasyon bu elemanda çalışır, CSS transition verilmez. */
+.maskInner {
+  display: inline-flex;
+}
+
+.channelValue {
+  --roll-hover-color: var(--color-accent);
+
+  gap: 0.35em;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-family: var(--font-display);
+  font-size: min(var(--text-contact-channel), 8.6cqi);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Maske taşmayı kestiği için odak çerçevesi içeri çizilir. */
+.channelValue:focus-visible,
+.socialLink:focus-visible {
+  outline-offset: -2px;
+}
+
+.valueArrow {
+  display: inline-flex;
+  font-size: 0.55em;
+}
+
+.placeholder {
+  color: var(--muted);
+}
+
+.address {
+  flex-direction: column;
+  font-size: var(--text-contact-lead);
+  font-style: normal;
+  line-height: 1.45;
+}
+
+.addressLine {
+  display: block;
+}
+
+.social {
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+}
+
+.socialLink {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-contact-lead);
+  font-weight: var(--weight-medium);
+}
+
+.socialLink .valueArrow {
+  font-size: 0.8em;
+}
+
+.formLink {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-contact-topic);
+  font-weight: var(--weight-medium);
+  border-block-end: 2px solid var(--color-accent);
+}
+
+/* Form aşağıda olduğu için ok aşağıyı gösterir. */
+.formLinkArrow {
+  display: inline-flex;
+  font-size: 0.85em;
+  transform: rotate(90deg);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Dar ekranda harita kenardan kenara uzanır. */
+.map {
+  aspect-ratio: 4 / 5;
+  max-block-size: 80svh;
+  min-block-size: 26rem;
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+@media (min-width: 37.5rem) {
+  .map {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Geniş ekranda bilgiler solda, harita sağ kenara yaslı ve bölümün yüksekliği boyunca. */
+@media (min-width: 64rem) {
+  .scope {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: calc(var(--space-lg) * 1.25);
+    align-content: stretch;
+  }
+
+  /* Başlık üstte, kanallar ve form bağlantısı haritanın alt kenarına doğru. */
+  .info {
+    grid-template-rows: 1fr auto auto;
+    align-content: stretch;
+    padding-block-end: var(--space-lg);
+  }
+
+  .map {
+    aspect-ratio: auto;
+    max-block-size: none;
+    min-block-size: clamp(34rem, 72svh, 52rem);
+    margin-inline-start: 0;
+  }
+}
