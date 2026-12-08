@@ -2,7 +2,7 @@
 
 ## Durum
 
-Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa başlıklı hero, bölüm rayı, çok dil altyapısı, özel imleç ve scrollbar hazır. Bilgi merkezi sayfası örnek içerikle hazır. İletişim sayfası gerçek içerik ve çalışan formla hazır, diğer sayfaların içerikleri yok.
+Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa başlıklı hero, bölüm rayı, çok dil altyapısı, özel imleç ve scrollbar hazır. Bilgi merkezi sayfası örnek içerikle hazır. İletişim sayfası gerçek içerik ve çalışan formla hazır. Ürün sayfaları (menüdeki 20 ürün) kaynak siteden alınan içerikle, TR ve EN olarak hazır, görünümü geçici. Diğer sayfaların içerikleri yok.
 
 ## Yeni Projeye Başlarken
 
@@ -22,6 +22,21 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa
 Şablondan kalan sayfalar `/sample` ön ekiyle (`/sample`, `/sample/about`, `/sample/services`, `/sample/projects`, `/sample/contact`, `/sample/knowledge-center`) duruyor, yeni sayfalara model olarak kullanılacak. Header'da "Tüm Butonlar" açılır listesinden (mobilde menü altından) erişilir. Yalnızca geliştirme ortamında görünür: `SHOW_SAMPLE_PAGES = import.meta.env.DEV` (`src/content/navigation.ts`). İşleri bitince silinecekler: `SAMPLE_NAV_ITEMS`, `SampleMenu` bileşeni, `nav.sampleItems` ve `nav.sampleMenu` çevirileri, `router.tsx` içindeki `sampleRoutes`, `KnowledgePage` ve `components/knowledge/`.
 
 ## Yapılanlar
+
+### Ürün sayfaları ve Ürünlerimiz menüsü
+
+- **Rotalar (kullanıcı kararı, Aralık 2026):** `/products` sayfası yoktur, header'daki "Ürünlerimiz" tıklanınca bir yere gitmez. Ürün adresleri `/products/:slug` ve alt ürünü olanlarda `/products/:slug/:childSlug` (EN: `/en/products/...`). Slug'lar her iki dilde İngilizce. Tek sayfa bileşeni `src/pages/ProductPage.tsx` (lazy), tanımsız slug ana sayfaya yönlenir. `/products` adresinin kendisi ana sayfaya yönlenir (`NAV_ITEMS` içinde yalnızca menü sırası ve adres kökü olarak durur, `router.tsx` bunu rotaya çevirmez).
+- **Yapı (`src/content/products.ts`):** 11 grup, 9 alt ürün: transformatörler (dağıtım, dökme reçineli kuru tip), modüler hücreler (gaz yalıtımlı, hava yalıtımlı), köşkler (monoblok beton, prefabrik beton, sac), kablolar, kablo ekipmanları, panolar, OG ekipmanları, güvenlik & koruma (elektriksel güvenlik malzemeleri, topraklama ve yıldırımdan korunma ürünleri), iletkenler, akım ve gerilim transformatörleri, akü redresör grubu. Yardımcılar: `findProduct`, `getProductPath`, `getProductLabelKey` (sayfa geçişi perdesi ürün adını buradan alır). Menü etiketleri `nav.productsMenu.*` altında.
+- **İçerik kaynağı:** https://alpkarenerji.com.tr/ (2026-12-08'de alındı). Kaynak sitede tek tek ürün, fiyat veya teknik tablo yok, 20 kategori sayfası var: gövde metni, başlıklar, listeler ve görseller alındı. Sayfa gövdeleri `src/locales/{tr,en}/products.json` içinde blok listesi olarak (`heading`, `paragraph`, `list`, `image`, `divider`), kalın yazı için `<strong>`, satır sonu için `<br>` kullanılır, `RichText` bunları HTML basmadan React öğesine çevirir. İngilizce çeviri tamam. Görseller `public/products/<grup>/[<alt-ürün>/]` altında WebP (kapaklar `cover.webp`, gövde görselleri kendi adlarıyla). Görseli olmayan iki sayfada (elektriksel güvenlik, topraklama) kapak `null`.
+- **Ad değişikliği:** Menüdeki "Monoblok Metal Köşkler", kaynak sitedeki içerik beton olduğu için "Monoblok Beton Köşkler" oldu (slug `monoblock-concrete-kiosks`). "Mahfazlı" yazımı her yerde "mahfazalı" olarak düzeltildi.
+- **`products` ad alanı tipsiz:** metinler `src/i18n/products.ts` ile lazy yüklenir ama `i18next.d.ts` içindeki tipli kaynaklara eklenmedi, çünkü blok listeleri `t` tür çıkarımını aşırı derinleştiriyor (TS2589). Ürün sayfası metni `i18n.getResource` ile okur.
+- **Sayfa görünümü geçici:** `ProductPage.module.css` yalnızca okunabilir bir iskelet. Alt ürünü olan grup sayfalarında alt ürünlerin kapaklı listesi çıkar. Görsellerin `alt` metni kaynakta boş, şimdilik sayfa başlığı kullanılıyor.
+- **Header:**
+  - `ProductsMenu` (masaüstü): "Ürünlerimiz" artık link değil düğme. Fareyle üzerine gelince açılır (160 ms kapanma gecikmesi), tıklama ve klavyeyle de açılır, `Esc` ve dışarı tıklama kapatır. Grup satırları sırayla yükselir. Alt ürünü olanlar hover veya odakta sağa yan pencere açar (kapsayıcı yan pencerenin ve panelin arasına köprü boşluk koyar).
+  - `MobileProducts` (hamburger menüsü): iki seviyeli akordeon. Ana satır düğme, grup satırı bağlantı, alt ürünü olanlarda ayrı ok düğmesi. Yükseklik `grid-template-rows` ile açılır, bu `transform`/`opacity` kuralının bilinçli istisnası (yüksekliği değiştirmeden akordeon yapılamıyor).
+  - Mobil ve tablette hamburger ikonu logoyla aynı hizaya alındı (`Header.module.css`: `data-layout='inline'` iken ikon da `--logo-offset` kadar iner).
+- **Sıradaki:** kaynak sitedeki PDF katalog (`index.php?route=extension/module/pdf_catalog/download&download_id=1`) alınacak. Ürün sayfalarının tasarımı yapılacak.
+- Tip kontrolü, lint ve build temiz geçti. Tarayıcıda görsel kontrol yapılmadı: açılır menünün hover davranışı ve yan pencerenin 1024–1920 px arasındaki konumu, kompakt header'da panel konumu, mobil akordeon (360 px'te uzun adların kırılması, 44 px dokunma alanları, menü kapanınca akordeonun sıfırlanması), hamburger-logo hizası, ürün sayfalarının TR/EN yüklenmesi.
 
 ### İletişim sayfası (`/contact`, `/en/contact`)
 
@@ -78,7 +93,7 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa
 
 ## Sıradaki Teknik İşler
 
-- Rota bazlı code splitting.
+- Rota bazlı code splitting (iletişim, bilgi merkezi ve ürün sayfaları lazy, diğerleri henüz değil).
 - Dil ve sayfa bazlı meta açıklamaları, `canonical` ve `hreflang`.
 
 ## Açık Kararlar
