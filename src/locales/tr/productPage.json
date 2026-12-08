@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "group": "Ürün grubu",
+    "series": "Seri",
+    "backToGroup": "{{group}} sayfasına dön"
+  },
+  "overview": "Genel bakış",
+  "figure": {
+    "alt": "{{product}}, görsel {{number}}",
+    "open": "Görseli büyüt: {{title}}",
+    "zoom": "Büyüt"
+  },
+  "range": {
+    "title": "Serideki ürünler",
+    "count_one": "{{count}} ürün",
+    "count_other": "{{count}} ürün"
+  },
+  "cta": {
+    "title": "Projenize uygun çözümü <br>birlikte belirleyelim.",
+    "text": "Teknik ihtiyaçlarınızı ve proje ayrıntılarınızı paylaşın, ekibimiz size uygun ürün ve teklifle dönüş yapsın.",
+    "contact": "İletişime geçin",
+    "call": "Ya da arayın"
+  },
+  "next": {
+    "label": "Sıradaki ürün",
+    "action": "Sıradaki ürün: {{product}}"
+  }
+}

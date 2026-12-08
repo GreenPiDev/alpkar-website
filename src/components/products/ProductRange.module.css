@@ -1,0 +1,223 @@
+.range {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+  --hairline: var(--surface-hairline);
+
+  display: grid;
+  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  padding-block: clamp(3rem, 2rem + 4vw, 7rem);
+  padding-inline: var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-product-eyebrow);
+  font-weight: var(--weight-display);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.title > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.count {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+/* Önizleme levhası bu kaba göre konumlanır. */
+.listWrap {
+  position: relative;
+}
+
+.list {
+  border-block-end: 1px solid var(--hairline);
+}
+
+.item {
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+.link {
+  --roll-hover-color: var(--color-accent);
+
+  display: block;
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Giriş animasyonunda satırlar bu maskeden yukarı çıkar. */
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+/* Telefonda ad tam genişliği kullanır, küçük levha adın altına iner. */
+.row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
+  padding-block: clamp(1.25rem, 0.9rem + 1.4vw, 2.5rem);
+}
+
+.code {
+  align-self: start;
+  padding-block-start: 0.6em;
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-product-range);
+  font-weight: var(--weight-display);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  transition:
+    color var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+/* Dokunmatikte ürünün küçük levhası satırın sonunda durur. */
+.thumb {
+  display: grid;
+  place-items: center;
+  grid-column: 2;
+  justify-self: start;
+  inline-size: clamp(4.5rem, 3rem + 8vw, 7.5rem);
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  background: var(--plate-bg);
+}
+
+.thumb img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  inline-size: auto;
+  block-size: auto;
+  mix-blend-mode: multiply;
+}
+
+.arrow {
+  display: none;
+  font-size: clamp(1.25rem, 1rem + 1vw, 2.25rem);
+}
+
+.link:focus-visible .name {
+  color: var(--color-accent);
+}
+
+/* İmleci izleyen levha. Konumu GSAP verir (x, y), görünürlük ve ölçek CSS geçişiyle değişir. */
+.preview {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  inline-size: clamp(15rem, 10rem + 9vw, 22rem);
+  pointer-events: none;
+}
+
+.previewPlate {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--plate-bg);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(11 12 13 / 0.35);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.86);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.previewVisible {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.previewImage {
+  position: absolute;
+  inset: 12%;
+  inline-size: 76%;
+  block-size: 76%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.previewImageActive {
+  opacity: 1;
+}
+
+@media (min-width: 37.5rem) {
+  .row {
+    grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+  }
+
+  .thumb {
+    grid-column: auto;
+  }
+
+  .arrow {
+    display: inline-flex;
+  }
+}
+
+/* Farede satır içi levha yerine imleci izleyen levha kullanılır; diğer satırlar geri çekilir. */
+@media (hover: hover) and (pointer: fine) {
+  .thumb {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+  }
+
+  .hasActive .item:not(.active) .name {
+    opacity: 0.3;
+  }
+
+  .active .name {
+    transform: translateX(0.3em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name,
+  .previewPlate,
+  .previewImage {
+    transition: none;
+  }
+}

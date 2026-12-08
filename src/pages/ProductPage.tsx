@@ -1,87 +1,104 @@
 import '../i18n/products';
+import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useLocation, useParams } from 'react-router';
+import { Navigate, useLocation, useParams } from 'react-router';
 import { PageHero } from '../components/layout/PageHero/PageHero';
 import type { ProductBlock } from '../components/products/productBlocks';
-import { RichText } from '../components/products/RichText';
-import { findProduct, getProductPath } from '../content/products';
+import { ProductIntro } from '../components/products/ProductIntro';
+import { buildProductLayout, getFigureNumbers, toPlainText } from '../components/products/productLayout';
+import { ProductOutro } from '../components/products/ProductOutro';
+import { ProductRange } from '../components/products/ProductRange';
+import { ProductSection } from '../components/products/ProductSection';
+import { SectionRail } from '../components/ui/SectionRail/SectionRail';
+import { findProduct, type ProductChild, type ProductGroup } from '../content/products';
 import { getLocaleFromPathname, localizePath } from '../i18n/locale';
 import styles from './ProductPage.module.css';
+
+// Bu sayıdan az bölümü olan sayfada bölüm rayı gereksizdir.
+const RAIL_MIN_SECTIONS = 3;
 
 function readBlocks(value: unknown): ProductBlock[] {
   return Array.isArray(value) ? (value as ProductBlock[]) : [];
 }
 
+type ProductViewProps = {
+  group: ProductGroup;
+  child: ProductChild | undefined;
+  entry: ProductChild;
+};
+
+function ProductView({ group, child, entry }: ProductViewProps) {
+  const { t, i18n } = useTranslation('productPage');
+  const sequenceRef = useRef<HTMLDivElement>(null);
+  const product = t(entry.labelKey, { ns: 'common' });
+
+  // Dil değişince görünüm baştan kurulduğu için (ProductPage'deki `key`) dil bağımlılık olarak gerekmez.
+  const layout = useMemo(
+    () => buildProductLayout(readBlocks(i18n.getResource(i18n.language, 'products', `pages.${entry.key}.blocks`))),
+    [entry.key, i18n],
+  );
+  const plateSrc = layout.plate ?? entry.cover;
+  const figures = useMemo(() => getFigureNumbers(layout, plateSrc), [layout, plateSrc]);
+  const hasRange = !child && group.children.length > 0;
+  const hasRail = layout.sections.length >= RAIL_MIN_SECTIONS;
+
+  return (
+    <>
+      <PageHero title={product} className={styles.hero}>
+        <ProductIntro
+          group={group}
+          child={child}
+          product={product}
+          layout={layout}
+          plateSrc={plateSrc}
+        />
+      </PageHero>
+
+      {hasRange && <ProductRange group={group} />}
+
+      {layout.sections.length > 0 && (
+        <div ref={sequenceRef} className={styles.sections}>
+          {layout.sections.map((section, index) => (
+            <ProductSection
+              key={index}
+              section={section}
+              index={index}
+              product={product}
+              figures={figures}
+              withRail={hasRail}
+            />
+          ))}
+        </div>
+      )}
+
+      {hasRail && (
+        <SectionRail
+          sequenceRef={sequenceRef}
+          items={layout.sections.map((section, index) => ({
+            key: String(index),
+            label: section.title ? toPlainText(section.title) : t('overview'),
+          }))}
+        />
+      )}
+
+      <ProductOutro entryKey={entry.key} />
+    </>
+  );
+}
+
 /**
- * Ürün sayfası: `/products/:slug` ve `/products/:slug/:childSlug`.
- * Alt ürünü olan grup sayfası alt ürünlerin listesini, diğerleri kaynak sitedeki içeriği gösterir.
- * Stil işi sonraya bırakıldı: yapı ve veri tamam, görünüm geçici.
+ * Ürün sayfası: `/products/:slug` ve `/products/:slug/:childSlug`. Bir katalog föyü gibi kurulur:
+ * hero'da künye, açılış metni ve ürün levhası; alt ürünü olan grupta ürün dizini; ardından numaralı bölümler
+ * ve koyu zeminde teklif çağrısıyla sıradaki ürün. İçerik `products` çevirisindeki blok listesinden türetilir.
  */
 export function ProductPage() {
   const { slug = '', childSlug } = useParams();
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const locale = getLocaleFromPathname(useLocation().pathname);
   const product = findProduct(slug, childSlug);
 
   if (!product) return <Navigate to={localizePath('/', locale)} replace />;
 
-  const { group, child, entry } = product;
-  const blocks = readBlocks(i18n.getResource(i18n.language, 'products', `pages.${entry.key}.blocks`));
-
-  return (
-    <>
-      <PageHero title={t(entry.labelKey)} />
-      <section className={styles.content} data-surface="light" aria-label={t(entry.labelKey)}>
-        {!child && group.children.length > 0 && (
-          <ul className={styles.children}>
-            {group.children.map((item) => (
-              <li key={item.key}>
-                <Link to={localizePath(getProductPath(group, item), locale)}>
-                  {item.cover && <img src={item.cover} alt="" loading="lazy" />}
-                  <span>{t(item.labelKey)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {blocks.map((block, index) => {
-          switch (block.type) {
-            case 'heading': {
-              const Tag = `h${Math.min(Math.max(block.level, 2), 6)}` as 'h2';
-              return (
-                <Tag key={index}>
-                  <RichText text={block.text} />
-                </Tag>
-              );
-            }
-            case 'paragraph':
-              return (
-                <p key={index}>
-                  <RichText text={block.text} />
-                </p>
-              );
-            case 'list': {
-              const List = block.ordered ? 'ol' : 'ul';
-              return (
-                <List key={index}>
-                  {block.items.map((item, itemIndex) => (
-                    <li key={itemIndex}>
-                      <RichText text={item} />
-                    </li>
-                  ))}
-                </List>
-              );
-            }
-            case 'image':
-              return block.src ? (
-                <img key={index} className={styles.image} src={block.src} alt={block.alt || t(entry.labelKey)} loading="lazy" />
-              ) : null;
-            case 'divider':
-              return <hr key={index} />;
-          }
-        })}
-      </section>
-    </>
-  );
+  // Ürünler arası geçişte ve dil değişiminde sayfa baştan kurulur: SplitText ve ScrollTrigger'lar yeni metinle yenilenir.
+  return <ProductView key={`${product.entry.key}-${i18n.language}`} {...product} />;
 }

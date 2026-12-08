@@ -55,6 +55,26 @@
   /* Form alanı yazısı: iOS'un yakınlaştırmaması için en az 16 px. */
   --text-contact-field: clamp(1.125rem, 0.98rem + 0.62vw, 1.625rem);
   --text-contact-topic: clamp(1rem, 0.94rem + 0.28vw, 1.25rem);
+  /* Ürün sayfaları */
+  --text-lightbox-credit: clamp(0.6875rem, 0.66rem + 0.12vw, 0.8125rem);
+  --text-product-meta: clamp(0.75rem, 0.72rem + 0.14vw, 0.875rem);
+  --text-product-eyebrow: clamp(1.625rem, 1.15rem + 2vw, 3.25rem);
+  --text-product-lead: clamp(1.1875rem, 1rem + 0.8vw, 1.75rem);
+  --text-product-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-product-row: clamp(1.0625rem, 0.98rem + 0.36vw, 1.3125rem);
+  --text-product-subhead: clamp(1.1875rem, 1.05rem + 0.55vw, 1.625rem);
+  --text-product-section: clamp(1.875rem, 1.25rem + 2.4vw, 4rem);
+  /* Bölüm numarası ve şekil etiketi: Big Shoulders Stencil dar olduğu için büyük tutulur. */
+  --text-product-number: clamp(3.5rem, 2.2rem + 5vw, 8rem);
+  --text-product-step: clamp(2.75rem, 2rem + 3vw, 5rem);
+  --text-product-figure: clamp(0.9375rem, 0.88rem + 0.25vw, 1.125rem);
+  --text-product-statement: clamp(1.375rem, 1.1rem + 1.2vw, 2.375rem);
+  --text-product-range: clamp(1.625rem, 1rem + 2.8vw, 4.25rem);
+  --text-product-cta: clamp(2.125rem, 1.2rem + 3.8vw, 5.75rem);
+  /* Sıradaki ürünün adı için üst sınır. Uzun adlar tek satıra sığacak kadar küçülür (ProductOutro). */
+  --text-product-next: clamp(2rem, 1rem + 4vw, 5.5rem);
+  /* Ürün dizinindeki ve "Sıradaki ürün"deki küçük görsellerin beyaz zemini. */
+  --plate-bg: var(--color-white);
   --tracking-label: 0.08em;
   --tracking-nav: -0.005em;
   --tracking-display: -0.035em;

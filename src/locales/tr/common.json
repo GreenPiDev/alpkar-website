@@ -63,6 +63,11 @@
     "closeMenu": "Menüyü kapat",
     "close": "Kapat"
   },
+  "imageCredit": {
+    "author": "Fotoğraf: {{author}}",
+    "license": "Lisans: {{license}}",
+    "source": "Kaynak"
+  },
   "scrollCue": "Kaydır",
   "sectionRail": {
     "label": "Bölümler arasında gezinme"

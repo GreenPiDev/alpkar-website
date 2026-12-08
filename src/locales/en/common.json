@@ -63,6 +63,11 @@
     "closeMenu": "Close menu",
     "close": "Close"
   },
+  "imageCredit": {
+    "author": "Photo: {{author}}",
+    "license": "License: {{license}}",
+    "source": "Source"
+  },
   "scrollCue": "Scroll",
   "sectionRail": {
     "label": "Navigate between sections"

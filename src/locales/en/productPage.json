@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "group": "Product group",
+    "series": "Range",
+    "backToGroup": "Back to {{group}}"
+  },
+  "overview": "Overview",
+  "figure": {
+    "alt": "{{product}}, image {{number}}",
+    "open": "Enlarge image: {{title}}",
+    "zoom": "Enlarge"
+  },
+  "range": {
+    "title": "Products in this range",
+    "count_one": "{{count}} product",
+    "count_other": "{{count}} products"
+  },
+  "cta": {
+    "title": "Let’s define the right solution <br>for your project together.",
+    "text": "Share your technical requirements and project details, and our team will get back to you with suitable products and a quote.",
+    "contact": "Get in touch",
+    "call": "Or call us"
+  },
+  "next": {
+    "label": "Next product",
+    "action": "Next product: {{product}}"
+  }
+}

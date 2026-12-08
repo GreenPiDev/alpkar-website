@@ -31,6 +31,47 @@
   object-fit: contain;
 }
 
+/* Atıf satırı altta görselin payından ayrılır, görselle üst üste binmez. */
+.withCredit {
+  padding-block-end: calc(var(--touch-target) + var(--space-md) + env(safe-area-inset-bottom));
+}
+
+.credit {
+  position: absolute;
+  inset-inline: var(--gutter);
+  inset-block-end: env(safe-area-inset-bottom);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+  align-items: center;
+  min-block-size: var(--touch-target);
+  margin: 0;
+  font-size: var(--text-lightbox-credit);
+  letter-spacing: var(--tracking-label);
+  color: color-mix(in srgb, var(--color-white) 62%, transparent);
+}
+
+.creditLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  color: var(--color-white);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+.creditLink:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .creditLink:hover {
+    color: var(--color-accent);
+  }
+}
+
 /* Taşan içerik ortalanırsa üst ve sol kenarı erişilemez olur, ortalama margin ile yapılır. */
 .documentStage {
   align-items: flex-start;

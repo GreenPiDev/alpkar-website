@@ -1,0 +1,208 @@
+/* Hero'nun üst ve alt boşluğu kaldırılır (ProductPage), künye fotoğrafın hemen altından başlar. */
+.intro {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+  --hairline: var(--surface-hairline);
+
+  display: grid;
+  grid-template-areas:
+    'meta'
+    'plate'
+    'text';
+  align-content: start;
+  min-inline-size: 0;
+}
+
+/* Künye satırı: solda grup bilgisi ya da gruba dönüş, sağda katalogdaki sıra. */
+.meta {
+  position: relative;
+  display: flex;
+  grid-area: meta;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: calc(var(--touch-target) + var(--space-sm));
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+}
+
+.metaLine {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+/* Giriş animasyonunda künye öğeleri bu maskeden yukarı çıkar. */
+.mask {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+/* Animasyon bu elemanda çalışır, CSS transition verilmez. */
+.maskInner {
+  display: inline-flex;
+}
+
+.metaLabel {
+  color: var(--muted);
+}
+
+.back {
+  --roll-hover-color: var(--color-accent);
+
+  gap: 0.6em;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  max-inline-size: 100%;
+}
+
+/* Maske taşmayı kestiği için odak çerçevesi içeri çizilir. */
+.back:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Gruba dönüş: ok sola bakar. */
+.backArrow {
+  display: inline-flex;
+  font-size: 1.1em;
+  transform: rotate(-135deg);
+}
+
+.index {
+  gap: 0.75em;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.indexValue {
+  font-family: var(--font-transition);
+  font-size: var(--text-product-figure);
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+}
+
+.indexTotal {
+  color: var(--muted);
+}
+
+/* Dar ekranda levha kenardan kenara uzanır. */
+.plate {
+  grid-area: plate;
+  margin-inline: calc(var(--gutter) * -1);
+  margin-block-start: var(--space-md);
+}
+
+.text {
+  container-type: inline-size;
+  display: grid;
+  grid-area: text;
+  gap: var(--space-md);
+  align-content: start;
+  min-inline-size: 0;
+  padding-block: var(--space-lg);
+}
+
+.eyebrow {
+  max-inline-size: 17em;
+  margin-block-end: calc(var(--space-sm) * 0.5);
+  font-family: var(--font-display);
+  font-size: min(var(--text-product-eyebrow), 9.5cqi);
+  font-weight: var(--weight-display);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.eyebrow strong {
+  font-weight: inherit;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.eyebrow > *,
+.eyebrow strong > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+/* Kalın yazı yerine iki ton: düz metin soluk, vurgular tam renk. */
+.lead,
+.support {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.lead strong,
+.support strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+.lead {
+  max-inline-size: 32em;
+  font-size: var(--text-product-lead);
+  line-height: 1.42;
+  letter-spacing: -0.008em;
+}
+
+/* Vurgusu olmayan açılış metni (grup sayfaları) soluk kalmaz, tam renkte okunur. */
+.leadPlain {
+  color: var(--surface-fg);
+}
+
+.support {
+  max-inline-size: 40em;
+  font-size: var(--text-product-body);
+  line-height: 1.65;
+}
+
+/* Levhasız sayfada (görseli olmayan ürün) metin tek sütunda, okunur genişlikte kalır. */
+.noPlate .text {
+  max-inline-size: 60rem;
+}
+
+@media (min-width: 37.5rem) {
+  .plate {
+    margin-inline: 0;
+  }
+}
+
+/* Geniş ekranda iki sütun: solda sayfa kenarına yaslı, bölümün yüksekliğini kaplayan görsel; sağda künye ve metin. */
+@media (min-width: 64rem) {
+  /* Görsel sütunu metinden dardır: 1024 px'te yaklaşık %42, 1440 px'te %36. */
+  .intro {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'plate meta'
+      'plate text';
+    column-gap: calc(var(--space-lg) * 1.25);
+    align-content: stretch;
+  }
+
+  .plate {
+    margin-block-start: 0;
+    margin-inline-start: calc(var(--gutter) * -1);
+  }
+
+  .text {
+    padding-block: clamp(1.5rem, 5svh, 4rem) var(--space-lg);
+  }
+
+  .noPlate {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'meta'
+      'text';
+  }
+}
+
+@media (min-width: 90rem) {
+  .intro:not(.noPlate) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  }
+}

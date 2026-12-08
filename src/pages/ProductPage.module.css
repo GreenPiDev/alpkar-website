@@ -1,42 +1,10 @@
-/* Geçici, yalnızca okunabilir bir iskelet: asıl tasarım sonra yapılacak. */
-.content {
+/* Künye fotoğrafın hemen altından başlar, levha hero'nun alt kenarına kadar iner. Boşlukları ProductIntro taşır. */
+.hero {
+  --hero-padding-start: 0px;
+  --hero-padding-end: 0px;
+}
+
+/* Bölüm rayının izlediği kap: doğrudan alt öğeleri bölümlerdir. */
+.sections {
   display: grid;
-  gap: var(--space-sm);
-  padding-block: var(--space-lg);
-  padding-inline: var(--gutter);
-  color: var(--surface-fg);
-  background: var(--surface-bg);
-}
-
-.content > * {
-  max-inline-size: 60rem;
-}
-
-.content ul,
-.content ol {
-  padding-inline-start: 1.25em;
-  list-style: revert;
-}
-
-.children {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  padding: 0;
-  list-style: none !important;
-}
-
-.children img {
-  inline-size: 16rem;
-  block-size: auto;
-}
-
-.children a {
-  display: grid;
-  gap: var(--space-sm);
-}
-
-.image {
-  max-inline-size: 100%;
-  block-size: auto;
 }

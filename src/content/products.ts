@@ -128,6 +128,25 @@ export function findProduct(groupSlug: string, childSlug?: string) {
   return child ? { group, child, entry: child } : null;
 }
 
+export type ProductEntry = {
+  group: ProductGroup;
+  child: ProductChild | undefined;
+  entry: ProductChild;
+  path: string;
+};
+
+/** Menü sırasıyla tüm ürün sayfaları: her grup, ardından alt ürünleri. "Sıradaki ürün" bağlantısı bu sırayı izler. */
+export const PRODUCT_SEQUENCE: readonly ProductEntry[] = PRODUCT_GROUPS.flatMap((group) => [
+  { group, child: undefined, entry: group, path: getProductPath(group) },
+  ...group.children.map((child) => ({ group, child, entry: child, path: getProductPath(group, child) })),
+]);
+
+/** Sıradaki ürün sayfası. Sonuncudan sonra başa döner. */
+export function getNextProduct(entryKey: string): ProductEntry {
+  const index = PRODUCT_SEQUENCE.findIndex(({ entry }) => entry.key === entryKey);
+  return PRODUCT_SEQUENCE[(index + 1) % PRODUCT_SEQUENCE.length];
+}
+
 /** Dil önekinden arındırılmış bir yol ürün sayfasıysa onun menü etiketi anahtarı (sayfa geçişi perdesi için). */
 export function getProductLabelKey(route: string): ParseKeys | null {
   const [, base, groupSlug, childSlug] = route.split('/');
