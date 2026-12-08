@@ -1,5 +1,6 @@
-/* Harita hero'nun alt kenarına kadar iner ve formun koyu zeminine değer, bu yüzden alt boşluk kaldırılır. */
+/* Harita hero'nun hem üst hem alt kenarına oturur: fotoğrafın altından formun koyu zeminine kadar. Bu yüzden üst ve alt boşluk kaldırılır. */
 .hero {
+  --hero-padding-start: 0px;
   --hero-padding-end: 0px;
   --hairline: var(--surface-hairline);
   --muted: color-mix(in srgb, currentColor 62%, transparent);
@@ -20,6 +21,8 @@
   justify-items: start;
   align-content: start;
   min-inline-size: 0;
+  /* Hero üst boşluğu kaldırıldığı için sol blok payını kendi taşır. */
+  padding-block-start: var(--space-lg);
 }
 
 .title {
@@ -112,17 +115,6 @@
   color: var(--muted);
 }
 
-.address {
-  flex-direction: column;
-  font-size: var(--text-contact-lead);
-  font-style: normal;
-  line-height: 1.45;
-}
-
-.addressLine {
-  display: block;
-}
-
 .social {
   flex-wrap: wrap;
   gap: 0 var(--space-md);
@@ -193,10 +185,12 @@
     align-content: stretch;
   }
 
-  /* Başlık üstte, kanallar ve form bağlantısı haritanın alt kenarına doğru. */
+  /* Başlık, kanallar ve form bağlantısı blok yüksekliğine eşit aralıkla dağılır: ilki üstte, sonuncusu altta. */
   .info {
-    grid-template-rows: 1fr auto auto;
-    align-content: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
     padding-block-end: var(--space-lg);
   }
 
@@ -205,5 +199,46 @@
     max-block-size: none;
     min-block-size: clamp(34rem, 72svh, 52rem);
     margin-inline-start: 0;
+  }
+}
+
+/*
+ * İlk ekrana sığdırma: yeterince yüksek masaüstü ve tablet yatay ekranlarda hero fotoğrafı, sol blok ve harita
+ * birlikte tam bir ekran yüksekliğine oturur, form scroll'la gelir. Boyutlar `svh`ten türer, böylece ekran
+ * alçaldıkça fotoğraf, yazılar ve boşluklar birlikte küçülür. Daha alçak ekranda sayfa doğal akışına döner.
+ */
+@media (min-width: 64rem) and (min-height: 40rem) {
+  .hero {
+    --hero-photo-height: clamp(13rem, 7rem + 12vw, 26svh);
+    --fit-gap: clamp(0.75rem, 2.4svh, 1.5rem);
+  }
+
+  .info {
+    gap: var(--fit-gap);
+    padding-block: clamp(1rem, 4svh, 2.5rem) clamp(1rem, 4svh, 2.5rem);
+  }
+
+  .title {
+    font-size: min(var(--text-contact-statement), 12cqi, 7svh);
+  }
+
+  /* Etiket solda, değer sağda: her kanal tek satır yükseklik tutar. */
+  .channel {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0 var(--space-sm);
+    align-items: center;
+    padding-block: calc(var(--fit-gap) * 0.5);
+  }
+
+  .channelValue {
+    font-size: min(var(--text-contact-channel), 7cqi, 4.4svh);
+  }
+
+  .social {
+    gap: 0 var(--space-sm);
+  }
+
+  .map {
+    min-block-size: 0;
   }
 }

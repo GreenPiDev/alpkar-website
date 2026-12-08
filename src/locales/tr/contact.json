@@ -9,7 +9,6 @@
     "phoneAction": "{{phone}} numarasını ara",
     "email": "E-posta",
     "emailAction": "{{email}} adresine e-posta gönder",
-    "address": "Adres",
     "social": "Sosyal medya",
     "socialAction": "{{network}} hesabı, yeni sekmede açılır",
     "formLink": "Formu doldurun"
@@ -18,11 +17,7 @@
     "region": "Alpkar Enerji ofisinin konumunu gösteren harita",
     "cardLabel": "Ofis",
     "country": "Türkiye",
-    "directions": "Yol tarifi",
-    "mapLinks": {
-      "google": "Google Haritalar",
-      "apple": "Apple Haritalar"
-    },
+    "addressAction": "Adresi Google Haritalar'da aç",
     "newTab": "yeni sekmede açılır"
   },
   "form": {
@@ -67,12 +62,36 @@
       "open": "Aydınlatma Metni'ni oku",
       "close": "Aydınlatma Metni'ni kapat",
       "title": "KVKK Aydınlatma Metni",
-      "body": "[YER TUTUCU] Firma ve hukuk danışmanının onayladığı aydınlatma metni buraya eklenecek: veri sorumlusu, işlenen veriler, işleme amacı ve hukuki sebebi, aktarım, saklama süresi ve ilgili kişinin hakları."
+      "sections": {
+        "controller": {
+          "heading": "Veri sorumlusu",
+          "text": "6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla Alpkar Enerji tarafından işlenir. Adres: {{address}}. E-posta: {{email}}."
+        },
+        "data": {
+          "heading": "İşlenen kişisel veriler",
+          "text": "Bu formu doldururken paylaştığınız ad soyad, firma, e-posta adresi, telefon numarası, seçtiğiniz konu ve mesajınızın içeriği."
+        },
+        "purpose": {
+          "heading": "İşleme amacı ve hukuki sebep",
+          "text": "Verileriniz, talebinizi almak, değerlendirmek ve size e-posta ya da telefonla yanıt vermek amacıyla işlenir. Hukuki sebep, KVKK madde 5/2-c uyarınca talebinizle ilgili bir sözleşmenin kurulması veya ifası için gerekli olması ile madde 5/2-f uyarınca veri sorumlusunun meşru menfaatidir. Formdaki açık onayınız da bu işlemenin bilgilendirmesine dayanır."
+        },
+        "transfer": {
+          "heading": "Aktarım",
+          "text": "Verileriniz yalnızca formun iletilmesini sağlayan e-posta ve barındırma hizmeti sağlayıcılarına ve kanunen yetkili kurum ve kuruluşlara, gerektiği ölçüde aktarılır. Hizmet sağlayıcıların sunucuları yurt dışında bulunabilir. Verileriniz pazarlama amacıyla üçüncü kişilerle paylaşılmaz."
+        },
+        "retention": {
+          "heading": "Saklama süresi",
+          "text": "Verileriniz, işlenme amacının gerektirdiği süre boyunca ve ilgili mevzuatta öngörülen süreler kadar saklanır, sürenin sonunda silinir, yok edilir veya anonim hale getirilir."
+        },
+        "rights": {
+          "heading": "Haklarınız",
+          "text": "KVKK madde 11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik ya da yanlış işlenmişse düzeltilmesini isteme, KVKK’da öngörülen şartlar çerçevesinde silinmesini veya yok edilmesini isteme, bu işlemlerin aktarıldığı üçüncü kişilere bildirilmesini isteme, işlenen verilerin otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç doğmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme haklarına sahipsiniz. Bu haklarınızı {{email}} adresine yazarak kullanabilirsiniz. Başvurunuz en geç otuz gün içinde sonuçlandırılır."
+        }
+      }
     },
     "submit": "Mesajı gönder",
     "submitting": "Gönderiliyor",
     "errors": {
-      "topicRequired": "Bir konu seçin.",
       "nameRequired": "Adınızı ve soyadınızı yazın.",
       "nameTooLong": "Ad soyad en çok {{max}} karakter olabilir.",
       "companyTooLong": "Firma adı en çok {{max}} karakter olabilir ve tek satır olmalıdır.",
@@ -93,6 +112,7 @@
   },
   "mail": {
     "subject": "Web sitesi iletişim formu: {{topic}} | {{name}}",
+    "subjectNoTopic": "Web sitesi iletişim formu: {{name}}",
     "language": "Form dili"
   }
 }

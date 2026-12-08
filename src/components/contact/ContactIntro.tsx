@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { gsap, MOTION, useGSAP } from '../../animations/gsap';
 import { getPageIntroDelay } from '../../animations/pageIntro';
 import { drawLines, revealFromMask, revealWordsOnScroll } from '../../animations/reveal';
-import { CONTACT_ADDRESS_LINES, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_SOCIAL } from '../../content/contact';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_SOCIAL } from '../../content/contact';
 import { usePrefersReducedMotion } from '../../hooks/useDevice';
 import { useSmoothScroll } from '../../hooks/useSmoothScroll';
 import { PageHero } from '../layout/PageHero/PageHero';
@@ -135,19 +135,6 @@ export function ContactIntro() {
                     </span>
                   )}
                 </span>
-              </Channel>
-
-              <Channel label={t('channels.address')}>
-                <div className={styles.mask}>
-                  <address className={`${styles.address} ${styles.maskInner}`} data-intro-row>
-                    {CONTACT_ADDRESS_LINES.map((line) => (
-                      <span key={line} className={styles.addressLine}>
-                        {line}
-                      </span>
-                    ))}
-                    <span className={styles.addressLine}>{t('map.country')}</span>
-                  </address>
-                </div>
               </Channel>
 
               <Channel label={t('channels.social')}>

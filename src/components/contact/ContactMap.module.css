@@ -74,13 +74,11 @@
   }
 }
 
-/* Adres kartı: sol alt köşede koyu zeminli. Header zemin algısını şaşırtmasın diye `data-surface` taşımaz, renkleri burada verilir. */
+/* Adres kartı: sağ alt köşede koyu zeminli. Header zemin algısını şaşırtmasın diye `data-surface` taşımaz, renkleri burada verilir. */
 .card {
-  --card-hairline: color-mix(in srgb, var(--color-white) 16%, transparent);
-
-  position: absolute;
+    position: absolute;
   inset-block-end: var(--inset);
-  inset-inline-start: var(--inset);
+  inset-inline-end: var(--inset);
   z-index: 2;
   display: grid;
   gap: 0.75rem;
@@ -127,27 +125,35 @@
   display: block;
 }
 
-.cardLinks {
-  display: grid;
-  margin-block-start: 0.25rem;
-  border-block-end: 1px solid var(--card-hairline);
-}
-
 .cardLink {
-  --roll-hover-color: var(--color-accent);
-
   display: flex;
   gap: var(--space-sm);
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   min-block-size: var(--touch-target);
-  font-size: var(--text-contact-label);
-  font-weight: var(--weight-medium);
-  border-block-start: 1px solid var(--card-hairline);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.cardArrow {
+  display: inline-flex;
+  flex: none;
+  padding-block-end: 0.3em;
+  color: var(--color-accent);
+  transition: transform var(--duration-base) var(--ease-standard);
 }
 
 .cardLink:focus-visible {
-  outline-offset: -2px;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .cardLink:hover {
+    color: var(--color-white);
+  }
+
+  .cardLink:hover .cardArrow {
+    transform: translate(0.2em, -0.2em);
+  }
 }
 
 /* Giriş örtüsü. Varsayılanı kapalıdır, hareket azaltıldığında haritayı örtmez. */

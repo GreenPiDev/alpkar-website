@@ -294,6 +294,19 @@
   display: none;
 }
 
+.kvkkSection {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 0.5rem;
+}
+
+.kvkkHeading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
 .kvkkTitle {
   margin: 0;
   font-size: inherit;

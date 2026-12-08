@@ -8,8 +8,8 @@ export const CONTACT_PHONE = {
   href: 'tel:+905065804089',
 } as const;
 
-/** Mevcut sitede e-posta adresi yok. Firma bildirene kadar sayfada `[YER TUTUCU]` görünür. */
-export const CONTACT_EMAIL: string | null = null;
+/** Firmanın genel iletişim e-postası (kullanıcı verdi, Aralık 2026). */
+export const CONTACT_EMAIL: string | null = 'info@alpkarenerji.com.tr';
 
 /** Adres, mevcut sitedeki yazımıyla satırlara bölünmüştür. Ülke adı çeviriden gelir. */
 export const CONTACT_ADDRESS_LINES = [
@@ -28,17 +28,8 @@ export const CONTACT_COORDINATES = { lat: 39.985867, lng: 32.732803 } as const;
 /** Marka adı çevrilmez: haritadaki kartta ve harita uygulamalarındaki işarette görünür. */
 export const CONTACT_COMPANY_NAME = 'Alpkar Enerji';
 
-export const CONTACT_MAP_LINKS = [
-  {
-    key: 'google',
-    href: `https://www.google.com/maps/search/?api=1&query=${CONTACT_COORDINATES.lat},${CONTACT_COORDINATES.lng}`,
-  },
-  {
-    key: 'apple',
-    href: `https://maps.apple.com/?ll=${CONTACT_COORDINATES.lat},${CONTACT_COORDINATES.lng}&q=${encodeURIComponent(CONTACT_COMPANY_NAME)}`,
-  },
-] as const;
-
+/** Adres kartına tıklanınca yeni sekmede açılan Google Haritalar bağlantısı. */
+export const CONTACT_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${CONTACT_COORDINATES.lat},${CONTACT_COORDINATES.lng}`;
 
 /**
  * Sosyal medya hesapları. Ağ adları marka adıdır, çevrilmez.

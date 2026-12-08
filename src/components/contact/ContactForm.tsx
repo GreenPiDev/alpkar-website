@@ -5,7 +5,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { gsap, MOTION, useGSAP } from '../../animations/gsap';
 import { REVEAL_START, revealWordsOnScroll } from '../../animations/reveal';
-import { CONTACT_PHONE } from '../../content/contact';
+import { CONTACT_ADDRESS_LINES, CONTACT_EMAIL, CONTACT_PHONE } from '../../content/contact';
 import {
   CONTACT_LIMITS,
   CONTACT_TOPICS,
@@ -26,13 +26,15 @@ import { CONTACT_FORM_ID, CONTACT_FORM_TITLE_ID } from './contactIds';
 const CONTACT_ENDPOINT = '/api/contact';
 const HONEYPOT_NAME = 'website';
 
+// Aydınlatma metninin bölümleri. Başlık ve metinleri `form.kvkk.sections.*` çevirisindedir.
+const KVKK_SECTIONS = ['controller', 'data', 'purpose', 'transfer', 'retention', 'rights'] as const;
+
 type Status = 'idle' | 'success' | 'error';
 
 const DEFAULT_VALUES: DefaultValues<ContactFormInput> = { name: '', company: '', email: '', phone: '', message: '' };
 
 // Hata metinlerindeki sınır değerleri şemadan gelir, çeviriye sabit sayı yazılmaz.
 const ERROR_PARAMS: Record<ContactErrorCode, { min?: number; max?: number }> = {
-  topicRequired: {},
   nameRequired: {},
   nameTooLong: { max: CONTACT_LIMITS.nameMax },
   companyTooLong: { max: CONTACT_LIMITS.companyMax },
@@ -99,6 +101,8 @@ function Field({ id, label, optionalLabel, errorId, error, footer, children }: F
 export function ContactForm() {
   const { t, i18n } = useTranslation('contact');
   const locale = getLocaleFromPathname(useLocation().pathname);
+  // Aydınlatma metnindeki iletişim bilgileri tek kaynaktan gelir. Ülke adı çeviriden eklenir.
+  const kvkkValues = { address: `${CONTACT_ADDRESS_LINES.join(', ')}, ${t('map.country')}`, email: CONTACT_EMAIL ?? '' };
   const prefersReducedMotion = usePrefersReducedMotion();
   const lenisRef = useSmoothScroll();
   const baseId = useId();
@@ -130,7 +134,6 @@ export function ContactForm() {
   const isMessageOver = message.length > CONTACT_LIMITS.messageMax;
 
   const ids = {
-    topic: `${baseId}-topic`,
     name: `${baseId}-name`,
     company: `${baseId}-company`,
     email: `${baseId}-email`,
@@ -280,15 +283,9 @@ export function ContactForm() {
           <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
             <fieldset
               className={styles.topics}
-              aria-describedby={errors.topic ? `${ids.topic}-error` : undefined}
               data-form-reveal
             >
-              <legend className={styles.fieldLabel}>
-                {t('form.topicLegend')}
-                <span className={styles.required} aria-hidden="true">
-                  *
-                </span>
-              </legend>
+              <legend className={styles.fieldLabel}>{t('form.topicLegend')}</legend>
               <div className={styles.topicList}>
                 {CONTACT_TOPICS.map((topic) => (
                   <label key={topic} className={styles.topic}>
@@ -296,19 +293,12 @@ export function ContactForm() {
                       className={styles.topicInput}
                       type="radio"
                       value={topic}
-                      aria-required="true"
-                      aria-invalid={Boolean(errors.topic)}
                       {...register('topic')}
                     />
                     <span className={styles.topicText}>{t(`form.topics.${topic}`)}</span>
                   </label>
                 ))}
               </div>
-              {errors.topic && (
-                <p id={`${ids.topic}-error`} className={styles.error}>
-                  {errorText(errors.topic.message)}
-                </p>
-              )}
             </fieldset>
 
             <div className={styles.pair}>
@@ -443,7 +433,12 @@ export function ContactForm() {
               </button>
               <div id={ids.kvkk} className={styles.kvkkPanel} hidden={!isKvkkOpen} data-lenis-prevent>
                 <h3 className={styles.kvkkTitle}>{t('form.kvkk.title')}</h3>
-                <p>{t('form.kvkk.body')}</p>
+                {KVKK_SECTIONS.map((section) => (
+                  <section key={section} className={styles.kvkkSection}>
+                    <h4 className={styles.kvkkHeading}>{t(`form.kvkk.sections.${section}.heading`)}</h4>
+                    <p>{t(`form.kvkk.sections.${section}.text`, kvkkValues)}</p>
+                  </section>
+                ))}
               </div>
               {errors.consent && (
                 <p id={`${ids.consent}-error`} className={`${styles.error} ${styles.consentError}`}>

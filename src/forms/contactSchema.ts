@@ -23,7 +23,6 @@ export const CONTACT_LIMITS = {
 export const CONTACT_LOCALES = ['tr', 'en'] as const;
 
 export type ContactErrorCode =
-  | 'topicRequired'
   | 'nameRequired'
   | 'nameTooLong'
   | 'companyTooLong'
@@ -52,7 +51,8 @@ function isValidPhone(value: string): boolean {
 
 // `z.trim()` değeri değiştirdiği için her zaman ilk kontroldür.
 export const contactFormSchema = z.object({
-  topic: z.enum(CONTACT_TOPICS, error('topicRequired')),
+  // Konu isteğe bağlıdır. Hiç seçilmeyen radyo grubu `null` verir.
+  topic: z.nullish(z.enum(CONTACT_TOPICS)),
   name: z
     .string()
     .check(

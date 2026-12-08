@@ -9,7 +9,6 @@
     "phoneAction": "Call {{phone}}",
     "email": "Email",
     "emailAction": "Send an email to {{email}}",
-    "address": "Address",
     "social": "Social media",
     "socialAction": "{{network}} account, opens in a new tab",
     "formLink": "Fill in the form"
@@ -18,11 +17,7 @@
     "region": "Map showing the location of the Alpkar Enerji office",
     "cardLabel": "Office",
     "country": "Türkiye",
-    "directions": "Directions",
-    "mapLinks": {
-      "google": "Google Maps",
-      "apple": "Apple Maps"
-    },
+    "addressAction": "Open the address in Google Maps",
     "newTab": "opens in a new tab"
   },
   "form": {
@@ -67,12 +62,36 @@
       "open": "Read the Privacy Notice",
       "close": "Close the Privacy Notice",
       "title": "KVKK Privacy Notice",
-      "body": "[YER TUTUCU] The privacy notice approved by the company and its legal counsel will be added here: data controller, data processed, purpose and legal basis of processing, transfers, retention period and the rights of the data subject."
+      "sections": {
+        "controller": {
+          "heading": "Data controller",
+          "text": "Under Law No. 6698 on the Protection of Personal Data (“KVKK”), your personal data is processed by Alpkar Enerji as the data controller. Address: {{address}}. Email: {{email}}."
+        },
+        "data": {
+          "heading": "Personal data processed",
+          "text": "The name, company, email address, phone number, subject and message content you share while filling in this form."
+        },
+        "purpose": {
+          "heading": "Purpose and legal basis",
+          "text": "Your data is processed to receive and assess your request and to reply to you by email or phone. The legal basis is that processing is necessary for the establishment or performance of a contract related to your request (KVKK Article 5/2-c) and the legitimate interests of the data controller (Article 5/2-f). Your explicit consent on the form acknowledges this notice."
+        },
+        "transfer": {
+          "heading": "Transfers",
+          "text": "Your data is shared, to the extent necessary, only with the email and hosting service providers that deliver the form and with authorised public bodies where the law requires. The providers’ servers may be located abroad. Your data is not shared with third parties for marketing."
+        },
+        "retention": {
+          "heading": "Retention period",
+          "text": "Your data is kept for as long as the purpose of processing requires and for the periods set by the relevant legislation, and is then deleted, destroyed or anonymised."
+        },
+        "rights": {
+          "heading": "Your rights",
+          "text": "Under KVKK Article 11 you have the right to learn whether your data is processed; to request information about it; to learn the purpose of processing and whether it is used accordingly; to know the third parties it is transferred to; to request correction if it is incomplete or inaccurate; to request deletion or destruction under the conditions set by KVKK; to request that these actions be notified to the third parties the data was transferred to; to object to an outcome against you that results from analysis of the data exclusively by automated systems; and to claim compensation for damage caused by unlawful processing. You can exercise these rights by writing to {{email}}. Your application is concluded within thirty days at the latest."
+        }
+      }
     },
     "submit": "Send message",
     "submitting": "Sending",
     "errors": {
-      "topicRequired": "Choose a subject.",
       "nameRequired": "Enter your first and last name.",
       "nameTooLong": "Your name can be at most {{max}} characters.",
       "companyTooLong": "The company name can be at most {{max}} characters and must fit on one line.",
@@ -93,6 +112,7 @@
   },
   "mail": {
     "subject": "Website contact form: {{topic}} | {{name}}",
+    "subjectNoTopic": "Website contact form: {{name}}",
     "language": "Form language"
   }
 }

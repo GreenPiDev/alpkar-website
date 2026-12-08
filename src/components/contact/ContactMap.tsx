@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONTACT_ADDRESS_LINES, CONTACT_COMPANY_NAME, CONTACT_MAP_LINKS, getMapEmbedUrl } from '../../content/contact';
-import { RollArrow, RollText } from '../ui/RollText/RollText';
+import { CONTACT_ADDRESS_LINES, CONTACT_COMPANY_NAME, CONTACT_MAP_URL, getMapEmbedUrl } from '../../content/contact';
+import { RollArrow } from '../ui/RollText/RollText';
 import styles from './ContactMap.module.css';
 
 const CARD_TITLE_ID = 'contact-map-card-title';
 
 /**
- * Ofisin konumu: sıcak gri tonlu Google haritası, konumda atan vurgu işareti ve sol alt köşede adres kartı.
+ * Ofisin konumu: sıcak gri tonlu Google haritası, konumda atan vurgu işareti ve sağ alt köşede adres kartı.
  * Harita görsel olarak kullanılır: yumuşak scroll ve özel imleç iframe içinde çalışmaz. Etkileşim için
  * karttaki harita uygulaması bağlantıları kullanılır.
  */
@@ -46,23 +46,27 @@ export function ContactMap({ className = '' }: { className?: string }) {
           {CONTACT_COMPANY_NAME}
         </h3>
         <address className={styles.cardAddress}>
-          {CONTACT_ADDRESS_LINES.map((line) => (
-            <span key={line} className={styles.cardLine}>
-              {line}
+          <a
+            className={styles.cardLink}
+            href={CONTACT_MAP_URL}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t('map.addressAction')}
+          >
+            <span>
+              {CONTACT_ADDRESS_LINES.map((line) => (
+                <span key={line} className={styles.cardLine}>
+                  {line}
+                </span>
+              ))}
+              <span className={styles.cardLine}>{t('map.country')}</span>
             </span>
-          ))}
-          <span className={styles.cardLine}>{t('map.country')}</span>
-        </address>
-
-        <nav className={styles.cardLinks} aria-label={t('map.directions')}>
-          {CONTACT_MAP_LINKS.map(({ key, href }) => (
-            <a key={key} className={styles.cardLink} href={href} target="_blank" rel="noreferrer">
-              <RollText text={t(`map.mapLinks.${key}`)} />
-              <span className={styles.srOnly}>({t('map.newTab')})</span>
+            <span className={styles.cardArrow}>
               <RollArrow />
-            </a>
-          ))}
-        </nav>
+            </span>
+            <span className={styles.srOnly}>({t('map.newTab')})</span>
+          </a>
+        </address>
       </section>
 
       {/* Giriş animasyonunda haritanın üstünden soldan sağa çekilen örtü. */}

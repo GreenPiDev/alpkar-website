@@ -53,9 +53,9 @@ export default {
     // Bot tuzağı doluysa bot başarılı sansın, e-posta gönderilmez.
     if (data.website !== '') return reply(200, { ok: true });
 
-    const topic = topics[data.topic];
+    const topic = data.topic ? topics[data.topic] : null;
     const text = [
-      `${trContact.form.topicLegend}: ${topic}`,
+      `${trContact.form.topicLegend}: ${topic ?? '-'}`,
       `${fields.name.label}: ${data.name}`,
       `${fields.company.label}: ${data.company || '-'}`,
       `${fields.email.label}: ${data.email}`,
@@ -81,7 +81,9 @@ export default {
         to: CONTACT_TO_EMAIL.split(',').map((address) => address.trim()),
         // "Yanıtla" doğrudan formu dolduran kişiye gider.
         reply_to: [data.email],
-        subject: interpolate(trContact.mail.subject, { topic, name: data.name }),
+        subject: topic
+          ? interpolate(trContact.mail.subject, { topic, name: data.name })
+          : interpolate(trContact.mail.subjectNoTopic, { name: data.name }),
         text,
       }),
     });

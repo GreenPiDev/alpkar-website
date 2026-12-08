@@ -48,7 +48,7 @@
   display: grid;
   flex: 1;
   grid-template-rows: minmax(0, 1fr);
-  padding-block: var(--space-lg) var(--hero-padding-end, var(--space-md));
+  padding-block: var(--hero-padding-start, var(--space-lg)) var(--hero-padding-end, var(--space-md));
   padding-inline: var(--gutter);
   color: var(--surface-fg);
   background: var(--surface-bg);
