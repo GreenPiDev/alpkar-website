@@ -23,10 +23,10 @@ export const MOTION = {
   curtainLabelDelay: 0.1,
   curtainLabelStagger: 0.03,
   curtainHold: 0.15,
-  // Harfler çıkmaya başladıktan sonra yarıların ayrılmaya başlaması.
-  curtainOpenDelay: 0.15,
-  // Perde açılmaya başlarken yeni sayfanın giriş animasyonu bu kadar bekler.
-  curtainReveal: 0.55,
+  // Yarılar, son harf maskesinden çıkmadan bu kadar önce ayrılmaya başlar (eğrinin yavaş başlangıcı payı).
+  curtainOpenOverlap: 0.1,
+  // Yarılar ayrılmaya başladıktan sonra yeni sayfanın giriş animasyonu bu kadar bekler.
+  curtainReveal: 0.25,
   // "Kaydır" belirtecindeki harf silindirleri.
   scrollCueStep: 0.6,
   scrollCueStagger: 0.065,

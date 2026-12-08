@@ -1,6 +1,6 @@
-import { MOTION } from './gsap';
-
 /** Sayfaya perdeyle gelindiyse giriş animasyonları perde kalkana kadar bekler. */
 export function getPageIntroDelay(): number {
-  return document.documentElement.dataset.pageCurtain ? MOTION.curtainReveal : 0.1;
+  // Perde, açılma anını sayfa adının uzunluğuna göre hesaplayıp buraya yazar.
+  const curtainDelay = Number(document.documentElement.dataset.pageCurtain);
+  return Number.isFinite(curtainDelay) && curtainDelay > 0 ? curtainDelay : 0.1;
 }

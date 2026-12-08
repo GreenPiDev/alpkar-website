@@ -29,6 +29,18 @@ function getCapCenterShift(font: string): number | null {
   return (fontBoundingBoxDescent - fontBoundingBoxAscent + actualBoundingBoxAscent) / 2 / size;
 }
 
+/**
+ * Yarıların ayrılmaya başlayacağı an (çıkış zaman çizelgesinin başından, saniye).
+ * Ek yeri ekranın ortasında, harflerin tam arkasında açılır: harfler maskesinden çıkmadan
+ * yarılar ayrılırsa beyaz yazı bir an yeni sayfanın üstünde kalır. Bu yüzden açılma,
+ * ortadan dışa sıralanan harflerin en sonuncusu çıkarken başlar.
+ */
+function getOpenAt(charCount: number): number {
+  if (charCount === 0) return 0;
+  const lastCharEnd = MOTION.curtainLabel + (MOTION.curtainLabelStagger * (charCount - 1)) / 2;
+  return Math.max(0, lastCharEnd - MOTION.curtainOpenOverlap);
+}
+
 // Dil değişiminde ve yönlendirmelerde (replace) perde çalışmaz.
 const isPageChange: BlockerFunction = ({ currentLocation, nextLocation, historyAction }) =>
   historyAction !== NavigationType.Replace &&
@@ -83,11 +95,15 @@ export function PageTransition() {
 
       const enter = () => {
         phase = 'entering';
-        // Yeni sayfa giriş animasyonunu perde açılana kadar bununla geciktirir.
-        document.documentElement.dataset.pageCurtain = 'true';
         const chars = getChars();
+        const reduced = isReduced();
+        // Yeni sayfa giriş animasyonu, perde ayrılmaya başladıktan biraz sonrasına kadar bekler.
+        const introDelay = reduced
+          ? MOTION.curtainHold + MOTION.fast
+          : MOTION.curtainHold + getOpenAt(chars.length) + MOTION.curtainReveal;
+        document.documentElement.dataset.pageCurtain = String(introDelay);
 
-        if (isReduced()) {
+        if (reduced) {
           gsap.set(line, { autoAlpha: 0 });
           gsap.set([top, bottom], { scaleY: 1, yPercent: 0 });
           gsap.set(chars, { yPercent: 0 });
@@ -140,8 +156,8 @@ export function PageTransition() {
           tl.to(chars, { yPercent: -110, duration: MOTION.curtainLabel, stagger: labelStagger }, 0);
         }
 
-        // 3. Açılma: iki yarı kapı gibi ayrılır, yeni sayfa ortadan görünür.
-        tl.to(top, { yPercent: -100, duration: MOTION.curtain }, chars.length > 0 ? MOTION.curtainOpenDelay : 0).to(
+        // 3. Açılma: harfler çıkınca iki yarı kapı gibi ayrılır, yeni sayfa ortadan görünür.
+        tl.to(top, { yPercent: -100, duration: MOTION.curtain }, getOpenAt(chars.length)).to(
           bottom,
           { yPercent: 100, duration: MOTION.curtain },
           '<',
