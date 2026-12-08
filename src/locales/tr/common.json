@@ -12,6 +12,34 @@
       "references": "Referanslarımız",
       "contact": "İletişim"
     },
+    "productsMenu": {
+      "label": "Ürün grupları",
+      "all": "Tüm ürünler",
+      "groups": {
+        "transformers": "Transformatörler",
+        "modularCells": "Modüler Hücreler",
+        "kiosks": "Köşkler",
+        "cables": "Kablolar",
+        "cableAccessories": "Kablo Ekipmanları",
+        "panels": "Panolar",
+        "mvEquipment": "OG Ekipmanları",
+        "safetyProtection": "Güvenlik & Koruma",
+        "conductors": "İletkenler",
+        "instrumentTransformers": "Akım ve Gerilim Transformatörleri",
+        "batteryRectifier": "Akü Redresör Grubu"
+      },
+      "items": {
+        "distributionTransformers": "Dağıtım Transformatörleri",
+        "castResinTransformers": "Dökme Reçineli Kuru Tip Transformatörler",
+        "gasInsulatedCells": "Gaz Yalıtımlı Metal Mahfazalı Modüler Hücreler",
+        "airInsulatedCells": "Hava Yalıtımlı Metal Mahfazalı Modüler Hücreler",
+        "monoblockKiosks": "Monoblok Metal Köşkler",
+        "precastKiosks": "Prefabrik Beton Köşkler",
+        "sheetMetalKiosks": "Sac Köşkler",
+        "electricalSafety": "Elektriksel Güvenlik Malzemeleri",
+        "earthingLightning": "Topraklama ve Yıldırımdan Korunma Ürünleri"
+      }
+    },
     "sampleItems": {
       "home": "Ana Sayfa",
       "about": "Hakkında",

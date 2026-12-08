@@ -1,0 +1,253 @@
+.root {
+  position: relative;
+  pointer-events: auto;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-nav);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-nav);
+  white-space: nowrap;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.55em;
+  block-size: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.roll > span {
+  grid-area: 1 / 1;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.roll > span:last-child {
+  transform: translateY(105%);
+}
+
+/* Açma düğmesi: dokunmatik ve klavye için, 44 px dokunma alanı. */
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  margin-inline-start: -0.6rem;
+}
+
+.chevron {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* Açılır alan: üstteki boşluk fare yolunu kopmadan düğmeden panele taşır. */
+.dropdown {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding-block-start: 0.5rem;
+  visibility: hidden;
+  transition: visibility 0s linear var(--duration-base);
+}
+
+.dropdown[data-open='true'] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.panel {
+  position: relative;
+  inline-size: max-content;
+  min-inline-size: 17rem;
+  max-inline-size: min(22rem, 100vw - 2 * var(--gutter));
+  padding: 0.5rem;
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-hairline);
+  opacity: 0;
+  transform: translateY(-0.75rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.dropdown[data-open='true'] .panel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Satırlar sırayla yükselerek gelir. */
+.item {
+  position: relative;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.dropdown[data-open='true'] .item {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: calc(var(--index) * 30ms + 60ms);
+}
+
+.groupLink,
+.childLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-block-size: var(--touch-target);
+  padding-inline: 0.75rem;
+  font-size: var(--text-nav);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-nav);
+  line-height: 1.3;
+}
+
+/* Vurgu: sol kenarda ince bir çizgi büyür, satır dolgusu yerine tek güçlü vurgu rengi kullanılır. */
+.groupLink::before,
+.childLink::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.groupLink[data-active='true']::before,
+.groupLink:focus-visible::before,
+.childLink:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.arrow {
+  flex-shrink: 0;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  opacity: 0.56;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+.groupLink[data-active='true'] .arrow {
+  opacity: 1;
+  transform: translateX(0.2rem);
+}
+
+/* Yan pencere: sağa doğru açılır. Üst kenarı satırla hizalıdır, yüzey panelle aynıdır. */
+.flyout {
+  position: absolute;
+  inset-block-start: -0.5rem;
+  inset-inline-start: calc(100% + 0.5rem + 1px);
+  inline-size: max-content;
+  min-inline-size: 18rem;
+  max-inline-size: 22rem;
+  padding: 0.5rem;
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-hairline);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-0.75rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--duration-base);
+}
+
+/* Panel ile yan pencere arasındaki boşluğu fare kopmadan geçsin diye köprüler. */
+.flyout::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  inline-size: 0.75rem;
+}
+
+.flyout[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+.flyout li {
+  opacity: 0;
+  transform: translateX(-0.5rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.flyout[data-open='true'] li {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(var(--index) * 40ms + 80ms);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .link:hover .roll > span:first-child {
+    transform: translateY(-105%);
+  }
+
+  .link:hover .roll > span:last-child {
+    transform: translateY(0);
+  }
+
+  .groupLink:hover::before,
+  .childLink:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown,
+  .panel,
+  .item,
+  .flyout,
+  .flyout li,
+  .chevron,
+  .arrow,
+  .groupLink::before,
+  .childLink::before {
+    transition: none;
+  }
+}

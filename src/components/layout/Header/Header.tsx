@@ -12,6 +12,7 @@ import { getLocaleFromPathname, localizePath } from '../../../i18n/locale';
 import styles from './Header.module.css';
 import { LanguageSwitch } from './LanguageSwitch';
 import { MobileMenu } from './MobileMenu';
+import { ProductsMenu } from './ProductsMenu';
 import { SampleMenu } from './SampleMenu';
 
 const MOBILE_MENU_ID = 'mobile-menu';
@@ -118,6 +119,7 @@ export function Header() {
   const closeMenu = () => setIsMenuOpen(false);
 
   const renderNavItem = ({ key, path, labelKey }: (typeof NAV_ITEMS)[number]) => {
+    if (key === 'products') return <ProductsMenu key={key} path={path} labelKey={labelKey} />;
     const label = t(labelKey);
     return (
       <li key={key}>

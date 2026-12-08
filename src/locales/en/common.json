@@ -12,6 +12,34 @@
       "references": "References",
       "contact": "Contact"
     },
+    "productsMenu": {
+      "label": "Product groups",
+      "all": "All products",
+      "groups": {
+        "transformers": "Transformers",
+        "modularCells": "Modular Cells",
+        "kiosks": "Kiosks",
+        "cables": "Cables",
+        "cableAccessories": "Cable Accessories",
+        "panels": "Panels",
+        "mvEquipment": "MV Equipment",
+        "safetyProtection": "Safety & Protection",
+        "conductors": "Conductors",
+        "instrumentTransformers": "Current and Voltage Transformers",
+        "batteryRectifier": "Battery & Rectifier Group"
+      },
+      "items": {
+        "distributionTransformers": "Distribution Transformers",
+        "castResinTransformers": "Cast Resin Dry-Type Transformers",
+        "gasInsulatedCells": "Gas-Insulated Metal-Enclosed Modular Cells",
+        "airInsulatedCells": "Air-Insulated Metal-Enclosed Modular Cells",
+        "monoblockKiosks": "Monoblock Metal Kiosks",
+        "precastKiosks": "Precast Concrete Kiosks",
+        "sheetMetalKiosks": "Sheet Metal Kiosks",
+        "electricalSafety": "Electrical Safety Equipment",
+        "earthingLightning": "Earthing and Lightning Protection Products"
+      }
+    },
     "sampleItems": {
       "home": "Home",
       "about": "About",
