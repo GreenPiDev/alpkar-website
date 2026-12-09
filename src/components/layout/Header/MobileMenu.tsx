@@ -2,12 +2,22 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
 import { gsap, MOTION, useGSAP } from '../../../animations/gsap';
-import { NAV_ITEMS, SAMPLE_NAV_ITEMS, SHOW_SAMPLE_PAGES } from '../../../content/navigation';
+import { CORPORATE_MENU } from '../../../content/corporate';
+import { NAV_ITEMS, type NavMenuEntry, SAMPLE_NAV_ITEMS, SHOW_SAMPLE_PAGES } from '../../../content/navigation';
+import { PRODUCT_MENU } from '../../../content/products';
+import { SERVICE_MENU } from '../../../content/services';
 import { REDUCED_MOTION_QUERY } from '../../../hooks/useDevice';
 import { getLocaleFromPathname, localizePath } from '../../../i18n/locale';
 import { LanguageSwitch } from './LanguageSwitch';
 import styles from './MobileMenu.module.css';
-import { MobileProducts } from './MobileProducts';
+import { MobileNavDropdown } from './MobileNavDropdown';
+
+// Kendi sayfası olmayan menü öğeleri akordeon olarak açılır.
+const DROPDOWN_ENTRIES: Partial<Record<(typeof NAV_ITEMS)[number]['key'], readonly NavMenuEntry[]>> = {
+  corporate: CORPORATE_MENU,
+  services: SERVICE_MENU,
+  products: PRODUCT_MENU,
+};
 
 type MobileMenuProps = {
   id: string;
@@ -70,9 +80,10 @@ export function MobileMenu({ id, isOpen, onNavigate, onCoverChange }: MobileMenu
     <div id={id} ref={rootRef} className={styles.menu} data-surface="dark" data-lenis-prevent>
       <nav aria-label={t('nav.label')}>
         <ul className={styles.list}>
-          {NAV_ITEMS.map(({ key, path, labelKey }) =>
-            key === 'products' ? (
-              <MobileProducts key={key} labelKey={labelKey} onNavigate={onNavigate} />
+          {NAV_ITEMS.map(({ key, path, labelKey }) => {
+            const entries = DROPDOWN_ENTRIES[key];
+            return entries ? (
+              <MobileNavDropdown key={key} labelKey={labelKey} entries={entries} onNavigate={onNavigate} />
             ) : (
               <li key={key} className={styles.item}>
                 <NavLink
@@ -86,8 +97,8 @@ export function MobileMenu({ id, isOpen, onNavigate, onCoverChange }: MobileMenu
                   </span>
                 </NavLink>
               </li>
-            ),
-          )}
+            );
+          })}
         </ul>
 
         {SHOW_SAMPLE_PAGES && (

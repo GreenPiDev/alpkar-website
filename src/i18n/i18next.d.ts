@@ -1,18 +1,24 @@
 import 'i18next';
 import type common from '../locales/tr/common.json';
 import type contact from '../locales/tr/contact.json';
+import type corporatePage from '../locales/tr/corporatePage.json';
+import type home from '../locales/tr/home.json';
 import type knowledge from '../locales/tr/knowledge.json';
 import type productPage from '../locales/tr/productPage.json';
+import type servicePage from '../locales/tr/servicePage.json';
 
-// `products` ad alanı burada tanımlı değildir: blok listeleri tür çıkarımını aşırı derinleştirir, metinler tipli `t` yerine `getResource` ile okunur.
+// `products`, `services` ve `corporate` ad alanları burada tanımlı değildir: blok listeleri tür çıkarımını aşırı derinleştirir, metinler tipli `t` yerine `getResource` ile okunur.
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common';
     resources: {
       common: typeof common;
       contact: typeof contact;
+      corporatePage: typeof corporatePage;
+      home: typeof home;
       knowledge: typeof knowledge;
       productPage: typeof productPage;
+      servicePage: typeof servicePage;
     };
   }
 }

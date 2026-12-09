@@ -1,0 +1,194 @@
+/* Sütunlar kapsam bölümleriyle hizalıdır: sol boşluk baranın kapladığı yer kadardır. */
+.section {
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+  --hairline: var(--surface-hairline);
+  --bus-offset: calc(var(--bus-node) + 1rem);
+
+  position: relative;
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  padding-block: clamp(4rem, 2.5rem + 5vw, 9rem);
+  padding-inline: calc(var(--gutter) + var(--bus-offset)) var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+/* Kalın yazı yerine iki ton: düz metin soluk, vurgular tam renk. */
+.section strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+.title strong,
+.itemTitle strong,
+.closingTitle strong {
+  font-weight: inherit;
+}
+
+.head {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.title,
+.closingTitle {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.title {
+  max-inline-size: 14em;
+  font-size: min(var(--text-product-section), 10.5cqi);
+  line-height: 1.04;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.title > *,
+.closingTitle > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.body {
+  display: grid;
+  gap: clamp(3rem, 2rem + 4vw, 6rem);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.list {
+  border-block-end: 1px solid var(--hairline);
+}
+
+/* Madde: solda vurgu çizgisi, ardından başlık ve açıklama. Dar ekranda başlık açıklamanın üstündedir. */
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: baseline;
+  padding-block: clamp(1.25rem, 1rem + 1vw, 2.25rem);
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+/* İlk satırın ortasına hizalı kısa vurgu çizgisi. */
+.mark {
+  grid-row: 1;
+  align-self: start;
+  inline-size: 1.25rem;
+  block-size: var(--bus-width);
+  margin-block-start: calc(var(--text-service-strength) * 0.62);
+  background: var(--color-accent);
+}
+
+.itemTitle {
+  grid-column: 2;
+  font-family: var(--font-display);
+  font-size: var(--text-service-strength);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.itemText {
+  grid-column: 2;
+  max-inline-size: 34em;
+  font-size: var(--text-product-body);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* Başlıksız madde: açıklama başlık boyunda ve tam renkte okunur. */
+.plain .itemText {
+  max-inline-size: 26em;
+  font-family: var(--font-display);
+  font-size: var(--text-service-strength);
+  font-weight: var(--weight-display);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--surface-fg);
+  text-wrap: balance;
+}
+
+/* Kapanış: sayfanın son beyanı. */
+.closing {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.closingTitle {
+  max-inline-size: 22em;
+  font-size: var(--text-product-subhead);
+  line-height: 1.2;
+  color: var(--color-accent);
+}
+
+.closingText {
+  max-inline-size: 24em;
+  font-family: var(--font-display);
+  font-size: var(--text-service-closing);
+  font-weight: var(--weight-display);
+  line-height: 1.18;
+  letter-spacing: var(--tracking-display);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+@media (min-width: 48rem) {
+  /* Başlıklı maddede başlık ve açıklama yan yana. */
+  .item:not(.plain) {
+    grid-template-columns: 2.5rem minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--space-md);
+  }
+
+  .item:not(.plain) .itemText {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .plain {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: var(--space-md);
+  }
+}
+
+@media (min-width: 64rem) {
+  .section {
+    --bus-offset: calc(var(--bus-node) + var(--space-lg));
+
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: calc(var(--space-lg) * 1.5);
+  }
+
+  .withRail {
+    padding-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  .head {
+    position: sticky;
+    inset-block-start: calc(var(--header-height-compact) + var(--space-md));
+    align-self: start;
+  }
+}

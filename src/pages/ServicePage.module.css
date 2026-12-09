@@ -1,0 +1,17 @@
+/* Hero'nun boşluklarını ServiceIntro taşır. */
+.hero {
+  --hero-padding-start: 0px;
+  --hero-padding-end: 0px;
+}
+
+/* Bölüm rayının numaraları da sayfanın geri kalanı gibi Geist'tir. */
+.rail {
+  --rail-number-font: var(--font-sans);
+  --rail-number-weight: var(--weight-medium);
+  --rail-counter-weight: var(--weight-light);
+}
+
+/* Bölüm rayının izlediği kap: doğrudan alt öğeleri bölümlerdir. */
+.sections {
+  display: grid;
+}

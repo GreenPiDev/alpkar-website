@@ -45,9 +45,10 @@
   justify-content: center;
   inline-size: 100%;
   min-block-size: var(--touch-target);
-  font-family: var(--font-transition);
+  font-family: var(--rail-number-font, var(--font-transition));
   font-size: var(--text-nav);
-  font-weight: var(--weight-heavy);
+  font-weight: var(--rail-number-weight, var(--weight-heavy));
+  font-variant-numeric: tabular-nums;
   --item-opacity: 0.55;
 }
 
@@ -108,9 +109,10 @@
 
   .counter {
     display: block;
-    font-family: var(--font-transition);
+    font-family: var(--rail-number-font, var(--font-transition));
     font-size: var(--text-rail-counter);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--rail-counter-weight, var(--weight-heavy));
+    font-variant-numeric: tabular-nums;
     line-height: 1;
   }
 

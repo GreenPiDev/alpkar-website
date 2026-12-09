@@ -17,6 +17,7 @@
   --font-curtain: 'Playfair Display Variable', Georgia, serif;
   /* Bilgi merkezi gibi sayfalardaki büyük başlıklar. Dar (condensed) bir fontla değiştirilirse --text-kb-* boyutları büyütülebilir. */
   --font-display: var(--font-sans);
+  --weight-light: 300;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-display: 600;
@@ -73,6 +74,44 @@
   --text-product-cta: clamp(2.125rem, 1.2rem + 3.8vw, 5.75rem);
   /* Sıradaki ürünün adı için üst sınır. Uzun adlar tek satıra sığacak kadar küçülür (ProductOutro). */
   --text-product-next: clamp(2rem, 1rem + 4vw, 5.5rem);
+  /* Hizmet sayfaları: metin boyları ürün sayfalarıyla ortaktır (--text-product-*), aşağıdakiler hizmetlere özgüdür. */
+  --text-service-feeder: clamp(1rem, 0.9rem + 0.45vw, 1.375rem);
+  /* Hizmet sayfalarındaki numaralar Geist'tir, eşit genişlikli rakamlarla; büyük olanlar ince yazılır. */
+  --text-service-number: clamp(3rem, 2rem + 4vw, 6.5rem);
+  --text-service-feeder-code: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  --tracking-number: -0.04em;
+  --text-service-sector: clamp(1.5rem, 0.95rem + 2.5vw, 4rem);
+  --text-service-strength: clamp(1.25rem, 1rem + 1.05vw, 2.125rem);
+  --text-service-closing: clamp(1.5rem, 1.05rem + 2vw, 3.25rem);
+  --text-service-other: clamp(1.75rem, 1rem + 3.3vw, 5rem);
+  /* Kurumsal sayfalar: hero'daki açılış beyanı, bölüm adları, değer adları ve sayfa sonundaki imzalı beyan. */
+  --text-corporate-lead: clamp(1.875rem, 1.1rem + 3vw, 4.5rem);
+  --text-corporate-chapter: clamp(3rem, 1.5rem + 6vw, 8.5rem);
+  --text-corporate-value: clamp(2.75rem, 1rem + 7vw, 9.5rem);
+  --text-corporate-motto: clamp(1.375rem, 1.05rem + 1.4vw, 2.5rem);
+  --text-corporate-index: clamp(1.5rem, 1rem + 2vw, 3.25rem);
+  --text-corporate-statement: clamp(1.75rem, 1.1rem + 2.8vw, 4.25rem);
+  /* En az 24 px: vurgu renkli zemindeki beyaz yazı büyük metin sayılsın (WCAG AA). */
+  --text-corporate-statement-title: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
+  /* Ana sayfa. Slogan yazısı en uzun tek kelime ("Aydınlatıyoruz") dar ekrana sığacak ve kısa ekranda hero'ya sığacak kadardır. */
+  --text-home-slogan: min(clamp(2.75rem, 1rem + 6.6vw, 9.5rem), 14svh);
+  --text-home-slogan-text: clamp(1.0625rem, 0.98rem + 0.4vw, 1.375rem);
+  --text-home-meta: clamp(0.75rem, 0.72rem + 0.14vw, 0.875rem);
+  --text-home-statement: clamp(1.75rem, 1rem + 3.1vw, 4.75rem);
+  --text-home-pillar: clamp(1.375rem, 1.05rem + 1.4vw, 2.5rem);
+  --text-home-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-home-section: clamp(2.5rem, 1.2rem + 5.4vw, 7.5rem);
+  --text-home-service: clamp(1.625rem, 1.2rem + 1.4vw, 2.625rem);
+  --text-home-service-number: clamp(2.75rem, 2rem + 3vw, 5.5rem);
+  --text-home-why-point: clamp(1.5rem, 1.25rem + 0.9vw, 2.25rem);
+  --text-home-product: clamp(1.75rem, 0.9rem + 3.3vw, 5rem);
+  --text-home-outro: clamp(3rem, 1rem + 9vw, 13rem);
+  --text-home-link: clamp(1.1875rem, 1.05rem + 0.55vw, 1.625rem);
+  /* Ürün dizininde fareyi izleyen önizleme görselinin genişliği (4:3). */
+  --home-preview-width: clamp(15rem, 10rem + 12vw, 26rem);
+  /* Hizmet sayfalarındaki tek hat şeması: bara kalınlığı ve bağlantı noktalarının çapı. */
+  --bus-width: 2px;
+  --bus-node: 0.75rem;
   /* Ürün dizinindeki ve "Sıradaki ürün"deki küçük görsellerin beyaz zemini. */
   --plate-bg: var(--color-white);
   --tracking-label: 0.08em;

@@ -29,18 +29,62 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  /* Ana sayfa hero'suyla aynı ton: renkler hafifçe soldurulup koyulaştırılır. */
+  filter: saturate(0.78) brightness(0.82);
 }
 
-/* Beyaz header ve başlık fotoğrafın açık bölgelerinde de okunsun. */
+/* Beyaz header üstte, beyaz başlık altta; gökyüzünün en açık yeri ortada kalır. */
 .scrim {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-carbon) 55%, transparent),
-    color-mix(in srgb, var(--color-carbon) 20%, transparent)
-  );
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-carbon) 60%, transparent) 0%,
+      color-mix(in srgb, var(--color-carbon) 25%, transparent) 50%,
+      color-mix(in srgb, var(--color-carbon) 50%, transparent) 100%
+    ),
+    linear-gradient(to right, color-mix(in srgb, var(--color-carbon) 30%, transparent), transparent 60%);
+}
+
+/* Fotoğrafın atfı (CC BY-SA), header'ın hemen altında, sağ kenarda küçük. */
+.credit {
+  position: absolute;
+  inset-block-start: var(--header-height);
+  inset-inline-end: var(--gutter);
+  font-size: var(--text-lightbox-credit);
+  line-height: 1.4;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.creditLink {
+  display: inline-block;
+  padding-block: 0.25rem;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    text-decoration-color var(--duration-base) var(--ease-standard);
+}
+
+.creditLink:focus-visible {
+  color: var(--surface-fg);
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .creditLink:hover {
+    color: var(--surface-fg);
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creditLink {
+    transition: none;
+  }
 }
 
 .inner {

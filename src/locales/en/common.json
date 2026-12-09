@@ -12,6 +12,29 @@
       "references": "References",
       "contact": "Contact"
     },
+    "corporateMenu": {
+      "label": "Corporate",
+      "items": {
+        "about": "About Us",
+        "missionVision": "Mission and Vision",
+        "values": "Our Values"
+      }
+    },
+    "servicesMenu": {
+      "label": "Our services",
+      "items": {
+        "materialSupply": "Material Supply",
+        "contracting": "Contracting",
+        "maintenanceRepair": "Maintenance and Repair",
+        "engineering": "Engineering"
+      },
+      "descriptions": {
+        "materialSupply": "Electrical and energy materials to international standards",
+        "contracting": "Turnkey delivery from design to commissioning",
+        "maintenanceRepair": "Preventive maintenance, fault repair and modernisation",
+        "engineering": "Electrical, energy and automation design"
+      }
+    },
     "productsMenu": {
       "label": "Product groups",
       "all": "All products",
@@ -66,7 +89,8 @@
   "imageCredit": {
     "author": "Photo: {{author}}",
     "license": "License: {{license}}",
-    "source": "Source"
+    "source": "Source",
+    "line": "Photo: {{author}}, {{license}}"
   },
   "scrollCue": "Scroll",
   "sectionRail": {
@@ -92,5 +116,20 @@
   "brands": {
     "title": "Brands we work with",
     "logoAlt": "{{name}} logo"
+  },
+  "footer": {
+    "navLabel": "Site directory",
+    "frequencyLabel": "Grid frequency",
+    "frequency": "{{value}} Hz",
+    "localTime": "Ankara time",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "country": "Türkiye",
+    "addressAction": "Open the address in Google Maps, opens in a new tab",
+    "newTab": "opens in a new tab",
+    "coordinates": "{{lat}}° N, {{lng}}° E",
+    "copyright": "© {{year}} {{company}}. All rights reserved.",
+    "backToTop": "Back to top"
   }
 }

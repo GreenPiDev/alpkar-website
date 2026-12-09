@@ -1,0 +1,85 @@
+.index {
+  position: relative;
+  padding-block-start: var(--space-md);
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--surface-hairline);
+}
+
+/* Adlar satır gibi akar ve gerektiği yerde alt satıra geçer. */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.25rem, 0.75rem + 2vw, 3rem);
+}
+
+.link {
+  --roll-hover-color: var(--color-accent);
+
+  display: block;
+}
+
+.link:focus-visible {
+  outline-offset: 2px;
+}
+
+/* İ'nin noktası ve ş, ç'nin çengeli maskede kesilmesin. */
+.mask {
+  display: block;
+  padding-block: 0.08em 0.12em;
+  overflow: hidden;
+}
+
+/* Animasyon bu elemanda çalışır, CSS transition verilmez. */
+.inner {
+  display: inline-flex;
+  gap: 0.3em;
+  align-items: flex-start;
+  min-block-size: var(--touch-target);
+}
+
+.code {
+  padding-block-start: 0.35em;
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-corporate-index);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+.link:focus-visible .name {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list:has(.link:hover) .link:not(:hover) .name {
+    opacity: 0.35;
+  }
+
+  .link:hover .name {
+    color: var(--color-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name {
+    transition: none;
+  }
+}

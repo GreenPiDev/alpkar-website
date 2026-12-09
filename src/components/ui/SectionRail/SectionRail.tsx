@@ -25,6 +25,11 @@ type SectionRailProps = {
   /** Doğrudan alt öğeleri bölümler olan kapsayıcı. Sıra `items` ile aynı olmalıdır. */
   sequenceRef: RefObject<HTMLElement | null>;
   items: readonly SectionRailItem[];
+  /**
+   * Sayfaya özel ayar için. Numaraların fontu `--rail-number-font`, kalınlıkları `--rail-number-weight`
+   * ve `--rail-counter-weight` ile değiştirilebilir (varsayılan: şablon font, kalın).
+   */
+  className?: string;
 };
 
 /**
@@ -35,7 +40,7 @@ type SectionRailProps = {
  * palet dışı bir renk verdiği için o bölümler `data-rail-solid` taşır ve ray üstlerinde düz renge geçer.
  * Ray içeriğin üstüne binmesin diye bölümlerin sağında masaüstünde `--rail-width` kadar yer bırakılır.
  */
-export function SectionRail({ sequenceRef, items }: SectionRailProps) {
+export function SectionRail({ sequenceRef, items, className = '' }: SectionRailProps) {
   const { t, i18n } = useTranslation();
   const lenisRef = useSmoothScroll();
   const rootRef = useRef<HTMLElement>(null);
@@ -123,7 +128,7 @@ export function SectionRail({ sequenceRef, items }: SectionRailProps) {
   return (
     <nav
       ref={rootRef}
-      className={`${styles.root} ${isVisible ? styles.visible : ''} ${isSolid ? styles.solid : ''}`}
+      className={`${styles.root} ${isVisible ? styles.visible : ''} ${isSolid ? styles.solid : ''} ${className}`}
       aria-label={t('sectionRail.label')}
     >
       <p className={styles.counter} aria-hidden="true">

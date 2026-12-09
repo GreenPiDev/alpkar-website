@@ -1,0 +1,39 @@
+{
+  "intro": {
+    "chapters": "Page sections",
+    "jump": "Go to {{title}}"
+  },
+  "fields": {
+    "action": "{{field}}: go to the {{service}} service"
+  },
+  "compass": {
+    "more": "Read our mission and vision"
+  },
+  "values": {
+    "index": "Index of our values"
+  },
+  "statement": {
+    "signature": "ALPKAR ENERJİ"
+  },
+  "others": {
+    "label": "Corporate",
+    "action": "Go to {{page}}"
+  },
+  "figure": {
+    "credit": "Photo: {{author}}, {{license}}"
+  },
+  "images": {
+    "aboutBand": "High-voltage substation and transmission lines at sunset",
+    "aboutStory": "Transmission tower rising in front of the sun in an orange sky",
+    "aboutTeam": "Three field workers in hard hats and vests working together at a facility",
+    "aboutWind": "Wind turbine rising above a sea of fog",
+    "mission": "Transformer and insulators at a distribution substation",
+    "vision": "Wind turbines lined up on green hills at sunrise",
+    "reliability": "High-voltage transmission tower and insulator strings seen from below",
+    "quality": "Close-up of high-voltage insulators in a switchyard",
+    "innovation": "Power plant control room equipped with screens",
+    "customer": "Engineer in a hard hat overseeing work on a construction site",
+    "sustainability": "Large solar power plant among hills",
+    "teamwork": "Two linemen working together at the top of a utility pole"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "hero": {
+    "company": "Alpkar Enerji",
+    "tagline": "Strong and Innovative Energy Solutions",
+    "slides": [
+      {
+        "title": "Strong Energy, <em>Uninterrupted Future</em>",
+        "text": "Reliable and sustainable energy solutions."
+      },
+      {
+        "title": "Efficient Systems, <em>Maximum Performance</em>",
+        "text": "High-efficiency energy and engineering solutions."
+      },
+      {
+        "title": "Lighting the Future <em>with Technology</em>",
+        "text": "Innovative engineering and energy systems."
+      },
+      {
+        "title": "Secure <em>Your Energy</em>",
+        "text": "Strong infrastructure, quality materials and durable systems."
+      }
+    ],
+    "carousel": {
+      "label": "Slogans",
+      "slide": "Slogan {{current}} of {{total}}",
+      "goTo": "Go to slogan {{index}}",
+      "previous": "Previous slogan",
+      "next": "Next slogan",
+      "credit": "Photo: {{author}}, {{license}}"
+    }
+  },
+  "about": {
+    "label": "About us",
+    "statement": "<strong>ALPKAR ENERJİ</strong> delivers wide-ranging solutions in energy and engineering, developing high-efficiency systems for industrial and commercial projects.",
+    "pillars": [
+      "Strong Energy Solutions",
+      "Innovative Technology"
+    ],
+    "paragraphs": [
+      "With many years of experience in electricity and energy, we draw on our strong engineering capabilities to deliver innovative projects.",
+      "Working in critical fields such as <strong>transformers, switchgear systems, cables and automation solutions</strong>, we provide our customers with reliable and sustainable energy solutions.",
+      "With design and engineering services tailored to each project, we deliver the solutions best suited to each need. Through our quality-focused production approach and innovative mindset, we make energy infrastructure safer, more efficient and longer-lasting."
+    ],
+    "scope": "As ALPKAR ENERJİ, we provide full-scope services for <strong>industry</strong>, <strong>infrastructure</strong> and <strong>commercial buildings</strong>.",
+    "more": "Get to know us",
+    "contact": "Contact"
+  },
+  "services": {
+    "label": "Our services",
+    "title": "At every stage of your project",
+    "action": "Go to {{service}}",
+    "more": "Explore",
+    "items": {
+      "materialSupply": "With a wide product range covering electrical systems, switchyards, cable solutions and transformer components, we provide reliable solutions at every stage of your projects.",
+      "contracting": "We carry out the planning, engineering, installation and commissioning of critical projects such as electrical infrastructure, high-voltage lines, substations and switchyards.",
+      "maintenanceRepair": "To keep energy infrastructure running without interruption, we provide preventive maintenance, fault repair, system renewal and modernisation services.",
+      "engineering": "With our expert engineering team and innovative approach, we provide comprehensive engineering services for energy, automation, electrical and infrastructure projects."
+    }
+  },
+  "why": {
+    "label": "Why us?",
+    "statement": "<strong>ALPKAR ENERJİ</strong> is a leading brand delivering reliable solutions in the energy and engineering sector.",
+    "points": [
+      "With its innovative approach and high quality standards, it adds value to every project.",
+      "With strong engineering capabilities and a customer-focused service approach, your most reliable partner in energy systems."
+    ]
+  },
+  "products": {
+    "label": "Our products",
+    "title": "Product groups",
+    "count_one": "{{count}} product group",
+    "count_other": "{{count}} product groups",
+    "action": "Go to {{product}}"
+  },
+  "outro": {
+    "title": "Power That<br>Lights the Future",
+    "text": "Innovative Solutions That Steer Energy",
+    "contact": "Get in touch",
+    "call": "Phone"
+  }
+}

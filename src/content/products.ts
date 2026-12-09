@@ -1,4 +1,5 @@
 import type { ParseKeys } from 'i18next';
+import type { NavMenuEntry } from './navigation';
 
 /**
  * Ürün kataloğunun dilden bağımsız yapısı. Slug'lar her iki dilde de İngilizcedir.
@@ -118,6 +119,19 @@ export const PRODUCT_GROUPS: readonly ProductGroup[] = [
 export function getProductPath(group: ProductChild, child?: ProductChild): string {
   return child ? `${PRODUCTS_BASE_PATH}/${group.slug}/${child.slug}` : `${PRODUCTS_BASE_PATH}/${group.slug}`;
 }
+
+/** Header'daki "Ürünlerimiz" açılır menüsünün satırları: gruplar ve alt ürünleri. */
+export const PRODUCT_MENU: readonly NavMenuEntry[] = PRODUCT_GROUPS.map((group) => ({
+  key: group.key,
+  path: getProductPath(group),
+  labelKey: group.labelKey,
+  children: group.children.map((child) => ({
+    key: child.key,
+    path: getProductPath(group, child),
+    labelKey: child.labelKey,
+    children: [],
+  })),
+}));
 
 /** URL parçalarından ürünü bulur: `/products/kiosks/sheet-metal-kiosks` → { group, child }. */
 export function findProduct(groupSlug: string, childSlug?: string) {

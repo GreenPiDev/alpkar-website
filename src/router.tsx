@@ -22,13 +22,31 @@ async function loadProductPage() {
   return { Component: ProductPage };
 }
 
+async function loadCorporatePage() {
+  const { CorporatePage } = await import('./pages/CorporatePage');
+  return { Component: CorporatePage };
+}
+
+async function loadServicePage() {
+  const { ServicePage } = await import('./pages/ServicePage');
+  return { Component: ServicePage };
+}
+
+// "Kurumsal" bir sayfa değildir: kurumsal sayfalar `/corporate/:slug` adresindedir.
+const corporateRoutes: RouteObject[] = [{ path: 'corporate/:slug', lazy: loadCorporatePage }];
+
+// "Hizmetlerimiz" bir sayfa değildir: hizmet sayfaları `/services/:slug` adresindedir.
+const serviceRoutes: RouteObject[] = [{ path: 'services/:slug', lazy: loadServicePage }];
+
 // "Ürünlerimiz" bir sayfa değildir: ürün sayfaları `/products/:slug` ve `/products/:slug/:childSlug` adreslerindedir.
 const productRoutes: RouteObject[] = [
   { path: 'products/:slug', lazy: loadProductPage },
   { path: 'products/:slug/:childSlug', lazy: loadProductPage },
 ];
 
-const mainRoutes: RouteObject[] = NAV_ITEMS.filter(({ key }) => key !== 'products').map(({ path, labelKey }) => {
+const DROPDOWN_KEYS: readonly string[] = ['corporate', 'services', 'products'];
+
+const mainRoutes: RouteObject[] = NAV_ITEMS.filter(({ key }) => !DROPDOWN_KEYS.includes(key)).map(({ path, labelKey }) => {
   if (path === '/') return { index: true, element: <HomePage /> };
   if (path === '/contact') return { path: path.slice(1), lazy: loadContactPage };
   return { path: path.slice(1), element: <SectionPage labelKey={labelKey} /> };
@@ -43,7 +61,7 @@ const sampleRoutes: RouteObject[] = SHOW_SAMPLE_PAGES
     })
   : [];
 
-const pageRoutes: RouteObject[] = [...mainRoutes, ...productRoutes, ...sampleRoutes];
+const pageRoutes: RouteObject[] = [...mainRoutes, ...corporateRoutes, ...serviceRoutes, ...productRoutes, ...sampleRoutes];
 
 // Header tek layout'ta durur, dil değişse de yeniden oluşturulmaz.
 export const router = createBrowserRouter([

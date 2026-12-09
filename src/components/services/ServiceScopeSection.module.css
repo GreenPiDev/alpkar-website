@@ -1,0 +1,234 @@
+/*
+ * Kapsam bölümü. Dar ekranda bara içeriğin solunda, geniş ekranda sol sütunun solundadır.
+ * --bus-x baranın ortası, --bus-offset içeriğin baradan uzaklığıdır.
+ */
+.section {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+  --hairline: var(--surface-hairline);
+  --section-pad: clamp(3.5rem, 2.25rem + 4.5vw, 8rem);
+  --bus-offset: calc(var(--bus-node) + 1rem);
+
+  position: relative;
+  display: grid;
+  gap: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+  padding-block: var(--section-pad);
+  padding-inline: calc(var(--gutter) + var(--bus-offset)) var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+/* Bara: soluk iz üzerinde, okundukça yukarıdan aşağı dolan vurgu rengi. Bölümler arka arkaya kesintisiz birleşir. */
+.bus {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--gutter) + var(--bus-node) / 2 - var(--bus-width) / 2);
+  inline-size: var(--bus-width);
+  background: var(--hairline);
+}
+
+.busFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform-origin: 50% 0%;
+}
+
+/* Bölümler arası ayırıcı: baradan sonra başlar, animasyonla soldan sağa çizilir. */
+.rule {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(var(--gutter) + var(--bus-offset)) var(--gutter);
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+/* Kaynak metinlerde kalın yazı çok yaygın. Kalınlık yerine iki ton kullanılır: düz metin soluk, vurgular tam renk. */
+.section strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+.title strong,
+.rowText strong {
+  font-weight: inherit;
+}
+
+.head {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(0.5rem, 0.25rem + 1vw, 1.25rem);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+/* Bağlantı noktası: bara üzerinde, bölüm numarasının ortasıyla aynı yükseklikte. Zemin rengi barayı altında keser. */
+.node {
+  position: absolute;
+  inset-block-start: calc(var(--text-service-number) * 0.43 - var(--bus-node) / 2);
+  inset-inline-start: calc(var(--bus-offset) * -1);
+  display: grid;
+  place-items: center;
+  inline-size: var(--bus-node);
+  block-size: var(--bus-node);
+  background: var(--surface-bg);
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+}
+
+.nodeCore {
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* Büyük, ince rakamlar maskesinden yükselir. */
+.numberMask {
+  display: block;
+  overflow: hidden;
+}
+
+.number {
+  display: block;
+  font-size: var(--text-service-number);
+  font-weight: var(--weight-light);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  letter-spacing: var(--tracking-number);
+  color: var(--color-accent);
+}
+
+/* Başlık sütun genişliğine göre de küçülür: uzun kelimeler ("Projelendirme", "Transformatör") dar sütuna sığar. */
+.title {
+  max-inline-size: 16em;
+  font-family: var(--font-display);
+  font-size: min(var(--text-product-section), 10.5cqi);
+  font-weight: var(--weight-display);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Şemadan atlanınca başlık odak alır; programla verilen odakta çerçeve gösterilmez. */
+.title:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.title > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+/* İş kolu görseli: başlıktan biraz ayrık durur. */
+.figure {
+  margin-block-start: var(--space-sm);
+}
+
+.body {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.text {
+  max-inline-size: 38em;
+  font-size: var(--text-product-lead);
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* Kalemler: teknik föy satırları; kod kola bağlıdır (1.1, 1.2). */
+.list {
+  display: grid;
+  border-block-end: 1px solid var(--hairline);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: baseline;
+  padding-block: clamp(0.875rem, 0.75rem + 0.4vw, 1.25rem);
+}
+
+.rowRule {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+.code {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.rowText {
+  max-inline-size: 42em;
+  font-size: var(--text-product-row);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* Kolun sonuç cümlesi: kısa vurgu çizgisiyle başlayan, tam renkte bir kapanış. */
+.note {
+  max-inline-size: 30em;
+  font-size: var(--text-product-subhead);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.note::before {
+  content: '';
+  display: block;
+  inline-size: 2.5rem;
+  block-size: var(--bus-width);
+  margin-block-end: var(--space-md);
+  background: var(--color-accent);
+}
+
+/* Geniş ekranda föy düzeni: bara, solda yapışık numara ve başlık, sağda içerik. */
+@media (min-width: 64rem) {
+  .section {
+    --bus-offset: calc(var(--bus-node) + var(--space-lg));
+
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: calc(var(--space-lg) * 1.5);
+  }
+
+  .withRail {
+    padding-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  .withRail .rule {
+    inset-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  /* Başlık yapışık kaldıkça bağlantı noktası da bara üzerinde onunla birlikte ilerler. */
+  .head {
+    position: sticky;
+    inset-block-start: calc(var(--header-height-compact) + var(--space-md));
+    align-self: start;
+  }
+
+  /*
+   * Yapışık sütun ekrana sığsın diye görselin yüksekliği ekran yüksekliğiyle sınırlanır:
+   * numara, üç satırlık başlık ve boşluklar için yaklaşık 30rem ayrılır, görsel kırpılarak kaplamaya devam eder.
+   */
+  .figure > * {
+    max-block-size: max(11rem, 100svh - 30rem);
+  }
+}

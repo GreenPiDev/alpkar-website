@@ -4,7 +4,10 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { Flip, MOTION, useGSAP } from '../../../animations/gsap';
 import { playHeaderIntro } from '../../../animations/headerIntro';
 import { LOGO_FOR_DARK, LOGO_FOR_LIGHT, LOGO_HEIGHT, LOGO_WIDTH } from '../../../content/brand';
+import { CORPORATE_BASE_PATH, CORPORATE_MENU } from '../../../content/corporate';
 import { MAIN_CONTENT_ID, NAV_ITEMS, SHOW_SAMPLE_PAGES } from '../../../content/navigation';
+import { PRODUCT_MENU, PRODUCTS_BASE_PATH } from '../../../content/products';
+import { SERVICE_MENU, SERVICES_BASE_PATH } from '../../../content/services';
 import { REDUCED_MOTION_QUERY, useDevice, useIsNavCollapsed } from '../../../hooks/useDevice';
 import { useHeaderSurface } from '../../../hooks/useHeaderSurface';
 import { useScrollLock } from '../../../hooks/useSmoothScroll';
@@ -12,7 +15,7 @@ import { getLocaleFromPathname, localizePath } from '../../../i18n/locale';
 import styles from './Header.module.css';
 import { LanguageSwitch } from './LanguageSwitch';
 import { MobileMenu } from './MobileMenu';
-import { ProductsMenu } from './ProductsMenu';
+import { NavDropdown } from './NavDropdown';
 import { SampleMenu } from './SampleMenu';
 
 const MOBILE_MENU_ID = 'mobile-menu';
@@ -119,7 +122,39 @@ export function Header() {
   const closeMenu = () => setIsMenuOpen(false);
 
   const renderNavItem = ({ key, path, labelKey }: (typeof NAV_ITEMS)[number]) => {
-    if (key === 'products') return <ProductsMenu key={key} labelKey={labelKey} />;
+    if (key === 'corporate') {
+      return (
+        <NavDropdown
+          key={key}
+          labelKey={labelKey}
+          menuLabelKey="nav.corporateMenu.label"
+          basePath={CORPORATE_BASE_PATH}
+          entries={CORPORATE_MENU}
+        />
+      );
+    }
+    if (key === 'services') {
+      return (
+        <NavDropdown
+          key={key}
+          labelKey={labelKey}
+          menuLabelKey="nav.servicesMenu.label"
+          basePath={SERVICES_BASE_PATH}
+          entries={SERVICE_MENU}
+        />
+      );
+    }
+    if (key === 'products') {
+      return (
+        <NavDropdown
+          key={key}
+          labelKey={labelKey}
+          menuLabelKey="nav.productsMenu.label"
+          basePath={PRODUCTS_BASE_PATH}
+          entries={PRODUCT_MENU}
+        />
+      );
+    }
     const label = t(labelKey);
     return (
       <li key={key}>

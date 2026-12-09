@@ -1,0 +1,76 @@
+/*
+ * Ana sayfa bölümlerinin ortak parçaları (bileşenler `composes` ile alır).
+ * --muted: düz metnin soluk tonu, vurgular (<strong>) tam renktedir.
+ */
+.section {
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+  --hairline: var(--surface-hairline);
+
+  position: relative;
+  padding-block: clamp(5rem, 3rem + 7vw, 11rem);
+  padding-inline: var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+/* Masaüstünde sağdaki bölüm rayına yer bırakılır. */
+@media (min-width: 64rem) {
+  .withRail {
+    padding-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+}
+
+/* Bölüm adı: küçük, aralıklı büyük harf, vurgu renginde kısa çizgiyle. */
+.label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: var(--text-home-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+}
+
+.label::before {
+  inline-size: 1.5rem;
+  block-size: var(--bus-width);
+  content: '';
+  background: var(--color-accent);
+}
+
+/* Ana eylem bağlantısı: altı vurgu renkli çizgili, hover'da metin ve ok yuvarlanır. */
+.primaryLink {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-home-link);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+  border-block-end: 2px solid var(--color-accent);
+}
+
+.secondaryLink {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-home-link);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+  border-block-end: 2px solid var(--hairline);
+}
+
+.linkArrow {
+  display: inline-flex;
+  font-size: 0.8em;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.maskPad > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}

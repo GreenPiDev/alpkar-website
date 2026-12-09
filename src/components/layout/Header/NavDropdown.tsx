@@ -1,15 +1,21 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import type { ParseKeys } from 'i18next';
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
-import { getProductPath, PRODUCT_GROUPS } from '../../../content/products';
+import type { NavMenuEntry } from '../../../content/navigation';
 import { getLocaleFromPathname, localizePath } from '../../../i18n/locale';
-import styles from './ProductsMenu.module.css';
+import styles from './NavDropdown.module.css';
 
 // Fare menüden çıkınca kapanmadan önce kısa bir bekleme: çapraz harekette menü titremesin.
 const CLOSE_DELAY_MS = 160;
 
-type ProductsMenuProps = {
-  labelKey: 'nav.items.products';
+type NavDropdownProps = {
+  labelKey: ParseKeys;
+  /** Açılan listenin ekran okuyucu adı. */
+  menuLabelKey: ParseKeys;
+  /** Alt sayfaların adres kökü (`/services`): bu kökün altındaki her sayfada düğme etkin görünür. */
+  basePath: string;
+  entries: readonly NavMenuEntry[];
 };
 
 function ChevronIcon() {
@@ -28,11 +34,16 @@ function ArrowIcon() {
   );
 }
 
+function pad(value: number) {
+  return String(value).padStart(2, '0');
+}
+
 /**
- * "Ürünlerimiz" menü öğesi. Kendi sayfası yoktur: üzerine gelince ürün grupları açılır,
- * alt grubu olanlar sağa yan pencere açar. Dokunma ve klavye için düğme olarak da çalışır.
+ * Kendi sayfası olmayan menü öğesi ("Kurumsal", "Hizmetlerimiz", "Ürünlerimiz"): üzerine gelince alt sayfalar açılır.
+ * Satırlar numaralıdır ve ince çizgiyle ayrılır, açıklaması olan satırda adın altında kısa açıklama durur.
+ * Alt satırı olanlar sağa yan pencere açar ve yalnızca onlarda ok vardır. Dokunma ve klavye için düğme olarak da çalışır.
  */
-export function ProductsMenu({ labelKey }: ProductsMenuProps) {
+export function NavDropdown({ labelKey, menuLabelKey, basePath, entries }: NavDropdownProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const locale = getLocaleFromPathname(pathname);
@@ -90,7 +101,8 @@ export function ProductsMenu({ labelKey }: ProductsMenuProps) {
   }, [isOpen]);
 
   const label = t(labelKey);
-  const isProductRoute = pathname.includes('/products/');
+  const isSectionRoute = pathname.includes(`${basePath}/`);
+  const hasDescriptions = entries.some((entry) => entry.descriptionKey);
 
   return (
     <li
@@ -110,7 +122,7 @@ export function ProductsMenu({ labelKey }: ProductsMenuProps) {
       <button
         ref={triggerRef}
         type="button"
-        className={`${styles.link} ${isProductRoute ? styles.active : ''}`}
+        className={`${styles.link} ${isSectionRoute ? styles.active : ''}`}
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => (isOpen ? close() : open())}
@@ -123,28 +135,35 @@ export function ProductsMenu({ labelKey }: ProductsMenuProps) {
       </button>
 
       <div id={panelId} className={styles.dropdown} data-open={isOpen} inert={!isOpen} data-lenis-prevent>
-        <ul className={styles.panel} aria-label={t('nav.productsMenu.label')}>
-          {PRODUCT_GROUPS.map((group, index) => {
-            const hasChildren = group.children.length > 0;
-            const isActive = activeKey === group.key;
+        <ul className={`${styles.panel} ${hasDescriptions ? styles.withDescriptions : ''}`} aria-label={t(menuLabelKey)}>
+          {entries.map((entry, index) => {
+            const hasChildren = entry.children.length > 0;
+            const isActive = activeKey === entry.key;
             return (
               <li
-                key={group.key}
+                key={entry.key}
                 className={styles.item}
-                style={{ '--index': index } as React.CSSProperties}
-                onPointerEnter={() => setActiveKey(hasChildren ? group.key : null)}
-                onFocus={() => setActiveKey(hasChildren ? group.key : null)}
+                style={{ '--index': index } as CSSProperties}
+                onPointerEnter={() => setActiveKey(hasChildren ? entry.key : null)}
+                onFocus={() => setActiveKey(hasChildren ? entry.key : null)}
               >
-                <NavLink className={styles.groupLink} to={localizePath(getProductPath(group), locale)} data-active={isActive}>
-                  <span>{t(group.labelKey)}</span>
+                <NavLink className={styles.groupLink} to={localizePath(entry.path, locale)} data-active={isActive}>
+                  <span className={styles.index} aria-hidden="true">
+                    {pad(index + 1)}
+                  </span>
+                  <span className={styles.entryText}>
+                    <span className={styles.entryLabel}>{t(entry.labelKey)}</span>
+                    {entry.descriptionKey && <span className={styles.entryDescription}>{t(entry.descriptionKey)}</span>}
+                  </span>
+                  {/* Ok yalnızca yan pencere açan satırda durur; diğer satırlarda sayfaya gidildiği izlenimi bozulmasın. */}
                   {hasChildren && <ArrowIcon />}
                 </NavLink>
 
                 {hasChildren && (
                   <ul className={styles.flyout} data-open={isOpen && isActive} inert={!(isOpen && isActive)}>
-                    {group.children.map((child, childIndex) => (
-                      <li key={child.key} style={{ '--index': childIndex } as React.CSSProperties}>
-                        <NavLink className={styles.childLink} to={localizePath(getProductPath(group, child), locale)}>
+                    {entry.children.map((child, childIndex) => (
+                      <li key={child.key} style={{ '--index': childIndex } as CSSProperties}>
+                        <NavLink className={styles.childLink} to={localizePath(child.path, locale)}>
                           {t(child.labelKey)}
                         </NavLink>
                       </li>

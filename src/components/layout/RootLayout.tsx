@@ -5,13 +5,15 @@ import { MAIN_CONTENT_ID } from '../../content/navigation';
 import { getLocaleFromPathname } from '../../i18n/locale';
 import { SmoothScrollProvider } from '../../providers/SmoothScrollProvider';
 import { CustomCursor } from '../ui/CustomCursor/CustomCursor';
+import { Footer } from './Footer/Footer';
 import { Header } from './Header/Header';
 import { PageTransition } from './PageTransition/PageTransition';
 import styles from './RootLayout.module.css';
 
 export function RootLayout() {
   const { t, i18n } = useTranslation();
-  const locale = getLocaleFromPathname(useLocation().pathname);
+  const { pathname } = useLocation();
+  const locale = getLocaleFromPathname(pathname);
 
   // Dilin tek doğruluk kaynağı URL'dir.
   useLayoutEffect(() => {
@@ -32,6 +34,8 @@ export function RootLayout() {
       <main id={MAIN_CONTENT_ID} tabIndex={-1}>
         <Outlet />
       </main>
+      {/* Her sayfada ve dil değişiminde baştan kurulur: giriş hareketi yeni sayfanın sonunda yeniden oynar. */}
+      <Footer key={pathname} />
       <CustomCursor />
       <PageTransition />
     </SmoothScrollProvider>

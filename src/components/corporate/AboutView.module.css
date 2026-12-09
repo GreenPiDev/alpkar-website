@@ -1,0 +1,92 @@
+.band {
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+.storyStatement {
+  max-inline-size: 20em;
+  font-family: var(--font-display);
+  font-size: var(--text-corporate-motto);
+  font-weight: var(--weight-display);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.storyStatement strong {
+  font-weight: inherit;
+  color: var(--color-accent);
+}
+
+.storyText {
+  max-inline-size: 38em;
+  font-size: var(--text-product-lead);
+  line-height: 1.5;
+  color: color-mix(in srgb, currentColor 64%, transparent);
+  text-wrap: pretty;
+}
+
+/* Vizyon ve misyon: geniş ekranda yan yana iki sütun, üstlerinde vurgu renkli kısa hat. */
+.compass {
+  display: grid;
+  gap: clamp(2.5rem, 2rem + 2vw, 4rem) var(--space-lg);
+}
+
+.compassItem {
+  position: relative;
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  padding-block-start: var(--space-md);
+}
+
+.compassLine {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 2.5rem;
+  block-size: var(--bus-width);
+  background: var(--color-accent);
+}
+
+.compassTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-service-strength);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.compassText {
+  max-inline-size: 30em;
+  font-size: var(--text-product-row);
+  line-height: 1.6;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  text-wrap: pretty;
+}
+
+/* Misyon ve vizyon sayfasına bağlantı: ürün ve hizmet sayfalarındaki birincil bağlantıyla aynı. */
+.more {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-self: start;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-product-subhead);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+  border-block-end: 2px solid var(--color-accent);
+}
+
+.moreArrow {
+  display: inline-flex;
+  font-size: 0.8em;
+}
+
+@media (min-width: 48rem) {
+  .compass {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

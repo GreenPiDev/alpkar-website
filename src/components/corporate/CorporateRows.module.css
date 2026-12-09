@@ -1,0 +1,182 @@
+.list {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+  --hairline: var(--surface-hairline);
+
+  border-block-end: 1px solid var(--hairline);
+}
+
+.item {
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+/* Satır: numara, ad ve açıklama. Dar ekranda açıklama adın altındadır. */
+.row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.5rem var(--space-sm);
+  align-items: baseline;
+  padding-block: clamp(1.25rem, 1rem + 1vw, 2.25rem);
+}
+
+.linked .row {
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+}
+
+.code {
+  grid-row: 1;
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.title {
+  grid-column: 2;
+  font-family: var(--font-display);
+  font-size: var(--text-service-strength);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.text {
+  grid-column: 2;
+  max-inline-size: 34em;
+  font-size: var(--text-product-body);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* Başlıksız madde: tek parça, büyük yazı. Vurgulu maddede vurgu tam renkte, gerisi soluk. */
+.statement {
+  grid-column: 2;
+  max-inline-size: 26em;
+  font-family: var(--font-display);
+  font-size: var(--text-service-strength);
+  font-weight: var(--weight-display);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.statement:has(strong) {
+  color: var(--muted);
+}
+
+.statement strong {
+  font-weight: inherit;
+  color: var(--surface-fg);
+}
+
+.arrow {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  display: inline-flex;
+  font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.75rem);
+}
+
+/* Bağlantılı satır: üzerine gelince ad vurgu rengine döner ve hafifçe kayar, diğer satırlar geri çekilir. */
+.link {
+  --roll-hover-color: var(--color-accent);
+}
+
+.linked .row > * {
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.linked .row > .title {
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
+}
+
+.link:focus-visible .title {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Opaklık satırın çocuklarına verilir: satırın kendisinin opaklığını giriş animasyonu (GSAP) yönetir. */
+  .list:has(.link:hover) .item:not(:has(.link:hover)) .row > * {
+    opacity: 0.4;
+  }
+
+  .link:hover .title {
+    color: var(--color-accent);
+    transform: translateX(0.12em);
+  }
+}
+
+@media (min-width: 48rem) {
+  /* Föy satırı: ad solda, açıklama sağda. */
+  .list:not(.columns) .row:has(.title) {
+    grid-template-columns: 2.5rem minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--space-md);
+  }
+
+  .list.linked:not(.columns) .row:has(.title) {
+    grid-template-columns: 2.5rem minmax(0, 5fr) minmax(0, 6fr) 2rem;
+  }
+
+  .list:not(.columns) .text {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .list:not(.columns) .arrow {
+    grid-column: 4;
+  }
+
+  .list:not(.columns) .row:not(:has(.title)) {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: var(--space-md);
+  }
+
+  /* İki sütuna yayılan maddeler: her sütunun kendi çizgisi vardır, alt çizgi her maddede ayrıdır. */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-lg);
+    border-block-end: 0;
+  }
+
+  .columns .item {
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .columns .row {
+    block-size: 100%;
+    align-content: start;
+    row-gap: var(--space-sm);
+    padding-block-end: clamp(1.5rem, 1rem + 1.5vw, 2.75rem);
+  }
+
+  /* Alt alta komşu maddelerin çift çizgi yapmaması için alt sıranın üst çizgisi gizlenir. */
+  .columns .item:nth-child(n + 3) .line {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linked .row > *,
+  .linked .row > .title {
+    transition: none;
+  }
+}

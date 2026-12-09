@@ -210,6 +210,85 @@
   transition-delay: calc(var(--index) * 40ms + 80ms);
 }
 
+/*
+ * Satır düzeni: solda şablon (stencil) sıra numarası, ortada ad ve varsa altında kısa açıklama,
+ * alt satırı olanlarda sağda yan pencereyi gösteren ok. Satırlar ince çizgiyle ayrılır.
+ */
+.item + .item::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0.75rem;
+  block-size: 1px;
+  background: var(--surface-hairline);
+}
+
+.groupLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  align-items: center;
+  justify-content: stretch;
+  padding-block: 0.5rem;
+}
+
+/* Açıklamalı menü (hizmetler): satırlar daha geniş ve yüksek, ad ile açıklama üstten hizalı. */
+.withDescriptions {
+  min-inline-size: 23rem;
+  max-inline-size: min(27rem, 100vw - 2 * var(--gutter));
+}
+
+.withDescriptions .groupLink {
+  align-items: start;
+  padding-block: 0.875rem;
+}
+
+.withDescriptions .groupLink::before {
+  inset-block: 0.875rem;
+}
+
+/* Numaralar hizmet sayfalarındaki gibi ince Geist'tir, eşit genişlikli rakamlarla. */
+.index {
+  min-inline-size: 1.4em;
+  font-size: 1.3em;
+  font-weight: var(--weight-light);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  letter-spacing: var(--tracking-number);
+  color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.entryText {
+  display: grid;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+
+.entryLabel {
+  line-height: 1.25;
+}
+
+.entryDescription {
+  font-size: 0.875em;
+  font-weight: var(--weight-regular);
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+  text-wrap: pretty;
+}
+
+/* Bulunulan sayfa, yan penceresi açık satır ve klavye odağı: numara vurgu rengine döner. */
+.groupLink[aria-current='page'] .index,
+.groupLink[data-active='true'] .index,
+.groupLink:focus-visible .index {
+  color: var(--color-accent);
+}
+
+.groupLink[aria-current='page']::before {
+  transform: scaleY(1);
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .link:hover .roll > span:first-child {
     transform: translateY(-105%);
@@ -223,6 +302,10 @@
   .childLink:hover::before {
     transform: scaleY(1);
   }
+
+  .groupLink:hover .index {
+    color: var(--color-accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -233,6 +316,7 @@
   .flyout li,
   .chevron,
   .arrow,
+  .index,
   .groupLink::before,
   .childLink::before {
     transition: none;

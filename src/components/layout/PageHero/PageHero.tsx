@@ -1,14 +1,14 @@
 import { type ReactNode, type Ref, useLayoutEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { gsap, MOTION, SplitText, useGSAP } from '../../../animations/gsap';
 import { getPageIntroDelay } from '../../../animations/pageIntro';
+import { HERO_PHOTO_WIDTHS, heroPhotoSrc, heroPhotoSrcSet, PAGE_HERO_PHOTO } from '../../../content/homeImages';
 import { usePrefersReducedMotion } from '../../../hooks/useDevice';
 import styles from './PageHero.module.css';
 
 // Ölçüm farkları başlığı kenara değdirmesin diye küçük bir pay bırakılır.
 const TITLE_FIT_MARGIN = 1.03;
 
-// 1920 px genişliğinde, WebP. Header'ın arkasını ve sayfa başlığını kaplar.
-const HERO_PHOTO = { src: '/hero-photo.webp', width: 1920, height: 310 } as const;
 
 type PageHeroProps = {
   title: string;
@@ -36,6 +36,7 @@ function measureTitle(element: HTMLElement, text: string): number | null {
 
 /** Ana sayfa dışındaki sayfaların girişi: fotoğraflı üst bölümün altına yakın büyük serif sayfa adı ve altında sayfanın içeriği. */
 export function PageHero({ title, columns = 1, className = '', ref, children }: PageHeroProps) {
+  const { t } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
   const topRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -109,16 +110,27 @@ export function PageHero({ title, columns = 1, className = '', ref, children }: 
     <section ref={ref} className={`${styles.hero} ${className}`}>
       {/* Fotoğraflı üst bölüm koyu zemin sayılır, header burada beyaz görünür. */}
       <div ref={topRef} className={styles.top} data-surface="dark">
+        {/* Ana sayfa hero'sunun fotoğraf dizisinden (src/content/homeImages.ts), header'ın arkasını ve sayfa başlığını kaplar. */}
         <img
           className={styles.photo}
-          src={HERO_PHOTO.src}
-          width={HERO_PHOTO.width}
-          height={HERO_PHOTO.height}
+          src={heroPhotoSrc(PAGE_HERO_PHOTO)}
+          srcSet={heroPhotoSrcSet(PAGE_HERO_PHOTO)}
+          sizes="100vw"
+          width={HERO_PHOTO_WIDTHS[1]}
+          height={Math.round(HERO_PHOTO_WIDTHS[1] / PAGE_HERO_PHOTO.ratio)}
+          style={{ objectPosition: PAGE_HERO_PHOTO.position }}
           alt=""
           decoding="async"
           fetchPriority="high"
         />
         <span className={styles.scrim} aria-hidden="true" />
+
+        {/* Lisansın (CC BY-SA) istediği atıf: header'ın hemen altında, sağda; alttaki tek satır başlığa binmez. */}
+        <p className={styles.credit}>
+          <a className={styles.creditLink} href={PAGE_HERO_PHOTO.credit.source} target="_blank" rel="noopener noreferrer">
+            {t('imageCredit.line', { author: PAGE_HERO_PHOTO.credit.author, license: PAGE_HERO_PHOTO.credit.license })}
+          </a>
+        </p>
 
         <div className={styles.head}>
           {/* SplitText DOM'u değiştirdiği için başlık değişince React temiz bir eleman kurar. */}

@@ -5,6 +5,8 @@ import { gsap, MOTION, useGSAP } from '../../../animations/gsap';
 import { LOGO_FOR_DARK, LOGO_HEIGHT, LOGO_WIDTH } from '../../../content/brand';
 import { NAV_ITEMS, SAMPLE_NAV_ITEMS } from '../../../content/navigation';
 import { getProductLabelKey } from '../../../content/products';
+import { getCorporateLabelKey } from '../../../content/corporate';
+import { getServiceLabelKey } from '../../../content/services';
 import { REDUCED_MOTION_QUERY } from '../../../hooks/useDevice';
 import { getLocaleFromPathname, stripLocale } from '../../../i18n/locale';
 import styles from './PageTransition.module.css';
@@ -212,8 +214,9 @@ export function PageTransition() {
   const targetItem = [...NAV_ITEMS, ...SAMPLE_NAV_ITEMS].find(({ path }) => path === targetRoute);
   // Ana sayfaya dönüşte sayfa adı yerine logo görünür.
   const isHome = targetRoute === '/';
-  const productLabelKey = getProductLabelKey(targetRoute);
-  const labelKey = productLabelKey ?? (targetItem && targetItem.path !== '/' ? targetItem.labelKey : null);
+  const subpageLabelKey =
+    getCorporateLabelKey(targetRoute) ?? getServiceLabelKey(targetRoute) ?? getProductLabelKey(targetRoute);
+  const labelKey = subpageLabelKey ?? (targetItem && targetItem.path !== '/' ? targetItem.labelKey : null);
   const label = labelKey ? i18n.getFixedT(locale)(labelKey).toLocaleUpperCase(locale) : '';
 
   return (

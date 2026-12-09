@@ -1,0 +1,125 @@
+/* Hero'nun üst ve alt boşluğu kaldırılır (CorporateView), boşlukları bu bileşen taşır. */
+.compass {
+  display: grid;
+  gap: clamp(3rem, 2rem + 3vw, 4.5rem) calc(var(--space-lg) * 1.5);
+  padding-block: clamp(2.5rem, 1.5rem + 3.5vw, 5.5rem) clamp(3.5rem, 2rem + 5vw, 8rem);
+}
+
+.pole {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(1.25rem, 1rem + 1.2vw, 2.25rem);
+  align-content: start;
+  min-inline-size: 0;
+  padding-block-start: var(--space-md);
+}
+
+/* Beyanların üstündeki çizgi: ilki vurgu renginde (bugün), ikincisi ince (yarın). */
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--surface-hairline);
+}
+
+.pole:first-child .line {
+  block-size: var(--bus-width);
+  background: var(--color-accent);
+}
+
+.head {
+  --roll-hover-color: var(--color-accent);
+
+  justify-self: start;
+  display: block;
+  min-block-size: var(--touch-target);
+}
+
+.head:focus-visible {
+  outline-offset: 4px;
+}
+
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+/* Animasyon bu elemanda çalışır, CSS transition verilmez. */
+.headInner {
+  display: inline-flex;
+  gap: var(--space-sm);
+  align-items: center;
+  min-block-size: var(--touch-target);
+}
+
+.code {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.label {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+/* Ok aşağıyı gösterir: bölüm sayfanın aşağısındadır. */
+.arrow {
+  display: inline-flex;
+  font-size: 0.9rem;
+  transform: rotate(135deg);
+}
+
+.head:focus-visible .label {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .head:hover .label {
+    color: var(--color-accent);
+  }
+}
+
+.statement {
+  max-inline-size: 19em;
+  font-family: var(--font-display);
+  font-size: min(var(--text-corporate-motto), 7.2cqi);
+  font-weight: var(--weight-display);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.statement strong {
+  font-weight: inherit;
+  color: var(--color-accent);
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.statement > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+@media (min-width: 48rem) {
+  .compass {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* İkinci beyan biraz aşağıdan başlar: yan yana iki beyan, bugünden yarına uzanan bir adım gibi okunur. */
+  .pole:last-child {
+    margin-block-start: clamp(3rem, 1rem + 6vw, 8rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition: none;
+  }
+}

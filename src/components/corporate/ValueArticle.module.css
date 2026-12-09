@@ -1,0 +1,164 @@
+.article {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+  --code-column: 0px;
+
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
+  padding-block: clamp(3.5rem, 2.25rem + 4.5vw, 8rem);
+  padding-inline: var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+.rule {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--gutter);
+  block-size: 1px;
+  background: var(--surface-hairline);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+}
+
+.code {
+  display: flex;
+  gap: 0.15em;
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+}
+
+.current {
+  color: var(--color-accent);
+}
+
+.total {
+  color: var(--muted);
+}
+
+/*
+ * Değerin adı: kap genişliğine göre de küçülür, en uzun tek kelime ("Sürdürülebilirlik", "Sustainability")
+ * dar ekranda da satıra sığar. İki kelimelik adlar gerekirse iki satıra iner.
+ */
+.name {
+  font-family: var(--font-display);
+  font-size: min(var(--text-corporate-value), 10.5cqi);
+  font-weight: var(--weight-display);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.name:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* SplitText'in harf maskesi satır kutusu kadardır. Pay verilmezse İ'nin noktası ve ş, ç'nin çengeli kesilir. */
+.name > * {
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-md) calc(var(--space-lg) * 1.25);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.motto {
+  max-inline-size: 18em;
+  font-family: var(--font-display);
+  font-size: var(--text-corporate-motto);
+  font-weight: var(--weight-display);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.motto strong {
+  font-weight: inherit;
+}
+
+.text {
+  max-inline-size: 36em;
+  font-size: var(--text-product-row);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.text strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+/* Geniş ekranda numara adın solunda kendi sütunundadır, metinler bu sütundan sonra başlar. */
+@media (min-width: 48rem) {
+  .article {
+    --code-column: 4.5rem;
+  }
+
+  /* Ad ve özet cümlesi aynı dikey hatta başlar: iki ızgaranın sütun aralığı aynıdır. */
+  .head {
+    grid-template-columns: var(--code-column) minmax(0, 1fr);
+    column-gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .code {
+    padding-block-start: 0.6em;
+  }
+
+  .name {
+    font-size: min(var(--text-corporate-value), 9.6cqi);
+  }
+
+  .body {
+    grid-template-columns: var(--code-column) minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--space-lg);
+  }
+
+  .motto {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .text {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* Fotoğraf bir değerde özet cümlesinin, sonrakinde açıklamanın altında: sayfa boyunca zikzak bir ritim. */
+  .figure {
+    grid-row: 2;
+    margin-block-start: var(--space-md);
+  }
+
+  .figureStart {
+    grid-column: 2;
+  }
+
+  .figureEnd {
+    grid-column: 3;
+  }
+}
+
+/* Değerler sayfasında bölüm rayı vardır: masaüstünde sağda onun için yer bırakılır. */
+@media (min-width: 64rem) {
+  .article {
+    padding-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  .rule {
+    inset-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+}

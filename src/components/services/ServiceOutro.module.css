@@ -1,0 +1,245 @@
+.ctaSection,
+.othersSection {
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+  --hairline: var(--surface-hairline);
+
+  position: relative;
+  padding-inline: var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+/* Teklif çağrısı açık zeminde, ürün sayfalarının kapanışıyla aynı düzendedir. */
+.ctaSection {
+  padding-block: clamp(4rem, 2.5rem + 6vw, 10rem);
+}
+
+.cta {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-lg);
+  align-items: end;
+}
+
+/* Başlığın sütunu: yazı boyu bu genişliğe göre hesaplanır. */
+.titleBox {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+/*
+ * Başlık her genişlikte iki satırdır: satır sonu çeviride `<br>` ile verilir, satırlar kırılmaz.
+ * --fit-em uzun satırın em cinsinden genişliğidir (useFitEm), yazı boyu satırı sütuna sığdırır.
+ */
+.title {
+  font-family: var(--font-display);
+  font-size: min(var(--text-product-cta), calc(100cqw / var(--fit-em, 12)));
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.title > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-lg);
+  max-inline-size: 30rem;
+}
+
+.text {
+  font-size: var(--text-product-body);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-lg);
+  align-items: flex-end;
+}
+
+.primary {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-product-subhead);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+  border-block-end: 2px solid var(--color-accent);
+}
+
+.primaryArrow {
+  display: inline-flex;
+  font-size: 0.8em;
+}
+
+.phone {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-grid;
+  gap: 0.2rem;
+  align-content: end;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-product-row);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.phoneLabel {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+/* Diğer hizmetler: koyu zeminde büyük, numaralı satırlar. */
+.othersSection {
+  display: grid;
+  gap: var(--space-md);
+  padding-block: clamp(2.5rem, 1.75rem + 3vw, 5rem);
+  padding-block-end: max(clamp(2.5rem, 1.75rem + 3vw, 5rem), env(safe-area-inset-bottom));
+}
+
+.othersLabel {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.others {
+  border-block-end: 1px solid var(--hairline);
+}
+
+.other {
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+.otherLink {
+  --roll-hover-color: var(--color-accent);
+
+  display: block;
+}
+
+.otherLink:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Satır maskesinden yükselir (GSAP, transform). Hover yalnızca renk ve konumu değiştirir. */
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+.otherRow {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+  align-items: center;
+  padding-block: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+}
+
+.otherCode {
+  align-self: baseline;
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.otherName {
+  align-self: baseline;
+  /* İ'nin noktası ve ş, ç'nin çengeli maskede kesilmesin. */
+  padding-block: 0.06em 0.1em;
+  font-family: var(--font-display);
+  font-size: var(--text-service-other);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.otherDescription {
+  display: none;
+}
+
+.otherArrow {
+  display: inline-flex;
+  font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2.5rem);
+}
+
+.otherLink:focus-visible .otherName {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Bir satırın üzerine gelince diğerleri geri çekilir, gelinen satırın adı vurgu rengine döner ve hafifçe sağa kayar. */
+  .others:has(.otherLink:hover) .otherLink:not(:hover) {
+    opacity: 0.4;
+  }
+
+  .otherLink {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .otherLink:hover .otherName {
+    color: var(--color-accent);
+    transform: translateX(0.12em);
+  }
+}
+
+/* Geniş ekranda adın yanında kısa açıklama durur. */
+@media (min-width: 64rem) {
+  .cta {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: calc(var(--space-lg) * 1.5);
+  }
+
+  .side {
+    justify-self: end;
+  }
+
+  .otherRow {
+    grid-template-columns: 3.5rem minmax(0, 7fr) minmax(0, 4fr) auto;
+    column-gap: var(--space-md);
+  }
+
+  .otherDescription {
+    display: block;
+    max-inline-size: 22em;
+    font-size: var(--text-product-body);
+    line-height: 1.45;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otherName,
+  .otherLink {
+    transition: none;
+  }
+}

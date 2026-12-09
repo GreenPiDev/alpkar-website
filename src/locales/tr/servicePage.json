@@ -1,0 +1,27 @@
+{
+  "diagram": {
+    "label": "Hizmet kapsamı",
+    "title": "Kapsam",
+    "jump": "{{title}} bölümüne git"
+  },
+  "sectors": {
+    "label": "Sektörler"
+  },
+  "strengths": {
+    "label": "Yaklaşımımız"
+  },
+  "cta": {
+    "title": "Projenizin kapsamını <br>birlikte belirleyelim.",
+    "text": "İhtiyacınızı ve proje ayrıntılarınızı paylaşın, ekibimiz size uygun çözüm ve teklifle dönüş yapsın.",
+    "contact": "Teklif isteyin",
+    "call": "Ya da arayın"
+  },
+  "others": {
+    "label": "Diğer hizmetlerimiz",
+    "action": "{{service}} hizmetine git"
+  },
+  "figure": {
+    "open": "Görseli büyüt: {{title}}",
+    "zoom": "Büyüt"
+  }
+}

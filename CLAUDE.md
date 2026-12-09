@@ -33,7 +33,7 @@ React, Vite, TypeScript (`strict`), GSAP + `@gsap/react`, Lenis, React Router, i
 
 - Dosya ve tanımlayıcılar İngilizce, kod yorumları Türkçe. `any` kullanılmaz.
 - Header yalnızca `RootLayout` içinde durur, sayfalara eklenmez.
-- Ana sayfa dışındaki her sayfa `PageHero` ile başlar: üstte header'ın arkasını ve sayfa adını kaplayan fotoğraf (`public/hero-photo.webp`, koyu zemin sayılır, header beyaz görünür), üzerinde büyük, tek satır, `--font-hero` (Archivo, hafif geniş gövde) beyaz sayfa adı (fotoğrafın alt kenarına yakın), fotoğrafın altında açık zeminli sayfa içeriği. Hero scroll'da yukarıda kalır, yapışık değildir.
+- Ana sayfa dışındaki her sayfa `PageHero` ile başlar: üstte header'ın arkasını ve sayfa adını kaplayan fotoğraf (ana sayfa hero dizisindeki alacakaranlık direği, `PAGE_HERO_PHOTO` in `src/content/homeImages.ts`; atfı header'ın altında sağda; koyu zemin sayılır, header beyaz görünür), üzerinde büyük, tek satır, `--font-hero` (Archivo, hafif geniş gövde) beyaz sayfa adı (fotoğrafın alt kenarına yakın), fotoğrafın altında açık zeminli sayfa içeriği. Hero scroll'da yukarıda kalır, yapışık değildir.
 - `main` içindeki her tam genişlik bölüm `data-surface="dark"` veya `data-surface="light"` taşır, header rengi ve logosu buradan belirlenir.
 - Renk, boşluk, font boyutu, süre ve easing token'dan gelir (`src/styles/tokens.css`).
 - Büyük/küçük harf dönüşümünde aktif dil kullanılır: `toLocaleUpperCase(i18n.language)` (i/İ, ı/I sorunu).
@@ -51,7 +51,6 @@ React, Vite, TypeScript (`strict`), GSAP + `@gsap/react`, Lenis, React Router, i
 ## İçerik Doğruluğu
 
 - Sertifika, teknik değer, müşteri adı, referans veya başarı rakamı **asla uydurulmaz**. Gerçek veri yoksa görünür biçimde `[YER TUTUCU]` yazılır ve yayından önce temizlenir.
-- Mutlak ve doğrulanamayan reklam ifadeleri kullanılmaz.
 
 ## Tasarım ve Animasyon
 

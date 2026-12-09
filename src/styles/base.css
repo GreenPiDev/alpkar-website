@@ -27,12 +27,15 @@ h1,
 h2,
 h3,
 p,
-ul {
+ul,
+ol {
   margin: 0;
   padding: 0;
 }
 
-ul {
+/* Sıralı listeler de dahil: numaraları her bileşen kendi tasarımıyla çizer. */
+ul,
+ol {
   list-style: none;
 }
 

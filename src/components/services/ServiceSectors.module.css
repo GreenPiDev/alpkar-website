@@ -1,0 +1,132 @@
+/* Sütunlar kapsam bölümleriyle hizalıdır: sol boşluk baranın kapladığı yer kadardır. */
+.section {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+  --hairline: var(--surface-hairline);
+  --bus-offset: calc(var(--bus-node) + 1rem);
+
+  position: relative;
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  padding-block: clamp(3.5rem, 2.25rem + 4.5vw, 8rem);
+  padding-inline: calc(var(--gutter) + var(--bus-offset)) var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+.rule {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(var(--gutter) + var(--bus-offset)) var(--gutter);
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+.head {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.title {
+  max-inline-size: 16em;
+  font-family: var(--font-display);
+  font-size: min(var(--text-product-section), 10.5cqi);
+  font-weight: var(--weight-display);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.title strong {
+  font-weight: inherit;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.title > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.list {
+  min-inline-size: 0;
+  border-block-end: 1px solid var(--hairline);
+}
+
+.item {
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+/* Satır maskesinden yükselir. İ'nin noktası ve ş, ç'nin çengeli kesilmesin diye maskeye dikey pay verilir. */
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: baseline;
+  padding-block: clamp(1rem, 0.75rem + 0.9vw, 1.75rem);
+}
+
+.code {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-service-sector);
+  font-weight: var(--weight-display);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.name strong {
+  font-weight: inherit;
+}
+
+@media (min-width: 64rem) {
+  .section {
+    --bus-offset: calc(var(--bus-node) + var(--space-lg));
+
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: calc(var(--space-lg) * 1.5);
+  }
+
+  .withRail {
+    padding-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  .withRail .rule {
+    inset-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  .row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,303 @@
+/* Hero'nun üst ve alt boşluğu kaldırılır (ServicePage), boşlukları bu bileşen taşır. */
+.intro {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  padding-block-end: clamp(3rem, 2rem + 4vw, 7rem);
+}
+
+/* Giriş animasyonunda öğeler bu maskeden yukarı çıkar. */
+.mask {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+/* Animasyon bu elemanda çalışır, CSS transition verilmez. */
+.maskInner {
+  display: inline-flex;
+}
+
+/* Açılış: büyük açılış metni ve hizmetin genel çerçevesini çizen kısa bölüm. */
+.text {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: start;
+  padding-block: clamp(2rem, 1.25rem + 3vw, 4.5rem) clamp(2.5rem, 1.5rem + 4vw, 6rem);
+}
+
+/* Kalın yazı yerine iki ton: düz metin soluk, vurgular tam renk. */
+.lead,
+.contextText {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.lead strong,
+.contextText strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+.lead {
+  max-inline-size: 30em;
+  font-size: var(--text-product-lead);
+  line-height: 1.42;
+  letter-spacing: -0.008em;
+}
+
+.context {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.contextTitle {
+  max-inline-size: 18em;
+  font-family: var(--font-display);
+  font-size: min(var(--text-product-subhead), 9cqi);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.contextTitle > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.contextText {
+  max-inline-size: 38em;
+  font-size: var(--text-product-body);
+  line-height: 1.65;
+}
+
+/* Kapak: hero'nun iç boşluğunu aşıp ekranın iki kenarına kadar uzanır. */
+.cover {
+  margin-inline: calc(var(--gutter) * -1);
+  margin-block-end: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+}
+
+/*
+ * Tek hat şeması. Dar ekranda bara dikeydir: kollar alt alta dizilir, her biri baradan sağa uzanan kısa bir hatla
+ * bağlantı noktasına ulaşır. Geniş ekranda (aşağıda) bara yataydır ve kollar yan yana sütunlarda aşağı iner.
+ */
+.diagram {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.diagramHead {
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.circuit {
+  position: relative;
+}
+
+.bus {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--bus-node) / 2 - var(--bus-width) / 2);
+  inline-size: var(--bus-width);
+  background: var(--color-accent);
+  transform-origin: 50% 0%;
+}
+
+.feeders {
+  display: grid;
+}
+
+.feederLink {
+  --roll-hover-color: var(--color-accent);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--bus-node) auto minmax(0, 1fr);
+  column-gap: 0.875rem;
+  align-items: center;
+  min-block-size: max(var(--touch-target), 3.5rem);
+  padding-block: 0.625rem;
+  padding-inline-start: 1.5rem;
+}
+
+/* Kolu baraya bağlayan hat: baranın ortasından bağlantı noktasına kadar. */
+.drop {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--bus-node) / 2);
+  inline-size: 1.5rem;
+  block-size: 1px;
+  background: color-mix(in srgb, currentColor 40%, transparent);
+  transform-origin: 0% 50%;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+/* Bağlantı noktası: halka; üzerine gelince, odakta ve bölüm atlanırken vurgu rengiyle dolar. */
+.node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: var(--bus-node);
+  block-size: var(--bus-node);
+  background: var(--surface-bg);
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.nodeCore {
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--color-accent);
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.codeMask,
+.nameMask {
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+
+.code {
+  display: block;
+  min-inline-size: 1.4em;
+  font-size: var(--text-service-feeder-code);
+  font-weight: var(--weight-light);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: var(--tracking-number);
+  color: color-mix(in srgb, currentColor 32%, transparent);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.name {
+  display: block;
+  font-size: var(--text-service-feeder);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.feederLink:focus-visible {
+  outline-offset: 2px;
+}
+
+.feederLink:focus-visible .nodeCore {
+  transform: scale(1);
+}
+
+.feederLink:focus-visible .code,
+.feederLink:focus-visible .name {
+  color: var(--color-accent);
+}
+
+.feederLink:focus-visible .drop {
+  background-color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .feederLink:hover .nodeCore {
+    transform: scale(1);
+  }
+
+  .feederLink:hover .code {
+    color: var(--color-accent);
+  }
+
+  .feederLink:hover .drop {
+    background-color: var(--color-accent);
+  }
+}
+
+@media (min-width: 48rem) {
+  .text {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: calc(var(--space-lg) * 1.25);
+  }
+
+  /*
+   * Bağlam bölümü açılış metninin ilk satırıyla değil, gövdesiyle hizalanır.
+   * Sağa yaslıdır: blok sayfanın sağ kenarına oturur, satırlar sağdan hizalanır.
+   */
+  .context {
+    justify-items: end;
+    padding-block-start: 0.4rem;
+    text-align: end;
+  }
+}
+
+/* Geniş ekranda yatay bara: kollar eşit sütunlarda baradan aşağı iner. */
+@media (min-width: 64rem) {
+  .bus {
+    inset-block: 0 auto;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: var(--bus-width);
+    transform-origin: 0% 50%;
+  }
+
+  .feeders {
+    grid-template-columns: repeat(var(--feeders), minmax(0, 1fr));
+    column-gap: var(--space-md);
+  }
+
+  .feederLink {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: 0.875rem;
+    align-items: start;
+    padding-block: clamp(2.5rem, 1.5rem + 2.5vw, 4rem) 0.5rem;
+    padding-inline: 0;
+  }
+
+  /* Baradan bağlantı noktasına inen hat. */
+  .drop {
+    inset-block: 0 auto;
+    inset-inline-start: calc(var(--bus-node) / 2 - 0.5px);
+    inline-size: 1px;
+    block-size: clamp(2.5rem, 1.5rem + 2.5vw, 4rem);
+    transform-origin: 50% 0%;
+  }
+
+  .node {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .codeMask {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .nameMask {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .name {
+    max-inline-size: 16em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop,
+  .nodeCore,
+  .code,
+  .name {
+    transition: none;
+  }
+}

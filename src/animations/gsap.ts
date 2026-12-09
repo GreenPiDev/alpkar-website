@@ -9,9 +9,12 @@ gsap.registerPlugin(useGSAP, CustomEase, Flip, ScrollTrigger, SplitText);
 
 // tokens.css içindeki --ease-out ile aynı eğri.
 CustomEase.create('brandOut', '0.7, 0, 0.15, 1');
+// Sürüklemeden devralınan hareket için yavaşlayarak duran eğri: hız baştan vardır, yumuşak başlangıç yoktur.
+CustomEase.create('swipeOut', '0.22, 1, 0.36, 1');
 
 export const MOTION = {
   ease: 'brandOut',
+  easeSwipe: 'swipeOut',
   fast: 0.3,
   base: 0.45,
   slow: 0.8,
@@ -31,6 +34,11 @@ export const MOTION = {
   scrollCueStep: 0.6,
   scrollCueStagger: 0.065,
   scrollCuePause: 0.55,
+  // Ana sayfa hero'su: her sloganın ekranda kalma süresi ve sloganlar arası geçiş.
+  heroSlide: 6.5,
+  heroSwap: 0.9,
+  // Ürün dizininde önizleme görselinin fareyi izleme gecikmesi.
+  previewFollow: 0.6,
   // Header'ın sayfa tepesindeki ve kaydırılmış düzeni arasındaki geçiş.
   headerCompact: 0.6,
   // Marka bandının akış hızı (px/sn) ve fare üzerine gelince durup yeniden hızlanma süresi.

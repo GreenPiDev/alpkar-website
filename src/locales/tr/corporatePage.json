@@ -1,0 +1,39 @@
+{
+  "intro": {
+    "chapters": "Sayfanın bölümleri",
+    "jump": "{{title}} bölümüne git"
+  },
+  "fields": {
+    "action": "{{field}}: {{service}} hizmetine git"
+  },
+  "compass": {
+    "more": "Misyon ve vizyonumuzu okuyun"
+  },
+  "values": {
+    "index": "Değerlerimizin dizini"
+  },
+  "statement": {
+    "signature": "ALPKAR ENERJİ"
+  },
+  "others": {
+    "label": "Kurumsal",
+    "action": "{{page}} sayfasına git"
+  },
+  "figure": {
+    "credit": "Fotoğraf: {{author}}, {{license}}"
+  },
+  "images": {
+    "aboutBand": "Gün batımında yüksek gerilim trafo merkezi ve enerji iletim hatları",
+    "aboutStory": "Turuncu gökyüzünde güneşin önünde yükselen enerji iletim direği",
+    "aboutTeam": "Baretli ve yelekli üç saha çalışanı tesiste birlikte çalışıyor",
+    "aboutWind": "Sis denizinin üzerinde yükselen rüzgâr türbini",
+    "mission": "Dağıtım trafo merkezinde transformatör ve izolatörler",
+    "vision": "Gün doğarken yeşil tepelerde sıralanan rüzgâr türbinleri",
+    "reliability": "Aşağıdan bakıldığında yüksek gerilim iletim direği ve izolatör zincirleri",
+    "quality": "Şalt sahasında yüksek gerilim izolatörlerinin yakın çekimi",
+    "innovation": "Bir enerji santralinin ekranlarla donatılmış kontrol odası",
+    "customer": "Baretli bir mühendis şantiyede çalışmaları izliyor",
+    "sustainability": "Tepelerin arasında geniş bir güneş enerjisi santrali",
+    "teamwork": "İki hat ustası elektrik direğinin tepesinde birlikte çalışıyor"
+  }
+}

@@ -1,0 +1,193 @@
+.section {
+  composes: section from '../homeSection.module.css';
+
+  --node-top: 0.4rem;
+
+  display: grid;
+  gap: clamp(3rem, 2rem + 4vw, 6.5rem);
+}
+
+.withRail {
+  composes: withRail from '../homeSection.module.css';
+}
+
+.head {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-md);
+}
+
+.label {
+  composes: label from '../homeSection.module.css';
+}
+
+.title {
+  composes: maskPad from '../homeSection.module.css';
+
+  max-inline-size: 11em;
+  font-family: var(--font-display);
+  font-size: min(var(--text-home-section), 13cqi);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* Dar ekran: bara solda dikey iner, her hizmet bir düğüme bağlanır. */
+.item {
+  position: relative;
+  padding-block-end: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  padding-inline-start: calc(var(--bus-node) + clamp(1.25rem, 1rem + 1vw, 2rem));
+}
+
+.item:last-child {
+  padding-block-end: 0;
+}
+
+/* Düğüm: ince halka, akım gelince vurgu rengiyle dolar (GSAP; hareketsizken dolu durur). */
+.node {
+  position: absolute;
+  inset-block-start: var(--node-top);
+  inset-inline-start: 0;
+  inline-size: var(--bus-node);
+  block-size: var(--bus-node);
+  border: var(--bus-width) solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 50%;
+}
+
+.nodeCore {
+  position: absolute;
+  inset: calc(var(--bus-width) * -1);
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+/* Bu düğümden bir sonrakine uzanan bara parçası. Dolgu `--fill` ile çizilir (0–1). */
+.segment {
+  position: absolute;
+  inset-block: calc(var(--node-top) + var(--bus-node)) calc(var(--node-top) * -1);
+  inset-inline-start: calc((var(--bus-node) - var(--bus-width)) / 2);
+  inline-size: var(--bus-width);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.segmentFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform: scaleY(var(--fill, 1));
+  transform-origin: 50% 0;
+}
+
+.number {
+  font-size: var(--text-home-service-number);
+  font-weight: var(--weight-light);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: var(--tracking-number);
+  color: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.name {
+  margin-block-start: var(--space-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-home-service);
+  font-weight: var(--weight-display);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+/* Bağlantı hizmetin tüm içeriğini kaplar. */
+.link {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+
+.link:focus-visible {
+  outline-offset: var(--space-sm);
+}
+
+.text {
+  max-inline-size: 30em;
+  font-size: var(--text-home-body);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.more {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-self: start;
+  margin-block-start: var(--space-sm);
+  font-size: var(--text-home-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+}
+
+.moreArrow {
+  display: inline-flex;
+  font-size: 1.25em;
+}
+
+.item:has(.link:focus-visible) .name {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  /* Bir hizmetin üzerine gelince diğerleri geri çekilir, gelinenin adı vurgu rengine döner, ok yuvarlanır. */
+  .diagram:has(.link:hover) .item:not(:has(.link:hover)) {
+    opacity: 0.45;
+  }
+
+  .item:has(.link:hover) .name {
+    color: var(--color-accent);
+  }
+}
+
+/* Geniş ekran: bara yataydır, dört hizmet yan yana. */
+@media (min-width: 64rem) {
+  .diagram {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .item {
+    padding-block: calc(var(--bus-node) + clamp(2rem, 1rem + 2vw, 3rem)) 0;
+    padding-inline: 0 clamp(1.5rem, 0.5rem + 2vw, 3rem);
+  }
+
+  .node {
+    inset-block-start: 0;
+  }
+
+  .segment {
+    inset-block: calc((var(--bus-node) - var(--bus-width)) / 2) auto;
+    inset-inline: var(--bus-node) 0;
+    inline-size: auto;
+    block-size: var(--bus-width);
+  }
+
+  .segmentFill {
+    transform: scaleX(var(--fill, 1));
+    transform-origin: 0 50%;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .name {
+    transition: none;
+  }
+}

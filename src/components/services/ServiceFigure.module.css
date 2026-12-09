@@ -1,0 +1,139 @@
+.figure {
+  display: grid;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* Görsel bloğu kırpılarak kaplar. Blok yüksekliği varyantın en-boy oranından gelir. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 0;
+  overflow: hidden;
+  background: var(--color-carbon);
+}
+
+/* Farklı kaynaklardan gelen fotoğrafların renkleri kurumsal palete yaklaştırılır. */
+.image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: saturate(0.8) contrast(1.04);
+}
+
+/* Giriş hareketinde örtü sağa doğru çekilir. Hareket yoksa hiç görünmez. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+/* Düğmenin kendi boyutu yoktur: tıklama alanı ve odak çerçevesi bütün bloğu kaplar. */
+.zoom::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: '';
+}
+
+.zoom:focus-visible {
+  outline: none;
+}
+
+.zoom:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+/* Büyütme işareti: dokunmatikte hep görünür, farede üzerine gelince belirir. */
+.zoomHint {
+  position: absolute;
+  inset-block-start: var(--space-sm);
+  inset-inline-end: var(--space-sm);
+  z-index: 2;
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.45em 0.7em;
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-white);
+  background: var(--color-black);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.zoomPlus {
+  position: relative;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+}
+
+.zoomPlus::before,
+.zoomPlus::after {
+  position: absolute;
+  inset: calc(50% - 0.5px) 0 auto;
+  block-size: 1px;
+  content: '';
+  background: currentColor;
+}
+
+.zoomPlus::after {
+  transform: rotate(90deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .zoomHint {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+
+  .zoom:hover .zoomHint,
+  .zoom:focus-visible .zoomHint {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Kapak: dar ekranda 4:3, geniş ekranda sinematik geniş oran. */
+.cover .stage {
+  aspect-ratio: 4 / 3;
+}
+
+.cover .zoomHint {
+  inset-block-start: var(--space-md);
+  inset-inline-end: var(--space-md);
+}
+
+/* İş kolu görseli: dar ekranda geniş oran, geniş ekranda yapışık sütunda dikeye yakın. */
+.scope .stage {
+  aspect-ratio: 16 / 10;
+}
+
+@media (min-width: 48rem) {
+  .cover .stage {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+@media (min-width: 64rem) {
+  .scope .stage {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoomHint {
+    transition: none;
+  }
+}

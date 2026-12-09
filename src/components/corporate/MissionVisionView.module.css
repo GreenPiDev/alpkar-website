@@ -1,0 +1,8 @@
+/* Hedef listesinin başlığı: listeyi bağlayan kısa cümle. */
+.listTitle {
+  max-inline-size: 30em;
+  font-size: var(--text-product-lead);
+  line-height: 1.45;
+  color: color-mix(in srgb, currentColor 64%, transparent);
+  text-wrap: pretty;
+}

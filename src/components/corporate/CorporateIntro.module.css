@@ -1,0 +1,66 @@
+/* Hero'nun üst ve alt boşluğu kaldırılır (CorporatePage), boşlukları bu bileşen taşır. */
+.intro {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+
+  display: grid;
+  gap: clamp(3rem, 2rem + 4vw, 6.5rem);
+  align-content: start;
+  min-inline-size: 0;
+  padding-block: clamp(2.5rem, 1.5rem + 3.5vw, 5.5rem) clamp(3.5rem, 2rem + 5vw, 8rem);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+/* Açılış beyanı: düz metin tam renkte, firmanın vurguladığı sıfatlar vurgu renginde. */
+.lead {
+  max-inline-size: 19em;
+  font-family: var(--font-display);
+  font-size: var(--text-corporate-lead);
+  font-weight: var(--weight-display);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.lead strong {
+  font-weight: inherit;
+  color: var(--color-accent);
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.lead > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.support {
+  max-inline-size: 30em;
+  font-size: var(--text-product-lead);
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.support strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+/* Geniş ekranda tamamlayıcı metin beyanın altında, sağ sütunda durur. */
+@media (min-width: 48rem) {
+  .text {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: calc(var(--space-lg) * 1.25);
+  }
+
+  .lead {
+    grid-column: 1 / -1;
+  }
+
+  .support {
+    grid-column: 2;
+  }
+}

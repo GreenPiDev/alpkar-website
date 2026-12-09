@@ -1,0 +1,27 @@
+{
+  "diagram": {
+    "label": "Scope of service",
+    "title": "Scope",
+    "jump": "Go to {{title}}"
+  },
+  "sectors": {
+    "label": "Sectors"
+  },
+  "strengths": {
+    "label": "Our approach"
+  },
+  "cta": {
+    "title": "Let’s define the scope <br>of your project together.",
+    "text": "Share your needs and project details, and our team will get back to you with the right solution and a quote.",
+    "contact": "Request a quote",
+    "call": "Or call us"
+  },
+  "others": {
+    "label": "Our other services",
+    "action": "Go to {{service}}"
+  },
+  "figure": {
+    "open": "Enlarge image: {{title}}",
+    "zoom": "Enlarge"
+  }
+}

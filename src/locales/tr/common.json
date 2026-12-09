@@ -12,6 +12,29 @@
       "references": "Referanslarımız",
       "contact": "İletişim"
     },
+    "corporateMenu": {
+      "label": "Kurumsal",
+      "items": {
+        "about": "Hakkımızda",
+        "missionVision": "Misyon ve Vizyon",
+        "values": "Değerlerimiz"
+      }
+    },
+    "servicesMenu": {
+      "label": "Hizmetlerimiz",
+      "items": {
+        "materialSupply": "Malzeme Tedarik",
+        "contracting": "Taahhüt",
+        "maintenanceRepair": "Bakım ve Onarım",
+        "engineering": "Mühendislik"
+      },
+      "descriptions": {
+        "materialSupply": "Uluslararası standartlara uygun elektrik ve enerji malzemeleri",
+        "contracting": "Projelendirmeden devreye almaya anahtar teslim uygulama",
+        "maintenanceRepair": "Önleyici bakım, arıza giderme ve modernizasyon",
+        "engineering": "Elektrik, enerji ve otomasyon projelendirmesi"
+      }
+    },
     "productsMenu": {
       "label": "Ürün grupları",
       "all": "Tüm ürünler",
@@ -66,7 +89,8 @@
   "imageCredit": {
     "author": "Fotoğraf: {{author}}",
     "license": "Lisans: {{license}}",
-    "source": "Kaynak"
+    "source": "Kaynak",
+    "line": "Fotoğraf: {{author}}, {{license}}"
   },
   "scrollCue": "Kaydır",
   "sectionRail": {
@@ -92,5 +116,20 @@
   "brands": {
     "title": "Birlikte çalıştığımız markalar",
     "logoAlt": "{{name}} logosu"
+  },
+  "footer": {
+    "navLabel": "Site dizini",
+    "frequencyLabel": "Şebeke frekansı",
+    "frequency": "{{value}} Hz",
+    "localTime": "Ankara saati",
+    "phone": "Telefon",
+    "email": "E-posta",
+    "address": "Adres",
+    "country": "Türkiye",
+    "addressAction": "Adresi Google Haritalar'da aç, yeni sekmede açılır",
+    "newTab": "yeni sekmede açılır",
+    "coordinates": "{{lat}}° K, {{lng}}° D",
+    "copyright": "© {{year}} {{company}}. Tüm hakları saklıdır.",
+    "backToTop": "Başa dön"
   }
 }

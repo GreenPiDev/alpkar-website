@@ -1,0 +1,161 @@
+.section {
+  composes: section from '../homeSection.module.css';
+
+  display: grid;
+  gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
+}
+
+.withRail {
+  composes: withRail from '../homeSection.module.css';
+}
+
+.label {
+  composes: label from '../homeSection.module.css';
+}
+
+/* Açılış beyanı: büyük, kalın, okudukça yanan kelimeler. Firma adı vurgu renginde. */
+.statement {
+  max-inline-size: 19em;
+  font-family: var(--font-display);
+  font-size: var(--text-home-statement);
+  font-weight: var(--weight-display);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-display);
+  text-wrap: pretty;
+}
+
+.statement strong {
+  font-weight: inherit;
+  color: var(--color-accent);
+}
+
+.body {
+  display: grid;
+  gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+
+/* Dayanaklar: ince çizgilerle ayrılmış iki büyük satır. */
+.pillars {
+  align-self: start;
+  border-block-end: 1px solid var(--hairline);
+}
+
+.pillar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: baseline;
+  padding-block: clamp(1.25rem, 1rem + 1vw, 2rem);
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+.pillarIndex {
+  font-size: var(--text-home-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.pillarName {
+  font-family: var(--font-display);
+  font-size: var(--text-home-pillar);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.text {
+  display: grid;
+  gap: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+  align-content: start;
+}
+
+/* Hizmet verilen alanlar: düz metin soluk, alan adları tam beyaz. */
+.scope {
+  max-inline-size: 24em;
+  font-size: var(--text-home-pillar);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.scope strong {
+  font-weight: inherit;
+  color: var(--surface-fg);
+}
+
+.paragraphs {
+  display: grid;
+  gap: 1em;
+  max-inline-size: 36em;
+  font-size: var(--text-home-body);
+  line-height: 1.65;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.paragraphs strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  align-items: flex-end;
+}
+
+.primaryLink {
+  composes: primaryLink from '../homeSection.module.css';
+}
+
+.secondaryLink {
+  composes: secondaryLink from '../homeSection.module.css';
+}
+
+.linkArrow {
+  composes: linkArrow from '../homeSection.module.css';
+}
+
+@media (min-width: 48rem) {
+  /* Tablette tanıtım metni iki sütuna yayılır. */
+  .paragraphs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-lg);
+    max-inline-size: none;
+  }
+
+  .paragraphs > :last-child {
+    grid-column: 1 / -1;
+    max-inline-size: 36em;
+  }
+}
+
+@media (min-width: 64rem) {
+  .body {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: calc(var(--space-lg) * 1.5);
+  }
+
+  .paragraphs {
+    grid-template-columns: none;
+    max-inline-size: 36em;
+  }
+
+  .paragraphs > :last-child {
+    grid-column: auto;
+  }
+}

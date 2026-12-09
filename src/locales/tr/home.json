@@ -1,0 +1,81 @@
+{
+  "hero": {
+    "company": "Alpkar Enerji",
+    "tagline": "Güçlü ve Yenilikçi Enerji Çözümleri",
+    "slides": [
+      {
+        "title": "Güçlü Enerji, <em>Kesintisiz Gelecek</em>",
+        "text": "Güvenilir ve sürdürülebilir enerji çözümleri."
+      },
+      {
+        "title": "Verimli Sistemler, <em>Maksimum Performans</em>",
+        "text": "Yüksek verimli enerji ve mühendislik çözümleri."
+      },
+      {
+        "title": "Teknoloji ile <em>Geleceği Aydınlatıyoruz</em>",
+        "text": "Yenilikçi mühendislik ve enerji sistemleri."
+      },
+      {
+        "title": "Enerjinizi <em>Güvene Alın</em>",
+        "text": "Güçlü altyapı, kaliteli malzeme ve dayanıklı sistemler."
+      }
+    ],
+    "carousel": {
+      "label": "Sloganlar",
+      "slide": "Slogan {{current}} / {{total}}",
+      "goTo": "{{index}}. slogana geç",
+      "previous": "Önceki slogan",
+      "next": "Sonraki slogan",
+      "credit": "Fotoğraf: {{author}}, {{license}}"
+    }
+  },
+  "about": {
+    "label": "Hakkımızda",
+    "statement": "<strong>ALPKAR ENERJİ</strong>, enerji ve mühendislik alanında geniş kapsamlı çözümler sunarak, endüstriyel ve ticari projeler için yüksek verimli sistemler geliştirmektedir.",
+    "pillars": [
+      "Güçlü Enerji Çözümleri",
+      "Yenilikçi Teknoloji"
+    ],
+    "paragraphs": [
+      "Elektrik ve enerji alanında uzun yıllara dayanan tecrübemizle, güçlü mühendislik altyapımızı kullanarak yenilikçi projelere imza atıyoruz.",
+      "<strong>Trafolar, şalt sistemleri, kablolar ve otomasyon çözümleri</strong> gibi kritik alanlarda faaliyet göstererek, müşterilerimize güvenilir ve sürdürülebilir enerji çözümleri sunuyoruz.",
+      "Her proje için özel tasarım ve mühendislik hizmetleri ile ihtiyaçlara en uygun çözümleri sağlıyoruz. Kalite odaklı üretim anlayışımız ve yenilikçi yaklaşımımız sayesinde, enerji altyapısını daha güvenli, verimli ve uzun ömürlü hale getiriyoruz."
+    ],
+    "scope": "ALPKAR ENERJİ olarak, <strong>sanayi</strong>, <strong>altyapı</strong> ve <strong>ticari yapılar</strong> için tam kapsamlı hizmet sunmaktayız.",
+    "more": "Bizi yakından tanıyın",
+    "contact": "İletişim"
+  },
+  "services": {
+    "label": "Hizmetlerimiz",
+    "title": "Projenin her aşamasında",
+    "action": "{{service}} sayfasına git",
+    "more": "İncele",
+    "items": {
+      "materialSupply": "Elektrik sistemleri, şalt sahaları, kablo çözümleri ve trafo bileşenleri gibi geniş ürün yelpazesiyle, projelerinizin her aşamasında güvenilir çözümler sunuyoruz.",
+      "contracting": "Elektrik altyapısı, yüksek gerilim hatları, trafo merkezleri ve şalt sahaları gibi kritik projelerin planlama, mühendislik, montaj ve devreye alma işlemlerini yürütüyoruz.",
+      "maintenanceRepair": "Enerji altyapılarının kesintisiz çalışması için önleyici bakım, arıza giderme, sistem yenileme ve modernizasyon hizmetleri sunuyoruz.",
+      "engineering": "Uzman mühendis kadromuz ve yenilikçi yaklaşımımızla enerji, otomasyon, elektrik ve altyapı projeleri için kapsamlı mühendislik hizmetleri sunuyoruz."
+    }
+  },
+  "why": {
+    "label": "Neden Biz?",
+    "statement": "<strong>ALPKAR ENERJİ</strong>, enerji ve mühendislik sektöründe güvenilir çözümler sunan öncü bir markadır.",
+    "points": [
+      "Yenilikçi yaklaşımı ve yüksek kalite standartlarıyla projelere değer katar.",
+      "Güçlü mühendislik altyapısı ve müşteri odaklı hizmet anlayışıyla enerji sistemlerinde en güvenilir çözüm ortağınız."
+    ]
+  },
+  "products": {
+    "label": "Ürünlerimiz",
+    "title": "Ürün gruplarımız",
+    "count_one": "{{count}} ürün grubu",
+    "count_other": "{{count}} ürün grubu",
+    "action": "{{product}} ürün grubuna git"
+  },
+  "outro": {
+    "title": "Geleceği<br>Aydınlatan Güç!",
+    "text": "Enerjiye Yön Veren Yenilikçi Çözümler",
+    "contact": "Bize ulaşın",
+    "call": "Telefon"
+  }
+}

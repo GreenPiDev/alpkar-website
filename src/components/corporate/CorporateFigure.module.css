@@ -1,0 +1,99 @@
+.figure {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+/* Çerçeve oranı varyanttan gelir (varsayılan, sütun içinde: 4:3), fotoğraf onu kırpılarak kaplar. */
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-carbon);
+}
+
+/* Parallax payı: fotoğraf çerçeveden üstte ve altta bu kadar taşar, kayarken kenar görünmez. */
+.parallax {
+  --parallax-overflow: 8%;
+
+  position: absolute;
+  inset: calc(var(--parallax-overflow) * -1) 0;
+  z-index: -1;
+}
+
+/* Fotoğrafların doygun renkleri kurumsal palete yaklaştırılır (ürün sayfalarındaki sahne görselleriyle aynı). */
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: saturate(0.82) contrast(1.04);
+}
+
+/* Giriş hareketinde örtü sağa doğru çekilir. Hareket yoksa hiç görünmez. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+.credit {
+  justify-self: end;
+  font-size: var(--text-lightbox-credit);
+  line-height: 1.4;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.creditLink {
+  display: inline-block;
+  padding-block: 0.25rem;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    text-decoration-color var(--duration-base) var(--ease-standard);
+}
+
+.creditLink:focus-visible {
+  color: var(--surface-fg);
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .creditLink:hover {
+    color: var(--surface-fg);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Sayfa genişliğinde şerit: dar ekranda 4:3, geniş ekranda sinema oranı. */
+.band .frame {
+  aspect-ratio: 4 / 3;
+}
+
+.band .credit {
+  padding-inline: var(--gutter);
+}
+
+.wide .frame {
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 48rem) {
+  .band .frame {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creditLink {
+    transition: none;
+  }
+}

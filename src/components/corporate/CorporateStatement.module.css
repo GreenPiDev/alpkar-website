@@ -1,0 +1,83 @@
+/*
+ * Vurgu renkli zemin, header açısından koyu zemin sayılır (beyaz header). Yazılar büyük ve kalın olduğu için
+ * beyaz yazı ile vurgu rengi arasındaki karşıtlık WCAG AA'nın büyük metin eşiğini karşılar.
+ */
+.section {
+  --statement-fg: var(--color-white);
+  --statement-muted: color-mix(in srgb, var(--color-white) 86%, transparent);
+
+  padding-block: clamp(5rem, 3rem + 7vw, 12rem);
+  padding-inline: var(--gutter);
+  color: var(--statement-fg);
+  background: var(--color-accent);
+}
+
+.inner {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  max-inline-size: 72rem;
+}
+
+.title {
+  max-inline-size: 26em;
+  /* En az 24 px: beyaz yazının vurgu rengi üstünde büyük metin sayılması için. */
+  font-size: var(--text-corporate-statement-title);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.title strong {
+  font-weight: inherit;
+}
+
+/* Beyan: düz metin hafif soluk, firmanın vurguladığı söz tam beyaz. */
+.text {
+  max-inline-size: 22em;
+  font-family: var(--font-display);
+  font-size: var(--text-corporate-statement);
+  font-weight: var(--weight-display);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  color: var(--statement-muted);
+  text-wrap: pretty;
+}
+
+.text strong {
+  font-weight: inherit;
+  color: var(--statement-fg);
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.text > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+/* İmza: soldan sağa çekilen hat ve ucunda tamamen beyaz logo. */
+.signature {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  max-inline-size: 40rem;
+}
+
+.line {
+  flex: 1;
+  block-size: var(--curtain-line);
+  background: var(--statement-fg);
+}
+
+.logoMask {
+  display: block;
+  flex: none;
+  overflow: hidden;
+}
+
+.logo {
+  display: block;
+  inline-size: auto;
+  block-size: clamp(2.75rem, 2rem + 2.4vw, 4.5rem);
+  filter: brightness(0) invert(1);
+}

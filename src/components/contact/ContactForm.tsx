@@ -33,6 +33,13 @@ type Status = 'idle' | 'success' | 'error';
 
 const DEFAULT_VALUES: DefaultValues<ContactFormInput> = { name: '', company: '', email: '', phone: '', message: '' };
 
+/** Hizmet sayfalarındaki teklif bağlantısı `?topic=contracting` gibi bir konu taşır, form o konu seçili açılır. */
+function getInitialValues(search: string): DefaultValues<ContactFormInput> {
+  const requested = new URLSearchParams(search).get('topic');
+  const topic = CONTACT_TOPICS.find((value) => value === requested);
+  return topic ? { ...DEFAULT_VALUES, topic } : DEFAULT_VALUES;
+}
+
 // Hata metinlerindeki sınır değerleri şemadan gelir, çeviriye sabit sayı yazılmaz.
 const ERROR_PARAMS: Record<ContactErrorCode, { min?: number; max?: number }> = {
   nameRequired: {},
@@ -100,7 +107,8 @@ function Field({ id, label, optionalLabel, errorId, error, footer, children }: F
 /** Koyu zeminli form bölümü: geniş ekranda solda yapışık başlık, sağda form. Gönderim `api/contact.ts` fonksiyonuna gider. */
 export function ContactForm() {
   const { t, i18n } = useTranslation('contact');
-  const locale = getLocaleFromPathname(useLocation().pathname);
+  const { pathname, search } = useLocation();
+  const locale = getLocaleFromPathname(pathname);
   // Aydınlatma metnindeki iletişim bilgileri tek kaynaktan gelir. Ülke adı çeviriden eklenir.
   const kvkkValues = { address: `${CONTACT_ADDRESS_LINES.join(', ')}, ${t('map.country')}`, email: CONTACT_EMAIL ?? '' };
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -124,7 +132,7 @@ export function ContactForm() {
     formState: { errors, isSubmitting },
   } = useForm<ContactFormInput, unknown, ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: getInitialValues(search),
     // İlk uyarı alandan çıkınca gelir, sonra yazdıkça güncellenir.
     mode: 'onTouched',
   });

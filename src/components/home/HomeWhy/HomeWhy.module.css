@@ -1,0 +1,88 @@
+/*
+ * Vurgu renkli zemin, header açısından koyu zemin sayılır (beyaz header). Bütün yazılar en az 24 px olduğu için
+ * beyaz yazı ile vurgu rengi arasındaki karşıtlık WCAG AA'nın büyük metin eşiğini karşılar.
+ */
+.section {
+  composes: section from '../homeSection.module.css';
+
+  --why-fg: var(--color-white);
+  --why-muted: color-mix(in srgb, var(--color-white) 86%, transparent);
+
+  display: grid;
+  gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
+  color: var(--why-fg);
+  background: var(--color-accent);
+}
+
+.withRail {
+  composes: withRail from '../homeSection.module.css';
+}
+
+/*
+ * Bölüm adı küçük yazıdır: beyaz, vurgu renginde 4,5:1'i karşılamadığı için bölüm rayının vurgu zeminindeki
+ * rengiyle (siyah) yazılır. Çizgisi beyazdır.
+ */
+.label {
+  composes: label from '../homeSection.module.css';
+
+  color: var(--rail-solid-color);
+}
+
+.label::before {
+  background: var(--why-fg);
+}
+
+.statement {
+  composes: maskPad from '../homeSection.module.css';
+
+  max-inline-size: 17em;
+  font-family: var(--font-display);
+  font-size: var(--text-home-statement);
+  font-weight: var(--weight-display);
+  line-height: 1.06;
+  letter-spacing: var(--tracking-display);
+  color: var(--why-muted);
+  text-wrap: pretty;
+}
+
+.statement strong {
+  font-weight: inherit;
+  color: var(--why-fg);
+}
+
+.points {
+  display: grid;
+  gap: 0 calc(var(--space-lg) * 1.5);
+}
+
+.point {
+  position: relative;
+  padding-block: clamp(1.25rem, 1rem + 1vw, 2rem) 0;
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: color-mix(in srgb, var(--color-white) 45%, transparent);
+}
+
+.pointText {
+  max-inline-size: 22em;
+  padding-block-end: clamp(1.25rem, 1rem + 1vw, 2rem);
+  font-size: var(--text-home-why-point);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+/* Geniş ekranda iki gerekçe yan yana, beyanın altında sağa yaslı. */
+@media (min-width: 64rem) {
+  .points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: min(100%, 64rem);
+    justify-self: end;
+  }
+}

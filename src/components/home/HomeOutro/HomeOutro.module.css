@@ -1,0 +1,92 @@
+.section {
+  composes: section from '../homeSection.module.css';
+
+  display: grid;
+  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  padding-block-end: max(clamp(3rem, 2rem + 4vw, 6rem), env(safe-area-inset-bottom));
+}
+
+/* Başlığın sütunu: yazı boyu bu genişliğe göre hesaplanır. */
+.titleBox {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+/*
+ * Başlık her genişlikte iki satırdır: satır sonu çeviride `<br>` ile verilir, satırlar kırılmaz.
+ * --fit-em uzun satırın em cinsinden genişliğidir (useFitEm), yazı boyu satırı sütuna sığdırır.
+ */
+.title {
+  composes: maskPad from '../homeSection.module.css';
+
+  font-family: var(--font-display);
+  font-size: min(var(--text-home-outro), calc(100cqw / var(--fit-em, 9)));
+  font-weight: var(--weight-display);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+
+/* "Akım" hattı: sayfa geçişindeki hattın rengi ve kalınlığı. */
+.current {
+  display: block;
+  block-size: var(--curtain-line);
+  background: var(--color-accent);
+}
+
+.bottom {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: end;
+  padding-block-start: var(--space-md);
+}
+
+.text {
+  max-inline-size: 20em;
+  font-size: var(--text-home-pillar);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-lg);
+  align-items: flex-end;
+}
+
+.primaryLink {
+  composes: primaryLink from '../homeSection.module.css';
+}
+
+.linkArrow {
+  composes: linkArrow from '../homeSection.module.css';
+}
+
+.phone {
+  --roll-hover-color: var(--color-accent);
+
+  display: inline-grid;
+  gap: 0.2rem;
+  align-content: end;
+  min-block-size: var(--touch-target);
+  font-size: var(--text-home-link);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.phoneLabel {
+  font-size: var(--text-home-meta);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+@media (min-width: 64rem) {
+  .bottom {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

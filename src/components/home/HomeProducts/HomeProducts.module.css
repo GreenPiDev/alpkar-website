@@ -1,0 +1,207 @@
+.section {
+  composes: section from '../homeSection.module.css';
+
+  display: grid;
+  gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
+}
+
+.withRail {
+  composes: withRail from '../homeSection.module.css';
+}
+
+.head {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-md);
+  align-items: end;
+}
+
+.label {
+  composes: label from '../homeSection.module.css';
+}
+
+.title {
+  composes: maskPad from '../homeSection.module.css';
+
+  font-family: var(--font-display);
+  font-size: min(var(--text-home-section), 13cqi);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.count {
+  font-size: var(--text-home-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.index {
+  border-block-end: 1px solid var(--hairline);
+}
+
+.row {
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+.link {
+  --roll-hover-color: var(--color-accent);
+
+  display: block;
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Satır maskesinden yükselir (GSAP, transform). Hover yalnızca renk, opaklık ve konumu değiştirir. */
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+.rowInner {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  gap: 0.35rem var(--space-sm);
+  align-items: baseline;
+  padding-block: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+}
+
+.number {
+  font-size: var(--text-home-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+.name {
+  /* İ'nin noktası ve ş, ç'nin çengeli maskede kesilmesin. */
+  padding-block: 0.06em 0.1em;
+  font-family: var(--font-display);
+  font-size: var(--text-home-product);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+/* Alt ürünler: dar ekranda adın altında, geniş ekranda kendi sütununda alt alta. */
+.children {
+  display: grid;
+  grid-row: 2;
+  grid-column: 2;
+  gap: 0.2rem;
+  font-size: var(--text-home-body);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.arrow {
+  display: inline-flex;
+  grid-row: 1;
+  grid-column: 3;
+  align-self: center;
+  font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2.5rem);
+}
+
+.link:focus-visible .name {
+  color: var(--color-accent);
+}
+
+/*
+ * İmleci izleyen önizleme (yalnızca fareli cihazlar). Sabit konumludur, GSAP x/y ile imlecin sağına taşınır.
+ * Tıklamayı engellemez.
+ */
+.preview {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: grid;
+  inline-size: var(--home-preview-width);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  background: var(--color-black);
+}
+
+.previewImage {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: saturate(0.82) contrast(1.04);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  /* Bir satırın üzerine gelince diğerleri geri çekilir, gelinen satırın adı vurgu rengine döner ve sağa kayar. */
+  .index:has(.link:hover) .link:not(:hover) {
+    opacity: 0.35;
+  }
+
+  .link:hover .name {
+    color: var(--color-accent);
+    transform: translateX(0.12em);
+  }
+}
+
+@media (min-width: 48rem) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .label {
+    grid-column: 1 / -1;
+  }
+
+  .count {
+    padding-block-end: 0.6em;
+  }
+}
+
+@media (min-width: 64rem) {
+  .rowInner {
+    grid-template-columns: 3.5rem minmax(0, 7fr) minmax(0, 4fr) auto;
+    column-gap: var(--space-md);
+  }
+
+  .children {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+  }
+
+  .arrow {
+    grid-column: 4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name,
+  .link {
+    transition: none;
+  }
+}

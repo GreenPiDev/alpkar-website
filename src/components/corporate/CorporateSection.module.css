@@ -1,0 +1,122 @@
+/* Kurumsal bölüm: geniş ekranda 4/8 sütun, başlık yapışık. */
+.section {
+  --muted: color-mix(in srgb, currentColor 64%, transparent);
+  --hairline: var(--surface-hairline);
+
+  position: relative;
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  padding-block: clamp(4rem, 2.5rem + 5vw, 9rem);
+  padding-inline: var(--gutter);
+  color: var(--surface-fg);
+  background: var(--surface-bg);
+}
+
+/* Aynı zeminde art arda gelen bölümleri ayıran çizgi; animasyonla soldan sağa çizilir. */
+.rule {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--gutter);
+  block-size: 1px;
+  background: var(--hairline);
+}
+
+/* Kaynak metinlerdeki vurgular kalınlıkla değil iki tonla verilir: düz metin soluk, vurgular tam renk. */
+.section strong {
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+}
+
+.head {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+/* Büyük, ince rakamlar maskesinden yükselir (hizmet sayfalarındaki bölüm numaralarıyla aynı). */
+.numberMask {
+  display: block;
+  overflow: hidden;
+}
+
+.number {
+  display: block;
+  font-size: var(--text-service-number);
+  font-weight: var(--weight-light);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  letter-spacing: var(--tracking-number);
+  color: var(--color-accent);
+}
+
+/* Başlık sütun genişliğine göre de küçülür: uzun kelimeler dar sütuna sığar. */
+.title {
+  max-inline-size: 14em;
+  font-family: var(--font-display);
+  font-size: min(var(--text-product-section), 10.5cqi);
+  font-weight: var(--weight-display);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.title strong {
+  font-weight: inherit;
+}
+
+/* Tek kelimelik bölüm adı ("Misyonumuz", "Our Mission"): sütunu dolduracak kadar büyük. */
+.titleLarge {
+  font-size: min(var(--text-corporate-chapter), 13cqi);
+  line-height: 0.98;
+}
+
+/* Programla verilen odakta (dizinden atlama) çerçeve gösterilmez. */
+.title:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
+.title > * {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+
+.intro {
+  max-inline-size: 26em;
+  margin-block-start: var(--space-sm);
+  font-size: var(--text-product-body);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.body {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .section {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: calc(var(--space-lg) * 1.5);
+  }
+
+  .withRail {
+    padding-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  .withRail .rule {
+    inset-inline-end: calc(var(--gutter) + var(--rail-width) + var(--space-md));
+  }
+
+  .head {
+    position: sticky;
+    inset-block-start: calc(var(--header-height-compact) + var(--space-md));
+    align-self: start;
+  }
+}
