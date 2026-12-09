@@ -11,7 +11,7 @@ const COPY_COUNT = 3;
 /**
  * Birlikte çalışılan markaların yavaş akan tek renk logo bandı. Zemini içinde durduğu bölümden alır,
  * logolar `--surface-logo-filter` ile zemine göre beyaz ya da siyah çizilir.
- * Fare üzerine gelince bant yumuşakça durur, logo tam opak olur. Açık zeminde logo marka renkleriyle
+ * Fare üzerine gelince bant akmaya devam eder, altındaki logo tam opak olur. Açık zeminde logo marka renkleriyle
  * renklenir: aynı çizimin boyalı hali üstte belirir, geçiş yalnızca opaklıkla.
  * Bant fareyle tutulup ya da parmakla basılıp yatayda sürüklenebilir, bırakınca son hızıyla süzülüp
  * yavaşlar ve akışına döner. Dikey parmak hareketi sayfayı kaydırmaya devam eder.
@@ -57,15 +57,14 @@ export function BrandMarquee({ className = '', ...rest }: ComponentProps<'sectio
       const settleTo = (timeScale: number) =>
         gsap.to(loop, { timeScale, duration: MOTION.brandMarqueeSettle, ease: MOTION.ease, overwrite: true });
 
-      let isHovering = false;
       let activePointer: number | null = null;
       let lastX = 0;
       let lastTime = 0;
       let velocity = 0; // px/sn
       let isGliding = false;
 
-      // Sürükleme ya da süzülme bitince akış kaldığı yerden yumuşakça hızlanır, fare üstündeyse durgun kalır.
-      const resume = () => settleTo(isHovering ? 0 : 1);
+      // Sürükleme ya da süzülme bitince akış kaldığı yerden yumuşakça hızlanır.
+      const resume = () => settleTo(1);
 
       // Bırakıldıktan sonra bant son hızıyla süzülüp sürtünmeyle yavaşlar.
       function glide(_time: number, deltaTime: number) {
@@ -117,26 +116,10 @@ export function BrandMarquee({ className = '', ...rest }: ComponentProps<'sectio
         }
       });
 
-      // Hover yalnızca fareli cihazlarda: bant yumuşakça durur, çıkınca yeniden hızlanır.
-      const onPointerEnter = contextSafe((event: PointerEvent) => {
-        if (event.pointerType !== 'mouse') return;
-        isHovering = true;
-        if (activePointer === null && !isGliding) settleTo(0);
-      });
-      const onPointerLeave = contextSafe((event: PointerEvent) => {
-        if (event.pointerType !== 'mouse') return;
-        isHovering = false;
-        if (activePointer === null && !isGliding) settleTo(1);
-      });
-
       viewport.addEventListener('pointerdown', onPointerDown);
       viewport.addEventListener('pointermove', onPointerMove);
       viewport.addEventListener('pointerup', onPointerEnd);
       viewport.addEventListener('pointercancel', onPointerEnd);
-      if (hasFinePointer) {
-        viewport.addEventListener('pointerenter', onPointerEnter);
-        viewport.addEventListener('pointerleave', onPointerLeave);
-      }
 
       return () => {
         gsap.ticker.remove(glide);
@@ -144,11 +127,9 @@ export function BrandMarquee({ className = '', ...rest }: ComponentProps<'sectio
         viewport.removeEventListener('pointermove', onPointerMove);
         viewport.removeEventListener('pointerup', onPointerEnd);
         viewport.removeEventListener('pointercancel', onPointerEnd);
-        viewport.removeEventListener('pointerenter', onPointerEnter);
-        viewport.removeEventListener('pointerleave', onPointerLeave);
       };
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion, hasFinePointer, i18n.language], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [prefersReducedMotion, i18n.language], revertOnUpdate: true },
   );
 
   return (
