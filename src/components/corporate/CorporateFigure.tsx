@@ -9,8 +9,11 @@ import styles from './CorporateFigure.module.css';
 
 type CorporateFigureProps = {
   image: CorporateImage;
-  /** `band`: sayfa genişliğinde şerit, `wide`: içerik genişliğinde geniş oran, `frame`: sütun içinde 4:3. */
-  variant: 'band' | 'wide' | 'frame';
+  /**
+   * `cover`: bölümün zemini, bölümü kaplar ve üzerindeki metin okunsun diye koyulaştırılır (`CorporateSection` `backdrop`).
+   * `wide`: içerik genişliğinde geniş oran, `frame`: sütun içinde 4:3.
+   */
+  variant: 'cover' | 'wide' | 'frame';
   className?: string;
 };
 

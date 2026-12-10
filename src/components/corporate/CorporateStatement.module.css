@@ -12,24 +12,14 @@
   background: var(--color-accent);
 }
 
+/* Beyan ve altındaki logo ortalıdır. */
 .inner {
   display: grid;
   gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  justify-items: center;
   max-inline-size: 72rem;
-}
-
-.title {
-  max-inline-size: 26em;
-  /* En az 24 px: beyaz yazının vurgu rengi üstünde büyük metin sayılması için. */
-  font-size: var(--text-corporate-statement-title);
-  font-weight: var(--weight-medium);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-.title strong {
-  font-weight: inherit;
+  margin-inline: auto;
+  text-align: center;
 }
 
 /* Beyan: düz metin hafif soluk, firmanın vurguladığı söz tam beyaz. */
@@ -41,7 +31,8 @@
   line-height: 1.1;
   letter-spacing: var(--tracking-display);
   color: var(--statement-muted);
-  text-wrap: pretty;
+  /* Ortalı satırlar dengeli kırılır, son satır kısa kalmaz. */
+  text-wrap: balance;
 }
 
 .text strong {
@@ -55,18 +46,10 @@
   margin-block: -0.15em;
 }
 
-/* İmza: soldan sağa çekilen hat ve ucunda tamamen beyaz logo. */
+/* İmza: beyanın altında, ortada tamamen beyaz logo. */
 .signature {
   display: flex;
-  gap: var(--space-md);
-  align-items: center;
-  max-inline-size: 40rem;
-}
-
-.line {
-  flex: 1;
-  block-size: var(--curtain-line);
-  background: var(--statement-fg);
+  justify-content: center;
 }
 
 .logoMask {

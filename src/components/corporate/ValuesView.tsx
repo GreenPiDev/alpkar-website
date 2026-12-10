@@ -8,7 +8,6 @@ import { SectionRail } from '../ui/SectionRail/SectionRail';
 import type { ValuesContent } from './corporateContent';
 import { CorporateIntro } from './CorporateIntro';
 import { CorporateOutro } from './CorporateOutro';
-import { CorporateStatement } from './CorporateStatement';
 import pageStyles from './CorporateView.module.css';
 import { ValueArticle } from './ValueArticle';
 import { ValueIndex } from './ValueIndex';
@@ -19,7 +18,8 @@ function getValueId(index: number): string {
 
 /**
  * Değerlerimiz: hero'da açılış beyanı ve altı değerin dizini; ardından her değer sayfa genişliğinde büyük adıyla
- * kendi bölümünde okunur; sayfa imzalı kapanış beyanıyla biter.
+ * kendi bölümünde okunur. Kapanış beyanı kullanıcı kararıyla kaldırıldı (Aralık 2026), sayfa diğer kurumsal
+ * sayfalara bağlantılarla biter.
  */
 export function ValuesView({ content }: { content: ValuesContent }) {
   const { t } = useTranslation('corporatePage');
@@ -51,7 +51,6 @@ export function ValuesView({ content }: { content: ValuesContent }) {
 
       <SectionRail sequenceRef={sequenceRef} items={railItems} className={pageStyles.rail} />
 
-      <CorporateStatement closing={content.closing} />
       <CorporateOutro page={page} />
     </>
   );

@@ -4,8 +4,8 @@ import type { CorporatePageKey } from '../../content/corporate';
 /** Başlıklı madde (faaliyet alanı, "Neden biz" maddesi). Metinler `RichText` biçimindedir. */
 export type CorporateItem = { title: string; text: string };
 
-/** Sayfanın sonundaki beyan: imzalı kapanış cümlesi. */
-export type CorporateClosing = { title?: string; text: string };
+/** Sayfanın sonundaki beyan: imzalı kapanış cümlesi (yalnızca misyon ve vizyon sayfasında). */
+export type CorporateClosing = { text: string };
 
 export type AboutContent = {
   lead: string;
@@ -13,8 +13,6 @@ export type AboutContent = {
   story: { title: string; statement: string; text: string };
   fields: { title: string; text: string; items: CorporateItem[] };
   strengths: { title: string; items: CorporateItem[] };
-  compass: { vision: CorporateItem; mission: CorporateItem };
-  closing: CorporateClosing;
 };
 
 /** Misyon ya da vizyon: açılış beyanı ve hedef listesi. */
@@ -37,7 +35,6 @@ export type ValuesContent = {
   lead: string;
   text: string;
   items: CorporateValue[];
-  closing: CorporateClosing;
 };
 
 type Guard<T> = (value: unknown) => value is T;
@@ -61,8 +58,7 @@ function hasStrings(value: unknown, keys: readonly string[]): value is Record<st
 
 const isItem: Guard<CorporateItem> = (value): value is CorporateItem => hasStrings(value, ['title', 'text']);
 
-const isClosing: Guard<CorporateClosing> = (value): value is CorporateClosing =>
-  hasStrings(value, ['text']) && (value.title === undefined || isString(value.title));
+const isClosing: Guard<CorporateClosing> = (value): value is CorporateClosing => hasStrings(value, ['text']);
 
 const isChapter: Guard<CorporateChapter> = (value): value is CorporateChapter =>
   hasStrings(value, ['title', 'statement', 'listTitle']) && isArrayOf(value.items, isString);
@@ -71,17 +67,13 @@ const isValue: Guard<CorporateValue> = (value): value is CorporateValue => hasSt
 
 const isAbout: Guard<AboutContent> = (value): value is AboutContent => {
   if (!hasStrings(value, ['lead', 'text'])) return false;
-  const { story, fields, strengths, compass, closing } = value;
+  const { story, fields, strengths } = value;
   return (
     hasStrings(story, ['title', 'statement', 'text']) &&
     hasStrings(fields, ['title', 'text']) &&
     isArrayOf(fields.items, isItem) &&
     hasStrings(strengths, ['title']) &&
-    isArrayOf(strengths.items, isItem) &&
-    isRecord(compass) &&
-    isItem(compass.vision) &&
-    isItem(compass.mission) &&
-    isClosing(closing)
+    isArrayOf(strengths.items, isItem)
   );
 };
 
@@ -90,8 +82,7 @@ const isMissionVision: Guard<MissionVisionContent> = (value): value is MissionVi
 
 const isValues: Guard<ValuesContent> = (value): value is ValuesContent =>
   hasStrings(value, ['lead', 'text']) &&
-  isArrayOf(value.items, isValue) &&
-  isClosing(value.closing);
+  isArrayOf(value.items, isValue);
 
 type CorporateContentMap = {
   about: AboutContent;

@@ -54,14 +54,6 @@
   min-block-size: var(--touch-target);
 }
 
-.code {
-  font-size: var(--text-product-meta);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-accent);
-}
-
 .label {
   font-size: var(--text-product-meta);
   font-weight: var(--weight-medium);

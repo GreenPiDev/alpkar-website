@@ -12,6 +12,17 @@
   background: var(--surface-bg);
 }
 
+/*
+ * Fotoğraf zeminli bölüm: içerik fotoğrafın üstünde, yukarıda durur; fotoğrafın alt kısmı açıkta kalsın diye
+ * bölüm içerikten uzundur. Fotoğraf (`CorporateFigure` `cover`) bölümün kendi katman bağlamında en altta çizilir.
+ */
+.hasBackdrop {
+  isolation: isolate;
+  min-block-size: min(100svh, 60rem);
+  align-content: start;
+  padding-block-end: clamp(9rem, 6rem + 14vw, 18rem);
+}
+
 /* Aynı zeminde art arda gelen bölümleri ayıran çizgi; animasyonla soldan sağa çizilir. */
 .rule {
   position: absolute;
@@ -33,22 +44,6 @@
   gap: var(--space-sm);
   align-content: start;
   min-inline-size: 0;
-}
-
-/* Büyük, ince rakamlar maskesinden yükselir (hizmet sayfalarındaki bölüm numaralarıyla aynı). */
-.numberMask {
-  display: block;
-  overflow: hidden;
-}
-
-.number {
-  display: block;
-  font-size: var(--text-service-number);
-  font-weight: var(--weight-light);
-  font-variant-numeric: tabular-nums;
-  line-height: 0.86;
-  letter-spacing: var(--tracking-number);
-  color: var(--color-accent);
 }
 
 /* Başlık sütun genişliğine göre de küçülür: uzun kelimeler dar sütuna sığar. */

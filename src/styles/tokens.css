@@ -91,8 +91,6 @@
   --text-corporate-motto: clamp(1.375rem, 1.05rem + 1.4vw, 2.5rem);
   --text-corporate-index: clamp(1.5rem, 1rem + 2vw, 3.25rem);
   --text-corporate-statement: clamp(1.75rem, 1.1rem + 2.8vw, 4.25rem);
-  /* En az 24 px: vurgu renkli zemindeki beyaz yazı büyük metin sayılsın (WCAG AA). */
-  --text-corporate-statement-title: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
   /* Referanslar sayfası: ilk ekrandaki kısa giriş, özet rakamlar, haritanın etiketleri ve bölge penceresi. */
   --text-references-lead: clamp(1.25rem, 0.95rem + 1.1vw, 2.125rem);
   --text-references-stat: clamp(2.25rem, 1.5rem + 2.8vw, 4.75rem);

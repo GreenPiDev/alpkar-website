@@ -73,23 +73,47 @@
   }
 }
 
-/* Sayfa genişliğinde şerit: dar ekranda 4:3, geniş ekranda sinema oranı. */
-.band .frame {
-  aspect-ratio: 4 / 3;
+/*
+ * Bölüm zemini: bölümü kaplar, içeriğin altında kalır. Metin fotoğrafın koyu üst kısmında durur; örtü üstte
+ * koyu başlayıp aşağıda açılır, fotoğrafın aydınlık alt kısmı (gün batımı) görünür kalır. Atıf sağ altta.
+ */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
 }
 
-.band .credit {
-  padding-inline: var(--gutter);
+.cover .frame {
+  block-size: 100%;
+  aspect-ratio: auto;
+}
+
+.cover .image {
+  object-position: 50% 100%;
+}
+
+.cover .frame::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(
+    to bottom,
+    rgb(15 16 17 / 0.82),
+    rgb(15 16 17 / 0.62) 55%,
+    rgb(15 16 17 / 0.08)
+  );
+}
+
+.cover .credit {
+  position: absolute;
+  inset-block-end: var(--space-sm);
+  inset-inline-end: var(--gutter);
+  color: rgb(255 255 255 / 0.72);
 }
 
 .wide .frame {
   aspect-ratio: 16 / 9;
-}
-
-@media (min-width: 48rem) {
-  .band .frame {
-    aspect-ratio: 21 / 9;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

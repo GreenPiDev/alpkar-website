@@ -7,12 +7,11 @@ import { CORPORATE_PAGES, type CorporatePage, getCorporatePath } from '../../con
 import { usePrefersReducedMotion } from '../../hooks/useDevice';
 import { getLocaleFromPathname, localizePath } from '../../i18n/locale';
 import { RollArrow } from '../ui/RollText/RollText';
-import { pad } from './corporateContent';
 import styles from './CorporateOutro.module.css';
 
 /**
- * Kurumsal sayfaların kapanışı: koyu zeminde diğer iki kurumsal sayfa. Sayfalar menüdeki numaralarını korur,
- * farede üzerine gelinmeyen satır geri çekilir.
+ * Kurumsal sayfaların kapanışı: koyu zeminde diğer iki kurumsal sayfa, numarasız büyük satırlar. Bölüm adı
+ * ("Kurumsal") kullanıcı kararıyla ekranda gösterilmez, ekran okuyucuya kalır. Farede üzerine gelinmeyen satır geri çekilir.
  */
 export function CorporateOutro({ page }: { page: CorporatePage }) {
   const { t } = useTranslation('corporatePage');
@@ -35,7 +34,7 @@ export function CorporateOutro({ page }: { page: CorporatePage }) {
 
   return (
     <section ref={rootRef} className={styles.section} data-surface="dark" aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.label}>
+      <h2 id={titleId} className={styles.srOnly}>
         {t('others.label')}
       </h2>
 
@@ -52,9 +51,6 @@ export function CorporateOutro({ page }: { page: CorporatePage }) {
               >
                 <span className={styles.mask}>
                   <span className={styles.row} data-outro-row>
-                    <span className={styles.code} aria-hidden="true">
-                      {pad(CORPORATE_PAGES.indexOf(other) + 1)}
-                    </span>
                     <span className={styles.name}>{name}</span>
                     <span className={styles.arrow}>
                       <RollArrow />

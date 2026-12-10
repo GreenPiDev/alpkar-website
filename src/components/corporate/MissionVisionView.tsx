@@ -41,7 +41,6 @@ export function MissionVisionView({ content }: { content: MissionVisionContent }
           id={chapterIds[index]}
           surface={CHAPTER_SURFACES[index % CHAPTER_SURFACES.length]}
           title={chapter.title}
-          number={index + 1}
           isTitleLarge
           withRail={false}
           hasRule={index === 0}

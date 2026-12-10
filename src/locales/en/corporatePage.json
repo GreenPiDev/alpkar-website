@@ -6,9 +6,6 @@
   "fields": {
     "action": "{{field}}: go to the {{service}} service"
   },
-  "compass": {
-    "more": "Read our mission and vision"
-  },
   "values": {
     "index": "Index of our values"
   },
@@ -24,9 +21,7 @@
   },
   "images": {
     "aboutBand": "High-voltage substation and transmission lines at sunset",
-    "aboutStory": "Transmission tower rising in front of the sun in an orange sky",
-    "aboutTeam": "Three field workers in hard hats and vests working together at a facility",
-    "aboutWind": "Wind turbine rising above a sea of fog",
+    "aboutTeam": "Two technicians in hard hats checking the control panel at a substation",
     "mission": "Transformer and insulators at a distribution substation",
     "vision": "Wind turbines lined up on green hills at sunrise",
     "reliability": "High-voltage transmission tower and insulator strings seen from below",

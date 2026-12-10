@@ -54,19 +54,6 @@
             "text": "Müşteri ihtiyaçlarını en iyi şekilde anlayarak özelleştirilmiş ve hızlı çözümler üretiriz."
           }
         ]
-      },
-      "compass": {
-        "vision": {
-          "title": "Vizyonumuz",
-          "text": "Yenilenebilir enerji kaynaklarının daha etkin kullanılmasını sağlamak, enerji verimliliğini artıran çözümler üretmek ve sektörde öncü bir marka olmak. Geleceğin enerji ihtiyaçlarına yönelik sürdürülebilir projeler geliştirerek global pazarda rekabet edebilen bir firma olmayı hedefliyoruz."
-        },
-        "mission": {
-          "title": "Misyonumuz",
-          "text": "Güvenilir, yenilikçi ve çevre dostu enerji çözümleri sunarak, müşteri memnuniyetini en üst düzeye çıkarmak. Türkiye ve dünya genelinde enerji sektörünün gelişimine katkı sağlayarak, kaliteli hizmet sunma anlayışımızı sürdürmek."
-        }
-      },
-      "closing": {
-        "text": "ALPKAR ENERJİ olarak, sektördeki öncü konumumuzu koruyarak, müşterilerimize <strong>en iyi hizmeti</strong> sunmaya devam ediyoruz."
       }
     },
     "missionVision": {
@@ -134,11 +121,7 @@
           "motto": "Başarının bir ekip işi olduğuna inanıyoruz.",
           "text": "Deneyimli mühendislerimiz, saha teknisyenlerimiz, iş ortaklarımız ve çözüm ortaklarımızla güçlü bir sinerji içinde çalışıyoruz. İç iletişimi ve iş birliğini güçlendiren şirket kültürümüz sayesinde, her projede maksimum verimlilik sağlıyor ve enerji sektöründe fark yaratan çözümler sunuyoruz."
         }
-      ],
-      "closing": {
-        "title": "ALPKAR ENERJİ ile Güçlü, Güvenilir ve Sürdürülebilir Çözümler",
-        "text": "ALPKAR ENERJİ olarak, güvenilir ve kaliteli enerji sistemleri kurarak sektörün öncüsü olmayı sürdürüyoruz. İnovasyon, müşteri memnuniyeti ve sürdürülebilirlik ilkeleriyle ilerleyerek, her projede <strong>en yüksek standartları</strong> sağlamaya devam ediyoruz."
-      }
+      ]
     }
   }
 }

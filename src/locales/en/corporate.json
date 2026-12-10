@@ -54,19 +54,6 @@
             "text": "By understanding customer needs in depth, we produce tailored and fast solutions."
           }
         ]
-      },
-      "compass": {
-        "vision": {
-          "title": "Our Vision",
-          "text": "To enable more effective use of renewable energy sources, to create solutions that improve energy efficiency and to be a leading brand in the sector. By developing sustainable projects for the energy needs of the future, we aim to become a company that competes in the global market."
-        },
-        "mission": {
-          "title": "Our Mission",
-          "text": "To maximise customer satisfaction by offering reliable, innovative and environmentally friendly energy solutions. To continue our commitment to quality service by contributing to the development of the energy sector in Türkiye and around the world."
-        }
-      },
-      "closing": {
-        "text": "As ALPKAR ENERJİ, we continue to provide our customers with <strong>the best service</strong> while maintaining our leading position in the sector."
       }
     },
     "missionVision": {
@@ -134,11 +121,7 @@
           "motto": "We believe success is a team effort.",
           "text": "We work in strong synergy with our experienced engineers, field technicians, business partners and solution partners. Thanks to a company culture that strengthens internal communication and collaboration, we achieve maximum efficiency in every project and deliver solutions that make a difference in the energy sector."
         }
-      ],
-      "closing": {
-        "title": "Strong, Reliable and Sustainable Solutions with ALPKAR ENERJİ",
-        "text": "As ALPKAR ENERJİ, we continue to lead the sector by building reliable, high-quality energy systems. Guided by the principles of innovation, customer satisfaction and sustainability, we continue to deliver <strong>the highest standards</strong> in every project."
-      }
+      ]
     }
   }
 }

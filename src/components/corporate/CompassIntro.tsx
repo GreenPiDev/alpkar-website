@@ -8,7 +8,7 @@ import { RichText } from '../products/RichText';
 import { toPlainText } from '../products/productLayout';
 import { RollArrow } from '../ui/RollText/RollText';
 import styles from './CompassIntro.module.css';
-import { type CorporateChapter, pad } from './corporateContent';
+import type { CorporateChapter } from './corporateContent';
 import { useJumpTo } from './useJumpTo';
 
 type CompassIntroProps = {
@@ -19,7 +19,7 @@ type CompassIntroProps = {
 
 /**
  * Misyon ve vizyon sayfasının ilk ekranı: iki beyan yan yana, bugün ne için çalıştığımız ve yarın nereye gittiğimiz.
- * Her beyanın üstündeki numaralı ad, sayfada o bölümün hedef listesine atlatır.
+ * Her beyanın üstündeki ad (numarasız, kullanıcı kararı), sayfada o bölümün hedef listesine atlatır.
  */
 export function CompassIntro({ chapters, chapterIds }: CompassIntroProps) {
   const { t, i18n } = useTranslation('corporatePage');
@@ -57,7 +57,6 @@ export function CompassIntro({ chapters, chapterIds }: CompassIntroProps) {
             >
               <span className={styles.mask}>
                 <span className={styles.headInner} data-compass-head>
-                  <span className={styles.code}>{pad(index + 1)}</span>
                   <span className={styles.label}>{toPlainText(chapter.title).toLocaleUpperCase(i18n.language)}</span>
                   <span className={styles.arrow}>
                     <RollArrow />
