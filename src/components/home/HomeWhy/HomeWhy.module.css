@@ -3,7 +3,7 @@
  * beyaz yazı ile vurgu rengi arasındaki karşıtlık WCAG AA'nın büyük metin eşiğini karşılar.
  */
 .section {
-  composes: section from '../homeSection.module.css';
+  composes: section fit from '../homeSection.module.css';
 
   --why-fg: var(--color-white);
   --why-muted: color-mix(in srgb, var(--color-white) 86%, transparent);
@@ -18,18 +18,8 @@
   composes: withRail from '../homeSection.module.css';
 }
 
-/*
- * Bölüm adı küçük yazıdır: beyaz, vurgu renginde 4,5:1'i karşılamadığı için bölüm rayının vurgu zeminindeki
- * rengiyle (siyah) yazılır. Çizgisi beyazdır.
- */
-.label {
-  composes: label from '../homeSection.module.css';
-
-  color: var(--rail-solid-color);
-}
-
-.label::before {
-  background: var(--why-fg);
+.srOnly {
+  composes: srOnly from '../homeSection.module.css';
 }
 
 .statement {
@@ -84,5 +74,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     inline-size: min(100%, 64rem);
     justify-self: end;
+  }
+}
+
+/* Tek ekran: beyan ve gerekçeler ekran yüksekliğiyle de sınırlı. */
+@media (min-width: 64rem) and (min-height: 37.5rem) {
+  .section {
+    gap: clamp(2rem, 7svh, 5rem);
+  }
+
+  .statement {
+    font-size: min(var(--text-home-statement), 8svh);
+  }
+
+  .pointText {
+    font-size: min(var(--text-home-why-point), 3.6svh);
   }
 }

@@ -1,13 +1,17 @@
 import { gsap, MOTION } from './gsap';
-import { REVEAL_START } from './reveal';
+import { type ContainerScroll, REVEAL_START } from './reveal';
 
 type RevealOptions = {
   /** Verilirse kaydırmayı beklemeden bu gecikmeyle oynar (sayfanın ilk ekranı için). */
   delay?: number;
+  /** Öğe yatay dizideyse tetik şeridin hareketine göre ölçülür. */
+  container?: ContainerScroll;
 };
 
-function trigger(element: Element, { delay }: RevealOptions) {
-  return delay === undefined ? { scrollTrigger: { trigger: element, start: REVEAL_START, once: true } } : { delay };
+function trigger(element: Element, { delay, container }: RevealOptions) {
+  return delay === undefined
+    ? { scrollTrigger: { trigger: element, start: REVEAL_START, once: true, ...container } }
+    : { delay };
 }
 
 /**

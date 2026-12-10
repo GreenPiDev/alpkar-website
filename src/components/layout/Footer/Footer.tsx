@@ -1,9 +1,8 @@
-import { useId, useMemo, useRef } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { energizeWaves, riseColumns, riseWordmark } from '../../../animations/footer';
+import { approachPhoto, riseColumns } from '../../../animations/footer';
 import { useGSAP } from '../../../animations/gsap';
-import { BRAND_WORDMARK } from '../../../content/brand';
 import {
   CONTACT_ADDRESS_LINES,
   CONTACT_COMPANY_NAME,
@@ -13,22 +12,24 @@ import {
   CONTACT_PHONE,
   CONTACT_SOCIAL,
 } from '../../../content/contact';
-import { FOOTER_COLUMNS, GRID_FREQUENCY_HZ, GRID_PHASES } from '../../../content/footer';
+import { LOGO_FOR_DARK, LOGO_HEIGHT, LOGO_WIDTH } from '../../../content/brand';
+import { FOOTER_COLUMNS } from '../../../content/footer';
+import { FOOTER_PHOTO, HERO_PHOTO_WIDTHS, heroPhotoSrc, heroPhotoSrcSet } from '../../../content/homeImages';
 import { MAIN_CONTENT_ID } from '../../../content/navigation';
-import { useHasFinePointer, usePrefersReducedMotion } from '../../../hooks/useDevice';
-import { useFitEm } from '../../../hooks/useFitEm';
+import { usePrefersReducedMotion } from '../../../hooks/useDevice';
 import { useSmoothScroll } from '../../../hooks/useSmoothScroll';
 import { getLocaleFromPathname, localizePath, stripLocale } from '../../../i18n/locale';
 import { RollArrow, RollText } from '../../ui/RollText/RollText';
 import styles from './Footer.module.css';
-import { PhaseWave } from './PhaseWave';
-import { useOfficeTime } from './useOfficeTime';
 
 /**
- * Her sayfanın sonu ("Uç"): sitenin "Akım" hattı burada alternatif akıma dönüşür. Üstte üç faz dalgası şebeke
- * frekansı ve Ankara'nın yerel saatiyle durur; ortada iletişim ve site dizini; en altta sayfa genişliğini dolduran
- * marka yazısı. Yalnızca `RootLayout` içinde durur, sayfalara eklenmez.
+ * Her sayfanın sonu: gece trafo merkezi fotoğrafının önünde iletişim ve site dizini, en altta telif satırı,
+ * koordinatlar, "Başa dön" ve sağ altta logo. Fotoğraf footer'a scroll ettikçe karanlıktan aydınlanıp izleyiciye yaklaşır.
+ * Yalnızca `RootLayout` içinde durur, sayfalara eklenmez.
  */
+// Telif yılı: bileşen kurulurken bir kez okunur, sayfa açıkken yıl dönmesi önemsizdir.
+const currentYear = () => new Date().getFullYear();
+
 export function Footer() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -36,13 +37,9 @@ export function Footer() {
   const currentPath = stripLocale(pathname);
   const lenisRef = useSmoothScroll();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const hasFinePointer = useHasFinePointer();
   const rootRef = useRef<HTMLElement>(null);
-  const wordmarkRef = useRef<HTMLParagraphElement>(null);
   const contactTitleId = useId();
-  const time = useOfficeTime(locale);
-
-  useFitEm(wordmarkRef, [BRAND_WORDMARK]);
+  const [year] = useState(currentYear);
 
   const coordinates = useMemo(() => {
     const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
@@ -54,24 +51,18 @@ export function Footer() {
       const root = rootRef.current;
       if (prefersReducedMotion || !root) return;
 
-      const strip = root.querySelector<HTMLElement>('[data-wave-strip]');
-      const line = root.querySelector<HTMLElement>('[data-wave-line]');
-      const amplitude = root.querySelector<HTMLElement>('[data-wave-amplitude]');
-      const track = root.querySelector('[data-wave-track]');
+      const photo = root.querySelector<HTMLElement>('[data-footer-photo]');
+      const cover = root.querySelector<HTMLElement>('[data-footer-cover]');
       const index = root.querySelector('[data-footer-index]');
-      const wordmark = wordmarkRef.current;
 
       const cleanups = [
-        strip && line && amplitude && track
-          ? energizeWaves({ strip, line, amplitude, track, hoverArea: hasFinePointer ? root : null })
-          : null,
+        photo && cover ? approachPhoto({ footer: root, photo, cover }) : null,
         index ? riseColumns(Array.from(root.querySelectorAll('[data-footer-column]')), index) : null,
-        wordmark ? riseWordmark(wordmark) : null,
       ];
 
       return () => cleanups.forEach((cleanup) => cleanup?.());
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion, hasFinePointer], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
   );
 
   const isCurrent = (path: string) => currentPath === path || currentPath.startsWith(`${path}/`);
@@ -90,39 +81,31 @@ export function Footer() {
 
   return (
     <footer ref={rootRef} className={styles.footer} data-surface="dark">
-      <div className={styles.meter} data-wave-strip>
-        <div className={styles.meterLabels}>
-          <p className={styles.frequency}>
-            <span className={styles.phases} aria-hidden="true">
-              {GRID_PHASES.map((phase) => (
-                <span key={phase} className={styles.phase} data-phase={phase}>
-                  {phase}
-                </span>
-              ))}
-            </span>
-            <span className={styles.meterLabel}>{t('footer.frequencyLabel')}</span>
-            <span className={styles.meterValue}>{t('footer.frequency', { value: GRID_FREQUENCY_HZ })}</span>
-          </p>
-
-          <p className={styles.clock}>
-            <span className={styles.meterLabel}>{t('footer.localTime')}</span>
-            <time className={styles.meterValue} dateTime={time.iso}>
-              {time.parts.map((part, partIndex) =>
-                part.type === 'literal' && part.value.includes(':') ? (
-                  // Saniyede bir yanıp sönen ayraç: saat canlıdır.
-                  <span key={partIndex} className={styles.clockTick}>
-                    {part.value}
-                  </span>
-                ) : (
-                  <span key={partIndex}>{part.value}</span>
-                ),
-              )}
-            </time>
-          </p>
-        </div>
-
-        <PhaseWave />
+      {/* Ana sayfa hero'sunun fotoğraf dizisinden (src/content/homeImages.ts). Süstür, metin taşımaz. */}
+      <div className={styles.backdrop} aria-hidden="true">
+        <img
+          className={styles.photo}
+          src={heroPhotoSrc(FOOTER_PHOTO)}
+          srcSet={heroPhotoSrcSet(FOOTER_PHOTO)}
+          sizes="100vw"
+          width={HERO_PHOTO_WIDTHS[1]}
+          height={Math.round(HERO_PHOTO_WIDTHS[1] / FOOTER_PHOTO.ratio)}
+          style={{ objectPosition: FOOTER_PHOTO.position }}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          data-footer-photo
+        />
+        <span className={styles.scrim} />
+        <span className={styles.cover} data-footer-cover />
       </div>
+
+      {/* Lisansın (CC BY-SA) istediği atıf: footer'ın sağ üst köşesinde küçük. */}
+      <p className={styles.credit}>
+        <a className={styles.creditLink} href={FOOTER_PHOTO.credit.source} target="_blank" rel="noopener noreferrer">
+          {t('imageCredit.line', { author: FOOTER_PHOTO.credit.author, license: FOOTER_PHOTO.credit.license })}
+        </a>
+      </p>
 
       <div className={styles.index} data-footer-index>
         <section className={styles.contact} aria-labelledby={contactTitleId} data-footer-column>
@@ -174,9 +157,6 @@ export function Footer() {
             <div key={key} className={styles.column} data-column={key} data-footer-column>
               <h2 className={styles.columnTitle}>
                 {t(labelKey)}
-                <span className={styles.columnCount} aria-hidden="true">
-                  {String(entries.length).padStart(2, '0')}
-                </span>
               </h2>
               <ul className={styles.links}>
                 {entries.map((entry) => {
@@ -199,15 +179,9 @@ export function Footer() {
         </nav>
       </div>
 
-      <div className={styles.wordmarkBox}>
-        <p ref={wordmarkRef} className={styles.wordmark} aria-hidden="true">
-          {BRAND_WORDMARK}
-        </p>
-      </div>
-
       <div className={styles.bottom}>
         <p className={styles.copyright}>
-          {t('footer.copyright', { year: String(time.year), company: CONTACT_COMPANY_NAME })}
+          {t('footer.copyright', { year: String(year), company: CONTACT_COMPANY_NAME })}
         </p>
         <p className={styles.coordinates}>{coordinates}</p>
         <button type="button" className={styles.backToTop} onClick={scrollToTop}>
@@ -221,6 +195,10 @@ export function Footer() {
             </svg>
           </span>
         </button>
+        {/* Koyu zemin sürümü: yazısı beyaz. Header'daki gibi ana sayfaya götürür. */}
+        <Link className={styles.logo} to={localizePath('/', locale)} aria-label={t('a11y.homeLink')}>
+          <img className={styles.logoImage} src={LOGO_FOR_DARK} width={LOGO_WIDTH} height={LOGO_HEIGHT} alt="" loading="lazy" decoding="async" />
+        </Link>
       </div>
     </footer>
   );

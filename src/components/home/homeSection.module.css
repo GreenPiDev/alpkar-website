@@ -20,21 +20,33 @@
   }
 }
 
-/* Bölüm adı: küçük, aralıklı büyük harf, vurgu renginde kısa çizgiyle. */
-.label {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  font-size: var(--text-home-meta);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-label);
+/*
+ * Tek ekran ("kare"): hero'daki sloganlardan inilen dört bölüm masaüstünde ve yatay tablette kaydırmadan tek ekranda
+ * okunur. Bölüm en az ekran boyundadır, içerik sabit (küçülmüş) header'ın altında kalan alanda dikeyde ortalanır.
+ * Bileşenler bu kipte yazı boylarını ve aralıkları ekran yüksekliğiyle de (svh) sınırlar. Daha alçak pencerede,
+ * dikey tablette ve telefonda doğal akış sürer. Kip koşulu bileşenlerde aynen tekrarlanır: (min-width: 64rem) and (min-height: 37.5rem).
+ */
+@media (min-width: 64rem) and (min-height: 37.5rem) {
+  .fit {
+    --fit-space: clamp(1.25rem, 4.5svh, 3.5rem);
+
+    min-block-size: 100svh;
+    padding-block: calc(var(--header-height-compact) + var(--fit-space)) var(--fit-space);
+    align-content: center;
+  }
 }
 
-.label::before {
-  inline-size: 1.5rem;
-  block-size: var(--bus-width);
-  content: '';
-  background: var(--color-accent);
+/*
+ * Görünür başlığı olmayan bölümlerin (beyanla açılanlar) adı: ekranda görünmez (kullanıcı kararı), başlık
+ * düzeni ve bölüme atlayınca odak için ekran okuyucuya kalır.
+ */
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Ana eylem bağlantısı: altı vurgu renkli çizgili, hover'da metin ve ok yuvarlanır. */

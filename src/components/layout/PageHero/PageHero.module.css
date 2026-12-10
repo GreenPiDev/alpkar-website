@@ -15,6 +15,7 @@
   /* Başlık fotoğrafın alt kenarına yakın durur. Header payı üstte korunur. */
   justify-content: flex-end;
   min-block-size: var(--hero-photo-height);
+  /* Başlık alt kenara yapışmaz, küçük bir payla onun hemen üzerinde durur. */
   padding-block: var(--header-height) var(--space-sm);
   padding-inline: var(--gutter);
   color: var(--surface-fg);

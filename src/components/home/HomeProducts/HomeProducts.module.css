@@ -1,5 +1,5 @@
 .section {
-  composes: section from '../homeSection.module.css';
+  composes: section fit from '../homeSection.module.css';
 
   display: grid;
   gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
@@ -14,10 +14,6 @@
   display: grid;
   gap: var(--space-md);
   align-items: end;
-}
-
-.label {
-  composes: label from '../homeSection.module.css';
 }
 
 .title {
@@ -173,10 +169,6 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .label {
-    grid-column: 1 / -1;
-  }
-
   .count {
     padding-block-end: 0.6em;
   }
@@ -196,6 +188,66 @@
 
   .arrow {
     grid-column: 4;
+  }
+}
+
+/*
+ * Tek ekran: dizin iki sütun, satırlar önce soldan aşağı dolar (`--rows`, HomeProducts.tsx) ve satır çizgileri
+ * iki sütunda aynı hizadadır. Ad ekran yüksekliğiyle de sınırlı; alt ürünler adın altında, ara noktalarla tek akışta.
+ * Sütunun son satırı alt çizgisini kendi taşır (sağ sütun bir satır kısa kalabilir).
+ */
+@media (min-width: 64rem) and (min-height: 37.5rem) {
+  .section {
+    gap: clamp(1.75rem, 5.5svh, 4.5rem);
+  }
+
+  .title {
+    font-size: min(var(--text-home-section), 13cqi, 9svh);
+  }
+
+  .index {
+    display: grid;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: calc(var(--space-lg) * 1.25);
+    border-block-end: 0;
+  }
+
+  .row[data-column-end] {
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .rowInner {
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    column-gap: var(--space-sm);
+    padding-block: min(clamp(1rem, 0.75rem + 1vw, 1.75rem), 1.3svh);
+  }
+
+  .name {
+    font-size: min(var(--text-home-product), 4.2svh);
+  }
+
+  .children {
+    display: flex;
+    flex-wrap: wrap;
+    grid-row: 2;
+    grid-column: 2;
+    gap: 0 0.6em;
+    align-self: auto;
+    font-size: var(--text-home-meta);
+    line-height: 1.35;
+  }
+
+  .child + .child::before {
+    margin-inline-end: 0.6em;
+    color: var(--color-accent);
+    content: '·';
+  }
+
+  .arrow {
+    grid-column: 3;
+    font-size: min(clamp(1.25rem, 0.9rem + 1.4vw, 2.5rem), 3.2svh);
   }
 }
 

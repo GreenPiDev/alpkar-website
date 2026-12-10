@@ -26,7 +26,8 @@
       "goTo": "Go to slogan {{index}}",
       "previous": "Previous slogan",
       "next": "Next slogan",
-      "credit": "Photo: {{author}}, {{license}}"
+      "credit": "Photo: {{author}}, {{license}}",
+      "jump": "Go down to {{section}}"
     }
   },
   "about": {
@@ -71,11 +72,5 @@
     "count_one": "{{count}} product group",
     "count_other": "{{count}} product groups",
     "action": "Go to {{product}}"
-  },
-  "outro": {
-    "title": "Power That<br>Lights the Future",
-    "text": "Innovative Solutions That Steer Energy",
-    "contact": "Get in touch",
-    "call": "Phone"
   }
 }

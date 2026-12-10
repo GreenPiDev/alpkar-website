@@ -7,6 +7,10 @@ import { SplitText } from 'gsap/SplitText';
 
 gsap.registerPlugin(useGSAP, CustomEase, Flip, ScrollTrigger, SplitText);
 
+// Yenilemede tarayıcı eski scroll konumunu geri yüklemez. ScrollTrigger yüklendiği andaki değeri saklayıp
+// her refresh'te geri yazdığı için ayar doğrudan history'ye değil, ScrollTrigger üzerinden verilir.
+ScrollTrigger.clearScrollMemory('manual');
+
 // tokens.css içindeki --ease-out ile aynı eğri.
 CustomEase.create('brandOut', '0.7, 0, 0.15, 1');
 // Sürüklemeden devralınan hareket için yavaşlayarak duran eğri: hız baştan vardır, yumuşak başlangıç yoktur.

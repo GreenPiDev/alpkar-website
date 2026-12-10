@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { type CSSProperties, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { gsap, MOTION, useGSAP } from '../../../animations/gsap';
@@ -12,9 +12,12 @@ import styles from './HomeProducts.module.css';
 // Önizlemenin imleçten ve ekran kenarından uzaklığı (px).
 const PREVIEW_OFFSET = 32;
 
+// Tek ekran kipinde dizin iki sütundur; satırlar önce soldan aşağı dolar, satır çizgileri iki sütunda aynı hizadadır.
+const ROWS_PER_COLUMN = Math.ceil(PRODUCT_GROUPS.length / 2);
+
 type PreviewApi = {
   move: (x: number, y: number) => void;
-  show: (index: number) => void;
+  show: (index: number, x: number, y: number) => void;
   hide: () => void;
 };
 
@@ -23,9 +26,10 @@ type PreviewApi = {
  * her satır grubun adı ve (varsa) alt ürünleridir. Fareli cihazlarda satırın üzerine gelince grubun görseli
  * imleci yumuşakça izleyen bir önizlemede belirir; görseller ilk hover'da iner. Dokunmatik cihazlarda ve
  * hareket azaltma tercihinde önizleme yoktur, dizin tek başına çalışır.
+ * Masaüstünde bölüm tek ekrana sığar: dizin iki sütundur, alt ürünler adın altında tek satırda akar.
  */
-export function HomeProducts({ withRail = false }: { withRail?: boolean }) {
-  const { t, i18n } = useTranslation('home');
+export function HomeProducts({ withRail = false, id }: { withRail?: boolean; id?: string }) {
+  const { t } = useTranslation('home');
   const locale = getLocaleFromPathname(useLocation().pathname);
   const prefersReducedMotion = usePrefersReducedMotion();
   const hasFinePointer = useHasFinePointer();
@@ -65,19 +69,30 @@ export function HomeProducts({ withRail = false }: { withRail?: boolean }) {
       let isVisible = false;
       let currentIndex = -1;
 
+      /*
+       * İmlecin sağında durur; sağda yer yoksa (dizinin sağ sütunu) imlecin soluna geçer, böylece üzerine gelinen
+       * satırı örtmez. Görünmezken yerine atlar, görünürken izler.
+       */
+      const follow = (pointerX: number, y: number) => {
+        const width = preview.offsetWidth;
+        const fitsRight = pointerX + PREVIEW_OFFSET + width <= window.innerWidth - PREVIEW_OFFSET;
+        const x = fitsRight ? pointerX + PREVIEW_OFFSET : Math.max(PREVIEW_OFFSET, pointerX - PREVIEW_OFFSET - width);
+        gsap.set(preview, { transformOrigin: fitsRight ? '0% 50%' : '100% 50%' });
+        if (isVisible) {
+          xTo(x);
+          yTo(y);
+        } else {
+          xTo(x, x);
+          yTo(y, y);
+        }
+      };
+
       previewApiRef.current = {
-        // İmlecin sağında durur, ekranın sağ kenarından taşmaz. Görünmezken yerine atlar, görünürken izler.
-        move: (pointerX, y) => {
-          const x = Math.min(pointerX + PREVIEW_OFFSET, window.innerWidth - preview.offsetWidth - PREVIEW_OFFSET);
-          if (isVisible) {
-            xTo(x);
-            yTo(y);
-          } else {
-            xTo(x, x);
-            yTo(y, y);
-          }
-        },
-        show: contextSafe((index: number) => {
+        move: follow,
+        // İlk girişte satırın pointerenter'ı pointermove'dan önce gelir: önizleme belirmeden imlecin yanına atlar,
+        // yoksa son bilinen konumdan (ilk kez sol üst köşeden) kayarak gelirdi.
+        show: contextSafe((index: number, pointerX: number, y: number) => {
+          if (!isVisible) follow(pointerX, y);
           if (index !== currentIndex) {
             preview.querySelectorAll<HTMLElement>('[data-preview-image]').forEach((image) => {
               gsap.to(image, {
@@ -109,13 +124,13 @@ export function HomeProducts({ withRail = false }: { withRail?: boolean }) {
   return (
     <section
       ref={rootRef}
+      id={id}
       className={`${styles.section} ${withRail ? styles.withRail : ''}`}
       data-surface="dark"
       aria-labelledby={titleId}
     >
       <header className={styles.head}>
-        <p className={styles.label}>{t('products.label').toLocaleUpperCase(i18n.language)}</p>
-        <h2 id={titleId} className={styles.title} data-products-title>
+        <h2 id={titleId} className={styles.title} tabIndex={-1} data-products-title data-arrival>
           {t('products.title')}
         </h2>
         <p className={styles.count}>{t('products.count', { count: PRODUCT_GROUPS.length })}</p>
@@ -123,6 +138,7 @@ export function HomeProducts({ withRail = false }: { withRail?: boolean }) {
 
       <ul
         className={styles.index}
+        style={{ '--rows': ROWS_PER_COLUMN } as CSSProperties}
         data-index
         onPointerEnter={(event) => {
           if (hasPreview && event.pointerType === 'mouse') setIsPreviewLoaded(true);
@@ -136,14 +152,18 @@ export function HomeProducts({ withRail = false }: { withRail?: boolean }) {
           const name = t(group.labelKey, { ns: 'common' });
 
           return (
-            <li key={group.key} className={styles.row}>
+            <li
+              key={group.key}
+              className={styles.row}
+              data-column-end={index === ROWS_PER_COLUMN - 1 || index === PRODUCT_GROUPS.length - 1 ? '' : undefined}
+            >
               <span className={styles.line} aria-hidden="true" data-line />
               <Link
                 className={styles.link}
                 to={localizePath(getProductPath(group), locale)}
                 aria-label={t('products.action', { product: name })}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === 'mouse') previewApiRef.current?.show(index);
+                  if (event.pointerType === 'mouse') previewApiRef.current?.show(index, event.clientX, event.clientY);
                 }}
               >
                 <span className={styles.mask}>

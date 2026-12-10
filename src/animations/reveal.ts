@@ -8,8 +8,20 @@ type RevealOptions = {
   delay?: number;
 };
 
+/**
+ * Yatay dizideki (dikey scroll'a bağlı yatay kayan şerit) öğeler için: tetik şeridin tween'ine göre ölçülür,
+ * `start` yatay yazılır ("left 80%": öğenin sol kenarı ekran genişliğinin %80'ine gelince).
+ */
+export type ContainerScroll = {
+  containerAnimation: gsap.core.Animation;
+  start: string;
+};
+
 /** Başlık kelimeleri maskesinden çıkar. `useGSAP` içinde çağrılır, font ve dil değişiminde yeniden bölünür. */
-export function revealWordsOnScroll(target: HTMLElement, { delay }: RevealOptions = {}) {
+export function revealWordsOnScroll(
+  target: HTMLElement,
+  { delay, container }: RevealOptions & { container?: ContainerScroll } = {},
+) {
   SplitText.create(target, {
     type: 'words',
     mask: 'words',
@@ -20,7 +32,9 @@ export function revealWordsOnScroll(target: HTMLElement, { delay }: RevealOption
         duration: MOTION.slow,
         ease: MOTION.ease,
         stagger: MOTION.stagger,
-        ...(delay === undefined ? { scrollTrigger: { trigger: target, start: REVEAL_START, once: true } } : { delay }),
+        ...(delay === undefined
+          ? { scrollTrigger: { trigger: target, start: REVEAL_START, once: true, ...container } }
+          : { delay }),
       }),
   });
 }

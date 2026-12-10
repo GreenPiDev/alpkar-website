@@ -1,0 +1,201 @@
+/*
+ * Bölgenin penceresi: açık zeminli haritanın üstünde koyu bir pencere, üst kenarında vurgu renginde "akım" hattı.
+ * Geniş ekranda noktanın yanında süzülür (konumu ReferenceExplorer verir), telefonda haritanın altında akar.
+ */
+.popover {
+  --muted: rgb(255 255 255 / 0.62);
+  --hairline: rgb(255 255 255 / 0.12);
+
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  color: var(--color-white);
+  background: var(--color-carbon);
+  border-block-start: var(--bus-width) solid var(--color-accent);
+}
+
+.popover[data-variant='floating'] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  inline-size: var(--references-popover-width);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(11 12 13 / 0.45);
+}
+
+.popover[data-variant='panel'] {
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.head {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  padding: var(--space-md) calc(var(--touch-target) + var(--space-sm)) var(--space-sm) var(--space-md);
+}
+
+/* Bölge adı ve yanında proje sayısı; uzun adda sayı alt satıra iner. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  align-items: baseline;
+}
+
+/* Hero'daki sayfa başlığıyla aynı yazı: Archivo, hafif geniş gövde. */
+.title {
+  font-family: var(--font-hero);
+  font-size: var(--text-references-popover-title);
+  font-stretch: 105%;
+  font-weight: 700;
+  /* İ'nin noktası kesilmesin. */
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: var(--text-references-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.count {
+  font-size: var(--text-references-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+/* Kapatma: sağ üstte 44 px dokunma alanı, ince çapraz çizgiler. */
+.close {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.25rem;
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  color: var(--muted);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.closeIcon {
+  position: relative;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.closeIcon::before,
+.closeIcon::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  block-size: 1.5px;
+  content: '';
+  background: currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.closeIcon::after {
+  transform: rotate(-45deg);
+}
+
+.close:focus-visible {
+  color: var(--color-white);
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+.list {
+  flex: 1;
+  min-block-size: 0;
+  padding: 0 var(--space-md) var(--space-sm);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) transparent;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: baseline;
+  padding-block: 0.65rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.number {
+  font-size: var(--text-references-meta);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.name {
+  font-size: var(--text-references-row);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    color: var(--color-white);
+  }
+
+  .close:hover .closeIcon::before {
+    transform: rotate(135deg);
+  }
+
+  .close:hover .closeIcon::after {
+    transform: rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .popover {
+    animation: popoverIn var(--duration-base) var(--ease-out) both;
+  }
+
+  .row {
+    animation: rowIn var(--duration-slow) var(--ease-out) both;
+    animation-delay: calc(var(--duration-base) * 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close,
+  .closeIcon::before,
+  .closeIcon::after {
+    transition: none;
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

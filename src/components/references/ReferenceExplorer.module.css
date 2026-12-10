@@ -1,0 +1,72 @@
+/*
+ * Referanslar sayfasının ilk ekranı: hero'nun altında kalan alanın tamamını dolduran harita.
+ * Harita, sahneye oranını bozmadan sığan en büyük boyutta ortalanır (boyutu ReferenceExplorer ölçer).
+ */
+.explorer {
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-block-size: 100%;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 0;
+  min-block-size: 16rem;
+  touch-action: manipulation;
+}
+
+.box {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  margin: auto;
+}
+
+/*
+ * Klavye için noktanın üstündeki düğme. Fare ve dokunma en yakın noktayı kullandığı için düğme işaretçiyi almaz;
+ * yalnızca klavye odağında noktanın çevresinde halka olarak görünür.
+ */
+.nodeButton {
+  position: absolute;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.nodeButton:focus-visible {
+  outline: 2px solid var(--surface-fg);
+  outline-offset: -0.5rem;
+}
+
+/*
+ * Özet rakamlar: kökün (yani haritanın sahnesinin) sağ alt köşesinde, akış dışında; haritanın boyutunu değiştirmez.
+ * Geniş ekranda haritanın yanındaki boşluğa, tablette haritanın altındaki boşluğa düşer.
+ */
+.stats {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+}
+
+/* Telefon: harita kenardan kenara ve kendi oranında; pencere altında panel olarak açılır. */
+@media (max-width: 37.5rem) {
+  .stage {
+    flex: none;
+    min-block-size: 0;
+    aspect-ratio: var(--map-ratio);
+    margin-inline: calc(var(--gutter) * -0.5);
+  }
+
+  /* Telefonda harita genişliğe göre boyutlanır; rakamlar altında akışa girer, haritayı küçültmez. */
+  .stats {
+    position: static;
+  }
+}

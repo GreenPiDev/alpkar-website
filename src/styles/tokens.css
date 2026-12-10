@@ -26,9 +26,9 @@
   --text-display: clamp(2.5rem, 1.4rem + 5.2vw, 7.5rem);
   /* Yaklaşık 6,5 em genişliğindeki tek kelime 360 px ekrana sığar. Daha uzun menü adı varsa 2.5rem düşürülür. */
   --text-page-transition: min(max(2.5rem, 9vw), 18svh, 8rem);
-  --text-page-title: clamp(2.75rem, 1rem + 6.2vw, 7.5rem);
+  --text-page-title: clamp(1.875rem, 0.8rem + 3vw, 4rem);
   /* Sayfa başlığının altındaki fotoğraflı üst bölümün en küçük yüksekliği. */
-  --hero-photo-height: clamp(13rem, 7rem + 12vw, 20rem);
+  --hero-photo-height: clamp(9rem, 5rem + 6vw, 13rem);
   --text-rail-counter: clamp(1.5rem, 1.1rem + 1.6vw, 3rem);
   --text-checkbox-label: clamp(1.1875rem, 1.05rem + 0.55vw, 1.625rem);
   --text-checkbox-description: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
@@ -93,6 +93,14 @@
   --text-corporate-statement: clamp(1.75rem, 1.1rem + 2.8vw, 4.25rem);
   /* En az 24 px: vurgu renkli zemindeki beyaz yazı büyük metin sayılsın (WCAG AA). */
   --text-corporate-statement-title: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
+  /* Referanslar sayfası: ilk ekrandaki kısa giriş, özet rakamlar, haritanın etiketleri ve bölge penceresi. */
+  --text-references-lead: clamp(1.25rem, 0.95rem + 1.1vw, 2.125rem);
+  --text-references-stat: clamp(2.25rem, 1.5rem + 2.8vw, 4.75rem);
+  --text-references-row: clamp(0.9375rem, 0.9rem + 0.16vw, 1.0625rem);
+  --text-references-meta: clamp(0.75rem, 0.72rem + 0.14vw, 0.875rem);
+  --text-references-map-label: clamp(0.6875rem, 0.66rem + 0.12vw, 0.8125rem);
+  --text-references-popover-title: clamp(1.5rem, 1.25rem + 0.8vw, 2.125rem);
+  --references-popover-width: clamp(18rem, 14rem + 9vw, 25rem);
   /* Ana sayfa. Slogan yazısı en uzun tek kelime ("Aydınlatıyoruz") dar ekrana sığacak ve kısa ekranda hero'ya sığacak kadardır. */
   --text-home-slogan: min(clamp(2.75rem, 1rem + 6.6vw, 9.5rem), 14svh);
   --text-home-slogan-text: clamp(1.0625rem, 0.98rem + 0.4vw, 1.375rem);
@@ -105,7 +113,6 @@
   --text-home-service-number: clamp(2.75rem, 2rem + 3vw, 5.5rem);
   --text-home-why-point: clamp(1.5rem, 1.25rem + 0.9vw, 2.25rem);
   --text-home-product: clamp(1.75rem, 0.9rem + 3.3vw, 5rem);
-  --text-home-outro: clamp(3rem, 1rem + 9vw, 13rem);
   --text-home-link: clamp(1.1875rem, 1.05rem + 0.55vw, 1.625rem);
   /* Ürün dizininde fareyi izleyen önizleme görselinin genişliği (4:3). */
   --home-preview-width: clamp(15rem, 10rem + 12vw, 26rem);
@@ -148,6 +155,7 @@
   --curtain-logo-width: min(70vw, 45svh, 30rem);
 
   /* Hareket */
+  --duration-fast: 0.3s;
   --duration-base: 0.45s;
   --duration-slow: 0.8s;
   --ease-out: cubic-bezier(0.7, 0, 0.15, 1);

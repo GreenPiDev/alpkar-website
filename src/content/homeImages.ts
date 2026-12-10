@@ -78,3 +78,9 @@ export function heroPhotoSrc(photo: HeroPhoto): string {
  * `position`: geniş ekranda travers ve hatlar banda girsin, ağaç çizgisi altta kalsın.
  */
 export const PAGE_HERO_PHOTO: HeroPhoto = { ...HERO_PHOTOS[0], position: '66% 56%' };
+
+/**
+ * Footer'ın arka planı: gece aydınlatılmış trafo merkezi. Firmanın asıl işidir ve gece karesi koyu footer'a doğal
+ * zemin olur. Footer'da metin her yere yayıldığı için fotoğraf koyu bir örtünün altında kalır.
+ */
+export const FOOTER_PHOTO: HeroPhoto = HERO_PHOTOS[1];

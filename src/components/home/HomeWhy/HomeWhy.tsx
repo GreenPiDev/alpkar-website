@@ -11,8 +11,8 @@ import styles from './HomeWhy.module.css';
  * Sayfanın tek vurgu renkli bölümü: "Neden Biz?". Kısa ve yüksek sesli bir beyan, altında iki gerekçe.
  * Vurgu zemini header için koyu sayılır, bölüm rayı üstünde düz renge geçer (`data-rail-solid`).
  */
-export function HomeWhy({ withRail = false }: { withRail?: boolean }) {
-  const { t, i18n } = useTranslation('home');
+export function HomeWhy({ withRail = false, id }: { withRail?: boolean; id?: string }) {
+  const { t } = useTranslation('home');
   const prefersReducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -38,16 +38,18 @@ export function HomeWhy({ withRail = false }: { withRail?: boolean }) {
   return (
     <section
       ref={rootRef}
+      id={id}
       className={`${styles.section} ${withRail ? styles.withRail : ''}`}
       data-surface="dark"
       data-rail-solid
       aria-labelledby={titleId}
     >
-      <h2 id={titleId} className={styles.label}>
-        {t('why.label').toLocaleUpperCase(i18n.language)}
+      {/* Bölümün adı yalnızca ekran okuyucu için; bölüm beyanla açılır. */}
+      <h2 id={titleId} className={styles.srOnly} tabIndex={-1}>
+        {t('why.label')}
       </h2>
 
-      <p className={styles.statement} data-why-statement>
+      <p className={styles.statement} data-why-statement data-arrival>
         <RichText text={t('why.statement')} />
       </p>
 

@@ -119,9 +119,6 @@
   },
   "footer": {
     "navLabel": "Site directory",
-    "frequencyLabel": "Grid frequency",
-    "frequency": "{{value}} Hz",
-    "localTime": "Ankara time",
     "phone": "Phone",
     "email": "Email",
     "address": "Address",

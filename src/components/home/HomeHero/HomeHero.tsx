@@ -1,11 +1,13 @@
-import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, type MouseEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gsap, MOTION, ScrollTrigger, useGSAP } from '../../../animations/gsap';
-import { riseWords } from '../../../animations/home';
+import { energizeHeading, riseWords } from '../../../animations/home';
+import { getHorizontalScrollTarget } from '../../../animations/horizontal';
 import { getPageIntroDelay } from '../../../animations/pageIntro';
 import { riseIn } from '../../../animations/product';
 import { HERO_PHOTOS, heroPhotoSrc, heroPhotoSrcSet } from '../../../content/homeImages';
 import { usePrefersReducedMotion } from '../../../hooks/useDevice';
+import { useSmoothScroll } from '../../../hooks/useSmoothScroll';
 import { BrandMarquee } from '../BrandMarquee/BrandMarquee';
 import styles from './HomeHero.module.css';
 
@@ -37,6 +39,9 @@ type Controller = {
 
 type Transition = 'rise' | 'slide';
 
+/** Sloganın indiği bölüm: sayfadaki id'si ve ekran okuyucuya söylenen adı. */
+export type HeroTarget = { key: string; label: string };
+
 /** Parmak veya fare bu kadar oynamadan çekişin yönü (yatay/dikey) belirlenmez. */
 const AXIS_LOCK = 6;
 /** Bırakınca geçiş için gereken çekiş: ekran genişliğinin bu oranı, en fazla SWIPE_MAX piksel. */
@@ -58,11 +63,15 @@ const PHOTO_ZOOM = 1.08;
  * Önceki/sonraki slogana yan kenarlardaki oklarla, hatlara basarak, dokunmatikte kaydırarak, masaüstünde
  * tıklayıp sürükleyerek geçilir. Klavye odağı karuseldeyken, sürüklerken ve hero ekran dışındayken süre işlemez.
  * Hareket azaltma tercihinde sloganlar kendiliğinden değişmez, anında geçilir.
+ * Her sloganın alt metni, aynı sıradaki bölüme inen bir bağlantıdır ("Hat"): dört slogan sayfanın dört bölümünün
+ * manşetidir, sayaçtaki 01–04 bölüm rayındaki 01–04 ile aynıdır. Bölüm adı yalnızca fareyle üzerine gelince ve
+ * klavye odağında görünür: alt metin söner, yerine bölümün adı alttan yükselir. Varışta bölümün ana başlığı ya da beyanı akım gelmiş gibi yanar (`energizeHeading`), odak bölüm başlığına geçer.
  * Alt kenarda marka bandı durur.
  */
-export function HomeHero() {
+export function HomeHero({ targets = [] }: { targets?: readonly HeroTarget[] }) {
   const { t, i18n } = useTranslation('home');
   const prefersReducedMotion = usePrefersReducedMotion();
+  const lenisRef = useSmoothScroll();
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<Controller | null>(null);
@@ -453,6 +462,30 @@ export function HomeHero() {
     { scope: rootRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
   );
 
+  // Slogandan bölüme iniş: Lenis ile kayılır, varışta bölümün başlığı yanar ve odak bölüm başlığına geçer.
+  const jumpTo = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    event.preventDefault();
+
+    const arrive = () => {
+      section.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+      const heading = section.querySelector<HTMLElement>('[data-arrival]');
+      if (heading && !prefersReducedMotion) energizeHeading(heading);
+    };
+
+    // Yatay dizideki bölümün hedefi, panelinin tam ekrana oturduğu dikey konumdur.
+    const horizontalTarget = getHorizontalScrollTarget(section);
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(horizontalTarget ?? section, { force: true, immediate: prefersReducedMotion, onComplete: arrive });
+    } else {
+      if (horizontalTarget === null) section.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      else window.scrollTo({ top: horizontalTarget, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      arrive();
+    }
+  };
+
   // Klavye odağı karuseldeki düğmelere girince geçiş bekler, çıkınca kaldığı yerden sürer.
   const holdFocus = (isHeld: boolean) => controllerRef.current?.setFocusHeld(isHeld);
 
@@ -523,9 +556,37 @@ export function HomeHero() {
                     </Fragment>
                   ))}
                 </p>
-                <p className={styles.slideText} data-slide-text>
-                  {slide.text}
-                </p>
+                {targets[index] ? (
+                  <a
+                    className={`${styles.slideText} ${styles.jump}`}
+                    href={`#${targets[index].key}`}
+                    tabIndex={index === active ? undefined : -1}
+                    onClick={(event) => jumpTo(event, targets[index].key)}
+                    data-slide-text
+                  >
+                    <span className={styles.jumpText}>{slide.text}</span>
+                    {/* Görünmez birleştirici, ok satır başına tek başına düşmesin. */}
+                    {'\u2060'}
+                    <span className={styles.jumpIcon} aria-hidden="true">
+                      {[0, 1].map((copy) => (
+                        <svg key={copy} className={styles.jumpArrow} viewBox="0 0 24 24" fill="none">
+                          <path d="M12 4v16m-6-6 6 6 6-6" stroke="currentColor" strokeWidth="1.75" />
+                        </svg>
+                      ))}
+                    </span>
+                    {/* Fareyle üzerine gelince (ve klavye odağında) alt metin, inilecek bölümün adına döner. */}
+                    <span className={styles.jumpTarget} aria-hidden="true">
+                      <span className={styles.jumpTargetText}>
+                        {targets[index].label}
+                      </span>
+                    </span>
+                    <span className={styles.srOnly}>{t('hero.carousel.jump', { section: targets[index].label })}</span>
+                  </a>
+                ) : (
+                  <p className={styles.slideText} data-slide-text>
+                    {slide.text}
+                  </p>
+                )}
               </div>
             ))}
           </div>

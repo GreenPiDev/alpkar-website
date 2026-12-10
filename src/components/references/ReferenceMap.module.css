@@ -1,0 +1,240 @@
+/*
+ * "Şebeke haritası"nın çizimi. Gri nokta ızgarası zemindir; üstündeki her şey vurgu renginde ve sitenin "Akım" ile
+ * tek hat şeması diliyle kurulur. Durumlar `data-state` ile: idle (genel görünüm), active (açık penceredeki bölge),
+ * dim (diğerleri). Geçişler yalnızca opaklık ve transform.
+ */
+.map {
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+
+  position: relative;
+  color: var(--surface-fg);
+}
+
+.svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.dots {
+  fill: none;
+  stroke: color-mix(in srgb, var(--surface-fg) 20%, transparent);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+/* Bölge ışığı: ızgara noktalarının vurgu renginde yanan kopyası. */
+.halo {
+  opacity: 0.75;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.halo[data-state='active'] {
+  opacity: 1;
+}
+
+.halo[data-state='dim'] {
+  opacity: 0.12;
+}
+
+.haloCore,
+.haloRim {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+.haloRim {
+  stroke-opacity: 0.45;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1px;
+  opacity: 0.45;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    stroke-width var(--duration-base) var(--ease-standard);
+}
+
+.abroadLine {
+  stroke-dasharray: 3 4;
+}
+
+.line[data-state='active'] {
+  stroke-width: 2px;
+  opacity: 1;
+}
+
+.line[data-state='dim'] {
+  opacity: 0.08;
+}
+
+/* Akım dalgası: hattın üstündeki parçalar başta görünmez, GSAP sırayla yakıp söndürür. Sönen hatlarda dalga yoktur. */
+.pulseLine {
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.pulseLine[data-state='dim'] {
+  opacity: 0;
+}
+
+.pulseSegment {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.node {
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.node[data-state='dim'] {
+  opacity: 0.25;
+}
+
+/* İl noktası: tek hat şemasındaki bağlantı noktası gibi zemin renginde halka ve dolu çekirdek. */
+.ring {
+  fill: var(--surface-bg);
+  stroke: var(--color-accent);
+  stroke-width: 1.5px;
+}
+
+.core {
+  fill: var(--color-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.node[data-state='active'] .core {
+  transform: scale(1.45);
+}
+
+/* Yurt dışı ucu: hattın yönünü sürdüren açık ok. */
+.arrow {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Açık bölgenin çevresinde vurgu renginde halkalar dalgalanır. */
+.pulse {
+  fill: var(--color-accent);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Merkez ofis: koyu kaynak ve ondan yayılan ince halkalar. Her durumda tam renktedir. */
+.sourceBody {
+  fill: var(--surface-fg);
+}
+
+.sourceCore {
+  fill: var(--color-accent);
+}
+
+.sourceWave {
+  fill: none;
+  stroke: var(--surface-fg);
+  stroke-width: 1px;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Yurt dışı hattının ucundaki ülke adı. Konum (--x, --y) haritadan, hiza kesildiği kenardan gelir. */
+.abroadLabel {
+  position: absolute;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  font-size: var(--text-references-map-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  white-space: nowrap;
+  color: var(--muted);
+  pointer-events: none;
+  /* Alt ya da üst kenarda: noktanın sağında, harita kutusundan taşmaz. */
+  transform: translate(1.1em, -50%);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.abroadLabel[data-edge='start'] {
+  transform: translate(0, -170%);
+}
+
+.abroadLabel[data-edge='end'] {
+  transform: translate(-100%, -170%);
+}
+
+.abroadLabel[data-state='active'] {
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .node[data-state='active'] .pulse {
+    animation: pulse var(--duration-pulse) var(--ease-standard) infinite;
+  }
+
+  .sourceWave {
+    animation: wave calc(var(--duration-pulse) * 1.5) var(--ease-standard) infinite;
+  }
+
+  .sourceWave + .sourceWave {
+    animation-delay: calc(var(--duration-pulse) * 0.75);
+  }
+}
+
+/* Hareket azaltıldığında açık bölge dalgalanmayan durağan bir halkayla, kaynak tek sabit halkayla gösterilir. */
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .line,
+  .pulseLine,
+  .node,
+  .core,
+  .abroadLabel {
+    transition: none;
+  }
+
+  .node[data-state='active'] .pulse {
+    opacity: 0.2;
+  }
+
+  .sourceWave:first-child {
+    opacity: 0.3;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes wave {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}

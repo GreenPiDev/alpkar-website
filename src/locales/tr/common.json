@@ -119,9 +119,6 @@
   },
   "footer": {
     "navLabel": "Site dizini",
-    "frequencyLabel": "Şebeke frekansı",
-    "frequency": "{{value}} Hz",
-    "localTime": "Ankara saati",
     "phone": "Telefon",
     "email": "E-posta",
     "address": "Adres",

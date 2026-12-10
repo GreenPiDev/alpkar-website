@@ -27,6 +27,11 @@ async function loadCorporatePage() {
   return { Component: CorporatePage };
 }
 
+async function loadReferencesPage() {
+  const { ReferencesPage } = await import('./pages/ReferencesPage');
+  return { Component: ReferencesPage };
+}
+
 async function loadServicePage() {
   const { ServicePage } = await import('./pages/ServicePage');
   return { Component: ServicePage };
@@ -49,6 +54,7 @@ const DROPDOWN_KEYS: readonly string[] = ['corporate', 'services', 'products'];
 const mainRoutes: RouteObject[] = NAV_ITEMS.filter(({ key }) => !DROPDOWN_KEYS.includes(key)).map(({ path, labelKey }) => {
   if (path === '/') return { index: true, element: <HomePage /> };
   if (path === '/contact') return { path: path.slice(1), lazy: loadContactPage };
+  if (path === '/references') return { path: path.slice(1), lazy: loadReferencesPage };
   return { path: path.slice(1), element: <SectionPage labelKey={labelKey} /> };
 });
 

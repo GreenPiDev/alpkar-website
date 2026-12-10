@@ -1,5 +1,5 @@
 .section {
-  composes: section from '../homeSection.module.css';
+  composes: section fit from '../homeSection.module.css';
 
   --node-top: 0.4rem;
 
@@ -15,10 +15,6 @@
   container-type: inline-size;
   display: grid;
   gap: var(--space-md);
-}
-
-.label {
-  composes: label from '../homeSection.module.css';
 }
 
 .title {
@@ -183,6 +179,38 @@
     transform-origin: 0 50%;
   }
 
+}
+
+/* Tek ekran: başlık tek satıra yayılır, numara, aralıklar ve başlık ekran yüksekliğiyle de sınırlı. */
+@media (min-width: 64rem) and (min-height: 37.5rem) {
+  .section {
+    gap: clamp(2rem, 7svh, 6rem);
+  }
+
+  .head {
+    gap: min(var(--space-md), 2.5svh);
+  }
+
+  .title {
+    max-inline-size: none;
+    font-size: min(var(--text-home-section), 13cqi, 10.5svh);
+  }
+
+  .item {
+    padding-block-start: calc(var(--bus-node) + clamp(1.25rem, 4svh, 3rem));
+  }
+
+  .number {
+    font-size: min(var(--text-home-service-number), 7svh);
+  }
+
+  .name {
+    font-size: min(var(--text-home-service), 4svh);
+  }
+
+  .text {
+    line-height: 1.55;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

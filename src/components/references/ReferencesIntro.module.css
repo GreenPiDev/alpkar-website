@@ -1,0 +1,42 @@
+/* Belgenin konusu ve açılış cümlesi (şu an kullanılmıyor, bkz. ReferencesIntro). */
+.intro {
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+
+  display: grid;
+  gap: var(--space-md);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+
+/* Belgenin konusu: küçük, aralıklı büyük harf, vurgu renginde kısa çizgiyle. */
+.label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: var(--text-references-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.label::before {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: var(--bus-width);
+  content: '';
+  background: var(--color-accent);
+}
+
+.lead {
+  max-inline-size: 30em;
+  font-family: var(--font-display);
+  font-size: var(--text-references-lead);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}

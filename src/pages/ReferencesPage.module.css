@@ -1,0 +1,5 @@
+/* Harita ilk ekranda olabildiğince büyük çizilsin diye hero'nun iç boşlukları daraltılır. */
+.hero {
+  --hero-padding-start: var(--space-sm);
+  --hero-padding-end: var(--space-sm);
+}

@@ -12,6 +12,10 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { router } from './router';
 
+// Her sayfa en üstten açılır. scrollRestoration ayarı `animations/gsap.ts` içindedir (ScrollTrigger onu ezmesin diye).
+// Bilgi sayfasındaki paylaşılan madde adresi (#slug) kendi atlamasını yapmaya devam eder.
+window.scrollTo(0, 0);
+
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('#root bulunamadı.');
 

@@ -23,17 +23,24 @@ export function illuminateWordsOnScroll(target: HTMLElement) {
   });
 }
 
+type CurrentScroll = {
+  containerAnimation: gsap.core.Animation;
+  start: string;
+  end: () => string;
+};
+
 /**
  * Tek hat şemasında akım: düğümler sırayla yanar, aralarındaki hat dolar. Kaydırmaya bağlıdır.
  * Hat dolgusu `--fill` değişkeniyle çizilir (CSS yöne göre `scaleX` ya da `scaleY` uygular),
- * böylece aynı zaman çizelgesi yatay ve dikey şemada çalışır.
+ * böylece aynı zaman çizelgesi yatay ve dikey şemada çalışır. Şema yatay dizideyse `container` verilir,
+ * akım şeridin kaymasıyla ilerler.
  */
-export function runCurrentOnScroll(nodes: Element[], segments: Element[], trigger: Element) {
+export function runCurrentOnScroll(nodes: Element[], segments: Element[], trigger: Element, container?: CurrentScroll) {
   if (nodes.length === 0) return;
 
   const timeline = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger, start: 'top 70%', end: 'bottom 75%', scrub: true },
+    scrollTrigger: { trigger, start: 'top 70%', end: 'bottom 75%', scrub: true, ...container },
   });
 
   nodes.forEach((node, index) => {
@@ -54,4 +61,27 @@ export function riseWords(words: Element[], { delay = 0 }: { delay?: number } = 
     stagger: MOTION.stagger * 1.4,
     delay,
   });
+}
+
+/**
+ * Hero'daki slogandan inilen bölümün ana başlığı (ya da açılış beyanı) "akım gelince" yanar: sönük başlar,
+ * floresan lamba gibi iki kez titreyip tam renge çıkar. Yalnızca opaklık değişir.
+ */
+export function energizeHeading(target: HTMLElement) {
+  gsap.killTweensOf(target, 'opacity');
+  return gsap.fromTo(
+    target,
+    { opacity: 0.2 },
+    {
+      keyframes: [
+        { opacity: 1, duration: 0.06 },
+        { opacity: 0.35, duration: 0.08 },
+        { opacity: 1, duration: 0.05 },
+        { opacity: 0.6, duration: 0.1, delay: 0.08 },
+        { opacity: 1, duration: 0.25 },
+      ],
+      ease: 'none',
+      clearProps: 'opacity',
+    },
+  );
 }

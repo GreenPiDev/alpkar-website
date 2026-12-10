@@ -1,0 +1,55 @@
+/*
+ * Özet rakamlar: Geist'in ince kesimiyle eşit genişlikli rakam, sağ altında küçük etiketi (taban çizgisi ortak);
+ * aralarında ince çizgi. Etiket DOM'da (`dt`) rakamdan önce gelir, görsel sıra `row-reverse` ile kurulur.
+ */
+.stats {
+  --muted: color-mix(in srgb, currentColor 62%, transparent);
+
+  display: flex;
+  color: var(--surface-fg);
+  pointer-events: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0.4em;
+  align-items: baseline;
+  justify-content: flex-end;
+  padding-inline: var(--space-md);
+  border-inline-start: 1px solid var(--surface-hairline);
+}
+
+.stat:first-child {
+  padding-inline-start: 0;
+  border-inline-start: none;
+}
+
+.stat:last-child {
+  padding-inline-end: 0;
+}
+
+/* Giriş animasyonunda etiket ve rakam bu maskeden yükselir. */
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+.maskInner {
+  display: inline-block;
+}
+
+.label {
+  font-size: var(--text-references-map-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.value {
+  font-size: var(--text-references-stat);
+  font-weight: var(--weight-light);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: var(--tracking-number);
+}

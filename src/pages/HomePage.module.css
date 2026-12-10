@@ -9,3 +9,30 @@
 .sections {
   display: grid;
 }
+
+/*
+ * Tanıtım ve hizmetler. Dikey akışta (telefon, dikey tablet, hareket azaltma) şerit iki bölümü alt alta dizer.
+ * Yatay dizide kap ekran boyunda pin'lenir, bölümler yan yana tam ekran panellerdir ve şerit sola kayar.
+ * `overflow: clip`, odak geldiğinde tarayıcının kabı kendisi kaydırmasını da engeller (odak, sayfayı panele kaydırır).
+ */
+.pairTrack {
+  display: grid;
+}
+
+.pair[data-horizontal] {
+  block-size: 100svh;
+  overflow: clip;
+}
+
+.pair[data-horizontal] .pairTrack {
+  position: relative;
+  display: flex;
+  block-size: 100%;
+  will-change: transform;
+}
+
+.pair[data-horizontal] .pairTrack > * {
+  flex: 0 0 100%;
+  min-block-size: 0;
+  block-size: 100%;
+}

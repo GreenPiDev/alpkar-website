@@ -3,15 +3,6 @@ import { NAV_ITEMS, type NavMenuEntry } from './navigation';
 import { PRODUCT_MENU } from './products';
 import { SERVICE_MENU } from './services';
 
-/**
- * Footer'daki dalga şeridi: Türkiye şebekesi üç fazlı ve 50 Hz'dir. Faz adları uluslararası gösterimdir, çevrilmez.
- */
-export const GRID_FREQUENCY_HZ = 50;
-export const GRID_PHASES = ['L1', 'L2', 'L3'] as const;
-
-/** Firmanın bulunduğu saat dilimi: footer'da Ankara'nın yerel saati gösterilir. */
-export const OFFICE_TIME_ZONE = 'Europe/Istanbul';
-
 const referencesItem = NAV_ITEMS.find(({ key }) => key === 'references');
 
 /**

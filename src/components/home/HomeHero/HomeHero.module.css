@@ -189,6 +189,114 @@
 }
 
 /*
+ * Alt metin, sloganın manşeti olduğu bölüme inen bağlantıdır ("Hat"). Bölüm adı yazmaz; metnin sonundaki halkalı
+ * aşağı ok "buradan aşağı iner" der ve yan oklarla aynı ritimde kısa bir adım atar. Dokunma alanı 44 px:
+ * görünen satırdan taşan iç pay negatif dış payla dengelenir, aralıklar ve hizalar değişmez.
+ */
+.jump {
+  position: relative;
+  justify-self: start;
+  padding-block: max(0px, (var(--touch-target) - 1lh) / 2);
+  margin-block: min(0px, (1lh - var(--touch-target)) / 2);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.jumpText {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    text-decoration-color var(--duration-base) var(--ease-standard);
+}
+
+/*
+ * Bölümün adı: okun hemen solunda, bir satır yüksekliğindeki maskenin altında bekler. Üzerine gelince alt metin
+ * söner, ad maskeden yükselir.
+ */
+.jumpTarget {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(1.625em + 0.625em);
+  block-size: 1lh;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.jumpTargetText {
+  display: block;
+  font-weight: var(--weight-medium);
+  color: var(--surface-fg);
+  transform: translateY(105%);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.jump:focus-visible .jumpText {
+  opacity: 0;
+}
+
+.jump:focus-visible .jumpTargetText {
+  transform: translateY(0);
+}
+
+.jumpIcon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.625em;
+  block-size: 1.625em;
+  margin-inline-start: 0.625em;
+  overflow: hidden;
+  color: var(--surface-fg);
+  vertical-align: middle;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 50%;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+/* İki kopya üst üste: hover'da ilki aşağı akıp çıkar, ikincisi yukarıdan iner (akım hattan geçer gibi). */
+.jumpArrow {
+  grid-area: 1 / 1;
+  inline-size: 0.875em;
+  block-size: 0.875em;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.jumpArrow:first-child {
+  animation: arrowDrop var(--duration-pulse) var(--ease-standard) infinite;
+}
+
+.jumpArrow:last-child {
+  transform: translateY(-200%);
+}
+
+@keyframes arrowDrop {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+
+  25% {
+    transform: translateY(0.1875em);
+  }
+}
+
+.jump:focus-visible {
+  outline-offset: 2px;
+}
+
+.jump:active .jumpIcon {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/*
  * Sayaç ve slogan hatları tek satırda. Dokunma alanı (44 px) görünen satırdan yüksek; fazlası yukarı taşar ki
  * alt metinle arasındaki görünen boşluk da ortak aralığa eşit olsun.
  */
@@ -353,6 +461,33 @@
     text-decoration-color: currentColor;
   }
 
+  .jump:hover {
+    color: var(--surface-fg);
+  }
+
+  .jump:hover .jumpText {
+    opacity: 0;
+  }
+
+  .jump:hover .jumpTargetText {
+    transform: translateY(0);
+  }
+
+  .jump:hover .jumpIcon {
+    color: var(--color-white);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .jump:hover .jumpArrow:first-child {
+    animation: none;
+    transform: translateY(200%);
+  }
+
+  .jump:hover .jumpArrow:last-child {
+    transform: translateY(0);
+  }
+
   /* Ok, gideceği yöne doğru kısa bir adım atar; üzerindeyken kendi salınımı durur. */
   .arrow:hover .arrowIcon {
     animation-play-state: paused;
@@ -416,11 +551,17 @@
   .track,
   .arrow,
   .arrowGlyph,
-  .creditLink {
+  .creditLink,
+  .jump,
+  .jumpText,
+  .jumpIcon,
+  .jumpArrow,
+  .jumpTargetText {
     transition: none;
   }
 
-  .arrowIcon {
+  .arrowIcon,
+  .jumpArrow:first-child {
     animation: none;
   }
 }

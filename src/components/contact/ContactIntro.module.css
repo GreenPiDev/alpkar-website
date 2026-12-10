@@ -209,7 +209,7 @@
  */
 @media (min-width: 64rem) and (min-height: 40rem) {
   .hero {
-    --hero-photo-height: clamp(13rem, 7rem + 12vw, 26svh);
+    --hero-photo-height: clamp(9rem, 5rem + 6vw, 20svh);
     --fit-gap: clamp(0.75rem, 2.4svh, 1.5rem);
   }
 

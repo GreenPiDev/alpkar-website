@@ -17,8 +17,8 @@ import styles from './HomeAbout.module.css';
  * okudukça kelime kelime yanar, tıpkı hattan geçen akım gibi. Altında iki dayanak (güçlü enerji çözümleri,
  * yenilikçi teknoloji) ve kaynak sitedeki tanıtım metni, en sonda hakkımızda sayfasına ve iletişime bağlantı.
  */
-export function HomeAbout({ withRail = false }: { withRail?: boolean }) {
-  const { t, i18n } = useTranslation('home');
+export function HomeAbout({ withRail = false, id }: { withRail?: boolean; id?: string }) {
+  const { t } = useTranslation('home');
   const locale = getLocaleFromPathname(useLocation().pathname);
   const prefersReducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
@@ -47,26 +47,25 @@ export function HomeAbout({ withRail = false }: { withRail?: boolean }) {
   return (
     <section
       ref={rootRef}
+      id={id}
       className={`${styles.section} ${withRail ? styles.withRail : ''}`}
       data-surface="light"
       aria-labelledby={titleId}
     >
-      <h2 id={titleId} className={styles.label}>
-        {t('about.label').toLocaleUpperCase(i18n.language)}
+      {/* Bölümün adı yalnızca ekran okuyucu için; bölüm beyanla açılır. */}
+      <h2 id={titleId} className={styles.srOnly} tabIndex={-1}>
+        {t('about.label')}
       </h2>
 
-      <p className={styles.statement} data-illuminate>
+      <p className={styles.statement} data-illuminate data-arrival>
         <RichText text={t('about.statement')} />
       </p>
 
       <div className={styles.body}>
         <ul className={styles.pillars} data-pillars>
-          {pillars.map((pillar, index) => (
+          {pillars.map((pillar) => (
             <li key={pillar} className={styles.pillar}>
               <span className={styles.line} aria-hidden="true" data-line />
-              <span className={styles.pillarIndex} aria-hidden="true" data-rise>
-                {String(index + 1).padStart(2, '0')}
-              </span>
               <span className={styles.pillarName} data-rise>
                 {pillar}
               </span>

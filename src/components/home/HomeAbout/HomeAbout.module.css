@@ -1,5 +1,5 @@
 .section {
-  composes: section from '../homeSection.module.css';
+  composes: section fit from '../homeSection.module.css';
 
   display: grid;
   gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
@@ -9,8 +9,8 @@
   composes: withRail from '../homeSection.module.css';
 }
 
-.label {
-  composes: label from '../homeSection.module.css';
+.srOnly {
+  composes: srOnly from '../homeSection.module.css';
 }
 
 /* Açılış beyanı: büyük, kalın, okudukça yanan kelimeler. Firma adı vurgu renginde. */
@@ -42,10 +42,6 @@
 
 .pillar {
   position: relative;
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: var(--space-sm);
-  align-items: baseline;
   padding-block: clamp(1.25rem, 1rem + 1vw, 2rem);
 }
 
@@ -57,15 +53,8 @@
   background: var(--hairline);
 }
 
-.pillarIndex {
-  font-size: var(--text-home-meta);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-accent);
-}
-
 .pillarName {
+  display: block;
   font-family: var(--font-display);
   font-size: var(--text-home-pillar);
   font-weight: var(--weight-display);
@@ -157,5 +146,60 @@
 
   .paragraphs > :last-child {
     grid-column: auto;
+  }
+}
+
+/*
+ * Tek ekran: beyan üstte geniş satırlarla, altında solda dayanaklar, sağda kapsam ve iki sütuna akan tanıtım metni.
+ * Yazı boyları ve aralıklar ekran yüksekliğiyle de sınırlı.
+ */
+@media (min-width: 64rem) and (min-height: 37.5rem) {
+  .section {
+    gap: clamp(1.5rem, 4.5svh, 3.5rem);
+  }
+
+  .statement {
+    max-inline-size: 24em;
+    font-size: min(var(--text-home-statement), 5.5svh);
+  }
+
+  .body {
+    gap: clamp(1.5rem, 4svh, 3rem);
+  }
+
+  .pillar {
+    padding-block: min(clamp(1.25rem, 1rem + 1vw, 2rem), 2.4svh);
+  }
+
+  .pillarName {
+    font-size: min(var(--text-home-pillar), 3.8svh);
+  }
+
+  .text {
+    gap: min(clamp(1.75rem, 1.5rem + 1vw, 2.5rem), 3.2svh);
+  }
+
+  .scope {
+    font-size: min(var(--text-home-pillar), 3svh);
+  }
+
+  /*
+   * Tanıtım metni iki sütuna akar; paragraflar bölünmez, cümlenin sonu yan sütuna düşmesin. İlk iki paragraf
+   * soldaki, uzun üçüncüsü sağdaki sütunu doldurur, uzunlukları denk.
+   */
+  .paragraphs {
+    display: block;
+    max-inline-size: none;
+    line-height: 1.55;
+    column-gap: var(--space-lg);
+    columns: 2;
+  }
+
+  .paragraphs > p {
+    break-inside: avoid;
+  }
+
+  .paragraphs > p + p {
+    margin-block-start: 0.75em;
   }
 }

@@ -1,6 +1,7 @@
 import { type RefObject, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollTrigger, useGSAP } from '../../../animations/gsap';
+import { getHorizontalScrollTarget, isHorizontallyOffset } from '../../../animations/horizontal';
 import { useSmoothScroll } from '../../../hooks/useSmoothScroll';
 import styles from './SectionRail.module.css';
 
@@ -10,6 +11,17 @@ const ACTIVE_LINE_PERCENT = 55;
 // Rayın ekranda kapladığı dikey aralığın alt ve üst sınırları.
 const SOLID_ENTER_PERCENT = 78;
 const SOLID_LEAVE_PERCENT = 22;
+
+/**
+ * Kapsayıcının bölümleri: doğrudan alt öğeler; `data-rail-group` taşıyan bir şerit (yatay dizi) varsa onun alt öğeleri.
+ * Şerit pin'lendiğinde ScrollTrigger'ın pin kabına sarılır, bu yüzden alt öğenin içinde de aranır.
+ */
+function collectSections(sequence: HTMLElement): Element[] {
+  return Array.from(sequence.children).flatMap((child) => {
+    const group = child.matches('[data-rail-group]') ? child : child.querySelector('[data-rail-group]');
+    return group ? Array.from(group.children) : [child];
+  });
+}
 
 function formatNumber(value: number) {
   return String(value).padStart(2, '0');
@@ -39,12 +51,16 @@ type SectionRailProps = {
  * Masaüstünde ray zeminin negatifi olarak görünür. Vurgu rengi gibi doygun zeminlerin negatifi
  * palet dışı bir renk verdiği için o bölümler `data-rail-solid` taşır ve ray üstlerinde düz renge geçer.
  * Ray içeriğin üstüne binmesin diye bölümlerin sağında masaüstünde `--rail-width` kadar yer bırakılır.
+ *
+ * Dikey scroll'a bağlı yatay dizideki bölümler (`data-rail-group` şeridi) sol kenarları ekran genişliğinin aynı
+ * oranına gelince etkin olur, atlayınca panel tam ekrana oturur. Dizi kurulunca ya da kalkınca ray yeniden kurulmalıdır.
  */
 export function SectionRail({ sequenceRef, items, className = '' }: SectionRailProps) {
   const { t, i18n } = useTranslation();
   const lenisRef = useSmoothScroll();
   const rootRef = useRef<HTMLElement>(null);
   const triggersRef = useRef<ScrollTrigger[]>([]);
+  const sectionsRef = useRef<Element[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [isSolid, setIsSolid] = useState(false);
@@ -56,12 +72,18 @@ export function SectionRail({ sequenceRef, items, className = '' }: SectionRailP
       const root = rootRef.current;
       if (!sequence || !root) return;
 
-      const sections = Array.from(sequence.children);
+      const sections = collectSections(sequence);
+      sectionsRef.current = sections;
 
       const triggers = sections.map((section, index) =>
         ScrollTrigger.create({
-          trigger: section,
-          start: `top ${ACTIVE_LINE_PERCENT}%`,
+          // Yatay dizide sağdan gelen bölüm: konumu dikey değil, yatay ölçülür (her yenilemede yeniden hesaplanır).
+          ...(isHorizontallyOffset(section)
+            ? {
+                start: () =>
+                  (getHorizontalScrollTarget(section) ?? 0) - (window.innerWidth * ACTIVE_LINE_PERCENT) / 100,
+              }
+            : { trigger: section, start: `top ${ACTIVE_LINE_PERCENT}%` }),
           end: 'max',
           onEnter: () => setActiveIndex(index),
           onLeaveBack: () => setActiveIndex(Math.max(index - 1, 0)),
@@ -111,6 +133,7 @@ export function SectionRail({ sequenceRef, items, className = '' }: SectionRailP
 
       return () => {
         triggersRef.current = [];
+        sectionsRef.current = [];
       };
     },
     { dependencies: [i18n.language, items.length], revertOnUpdate: true },
@@ -118,9 +141,11 @@ export function SectionRail({ sequenceRef, items, className = '' }: SectionRailP
 
   const jumpTo = (index: number) => {
     const trigger = triggersRef.current[index];
-    if (!trigger) return;
+    const section = sectionsRef.current[index];
+    if (!trigger || !section) return;
 
-    const target = trigger.start + (window.innerHeight * ACTIVE_LINE_PERCENT) / 100;
+    const target =
+      getHorizontalScrollTarget(section) ?? trigger.start + (window.innerHeight * ACTIVE_LINE_PERCENT) / 100;
     if (lenisRef.current) lenisRef.current.scrollTo(target, { force: true });
     else window.scrollTo(0, target);
   };

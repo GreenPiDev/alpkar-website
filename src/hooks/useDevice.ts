@@ -15,6 +15,9 @@ const TABLET_LANDSCAPE_QUERY =
 // Yatay dar pencerelerde de menü sığmadığı için 1024 px altı her zaman hamburger olur.
 const NAV_COLLAPSED_QUERY = `${MOBILE_QUERY}, ${TABLET_PORTRAIT_QUERY}, (max-width: 1023.98px)`;
 
+// "Tek ekran" kipi: bölümler kaydırmadan tek ekranda okunur (homeSection.module.css içindeki `.fit` ile aynı koşul).
+const SINGLE_SCREEN_QUERY = '(min-width: 64rem) and (min-height: 37.5rem)';
+
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
@@ -32,6 +35,10 @@ export function useIsTabletLandscape(): boolean {
 
 export function useIsNavCollapsed(): boolean {
   return useMediaQuery(NAV_COLLAPSED_QUERY);
+}
+
+export function useIsSingleScreen(): boolean {
+  return useMediaQuery(SINGLE_SCREEN_QUERY);
 }
 
 export function usePrefersReducedMotion(): boolean {

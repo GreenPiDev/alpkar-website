@@ -26,7 +26,8 @@
       "goTo": "{{index}}. slogana geç",
       "previous": "Önceki slogan",
       "next": "Sonraki slogan",
-      "credit": "Fotoğraf: {{author}}, {{license}}"
+      "credit": "Fotoğraf: {{author}}, {{license}}",
+      "jump": "{{section}} bölümüne in"
     }
   },
   "about": {
@@ -71,11 +72,5 @@
     "count_one": "{{count}} ürün grubu",
     "count_other": "{{count}} ürün grubu",
     "action": "{{product}} ürün grubuna git"
-  },
-  "outro": {
-    "title": "Geleceği<br>Aydınlatan Güç!",
-    "text": "Enerjiye Yön Veren Yenilikçi Çözümler",
-    "contact": "Bize ulaşın",
-    "call": "Telefon"
   }
 }
