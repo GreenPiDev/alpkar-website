@@ -43,7 +43,6 @@ export function Chapter({ chapter, surface, tone, className = '', aside, childre
       className={`${styles.chapter} ${className}`}
       data-surface={surface}
       data-tone={tone}
-      data-rail-solid={tone === 'accent' ? true : undefined}
       tabIndex={-1}
     >
       {/* Görsel gizlendiğinde sütun yüksekliği değişmesin diye alan her zaman ayrılır. */}

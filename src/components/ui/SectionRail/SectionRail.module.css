@@ -22,6 +22,11 @@
   transform: none;
 }
 
+/* Mürekkep katmanları yalnızca masaüstündeki dikey rayda kullanılır, şeritte etkileşim katmanı tek başına görünür. */
+.ink {
+  display: none;
+}
+
 .counter {
   display: none;
 }
@@ -83,28 +88,50 @@
   transform-origin: 0 50%;
 }
 
-/* Masaüstünde sağda dikey ray. Beyaz çizilir, altındaki zeminin negatifi olarak görünür. */
+/*
+ * Masaüstünde sağda dikey ray. Üç katman üst üste oturur: altta etkileşim (görünmez, yalnızca bölüm adı
+ * etiketi görünür), üstünde koyu ve açık mürekkepli iki görsel kopya. Bileşen kopyaları altlarındaki zemine
+ * göre kırpar: açık zeminin üstünde koyu, koyu ve vurgu renkli zeminin üstünde açık mürekkep görünür.
+ */
 @media (min-width: 64rem) {
   .root {
     inset-block: 50% auto;
     inset-inline: auto var(--gutter);
-    display: grid;
-    gap: var(--space-sm);
-    justify-items: end;
     padding-block-end: 0;
     background: none;
     transform: translate(200%, -50%);
-    mix-blend-mode: difference;
   }
 
   .visible {
     transform: translateY(-50%);
   }
 
-  /* Doygun zeminin negatifi palet dışı bir renk verir, orada düz renk kullanılır. */
-  .solid {
-    color: var(--rail-solid-color);
-    mix-blend-mode: normal;
+  .layer {
+    display: grid;
+    gap: var(--space-sm);
+    justify-items: end;
+  }
+
+  .ink {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+  }
+
+  .dark {
+    color: var(--color-black);
+  }
+
+  .light {
+    color: var(--color-white);
+  }
+
+  .interactive .counter,
+  .interactive .number,
+  .interactive .tick,
+  .interactive .track {
+    visibility: hidden;
   }
 
   .counter {
@@ -191,8 +218,9 @@
   }
 }
 
+/* Üzerine gelinen bölümü görsel katmanlar da çizsin diye `:hover` yerine bileşenin verdiği `.hovered` kullanılır. */
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
-  .item:hover {
+  .hovered {
     --item-opacity: 1;
   }
 
@@ -201,7 +229,7 @@
     transform: none;
   }
 
-  .item:hover .tick {
+  .hovered .tick {
     transform: none;
   }
 }
