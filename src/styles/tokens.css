@@ -149,6 +149,11 @@
   --brand-fade: clamp(2rem, 8vw, 9rem);
   /* Hücre yüksekliğinin genişliğe oranı. En yüksek logo (HES) dosyanın ortadaki %44'ünde durur, daha küçük yapılmaz. */
   --brand-cell-ratio: 0.45;
+  /*
+   * Ana sayfada marka bandının iki yanındaki eşit boşluk: karusel ile bant, bant ile tanıtımın beyanı arası.
+   * Tanıtıma inildiğinde beyan küçülmüş header'ın altında kalmasın diye header boyundan küçük olamaz.
+   */
+  --home-band-space: calc(var(--header-height-compact) + clamp(1.25rem, 0.75rem + 1.5vw, 2rem));
   /* Sayfa geçişinde ekranın ortasından çekilen hattın kalınlığı. */
   --curtain-line: 2px;
   /* Ana sayfaya gidişte perdede görünen logonun genişliği. */

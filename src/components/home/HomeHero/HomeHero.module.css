@@ -11,9 +11,12 @@
   overflow-x: clip;
 }
 
-/* Marka bandı, sahnenin altında açık zeminli şerit. */
+/*
+ * Marka bandı, sahnenin altında açık zeminli şerit; karusel ile tanıtımın beyanına eşit uzaklıkta durur.
+ * Alttaki boşluğu tanıtım bölümünün üst payı verir, ikisi de `--home-band-space`.
+ */
 .marquee {
-  padding-block: var(--space-sm) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  padding-block: var(--home-band-space) 0;
   color: var(--surface-fg);
   background: var(--surface-bg);
 }
