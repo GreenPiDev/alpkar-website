@@ -70,7 +70,23 @@
   transition: opacity var(--duration-base) var(--ease-standard);
 }
 
+/* Akan bantta imlecin altındaki hücreyi bileşen işaretler (`.isHovered`), `:hover` fare kıpırdamadan yenilenmeyebilir. */
 @media (hover: hover) and (pointer: fine) {
+  .isHovered .logo {
+    opacity: 1;
+  }
+
+  :global([data-surface='light']) .hasColor.isHovered .logo {
+    opacity: 0;
+  }
+
+  :global([data-surface='light']) .hasColor.isHovered .colorLogo {
+    opacity: 1;
+  }
+}
+
+/* Bant sabitken izleme çalışmaz, `:hover` yeterlidir. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
   .item:hover .logo {
     opacity: 1;
   }

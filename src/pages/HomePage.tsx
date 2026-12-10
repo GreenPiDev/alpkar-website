@@ -41,7 +41,7 @@ function HomeView() {
 
 /**
  * Ana sayfa (kendi hero'suyla başlar, PageHero kullanmaz). Bölüm sırası ve zeminleri:
- * açık zeminde slogan hero'su ve marka bandı, koyu zeminde firma tanıtımı, açık zeminde hizmetler (tek hat şeması),
+ * koyu fotoğraflı slogan hero'su, açık zeminde marka bandı ve firma tanıtımı, açık zeminde hizmetler (tek hat şeması),
  * vurgu renginde "Neden Biz?", koyu zeminde ürün dizini, açık zeminde kapanış ve iletişim çağrısı.
  * İçerik kaynağı: https://alpkarenerji.com.tr/ ana sayfası, metinler `home` çevirisinde.
  */

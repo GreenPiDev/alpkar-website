@@ -13,7 +13,7 @@ import { RollArrow, RollText } from '../../ui/RollText/RollText';
 import styles from './HomeAbout.module.css';
 
 /**
- * Koyu zeminde firmanın kendini anlattığı bölüm. Fikir: "enerjilenme". Açılış beyanı sönük başlar,
+ * Açık zeminde, marka bandının devamı olarak firmanın kendini anlattığı bölüm. Fikir: "enerjilenme". Açılış beyanı sönük başlar,
  * okudukça kelime kelime yanar, tıpkı hattan geçen akım gibi. Altında iki dayanak (güçlü enerji çözümleri,
  * yenilikçi teknoloji) ve kaynak sitedeki tanıtım metni, en sonda hakkımızda sayfasına ve iletişime bağlantı.
  */
@@ -48,7 +48,7 @@ export function HomeAbout({ withRail = false }: { withRail?: boolean }) {
     <section
       ref={rootRef}
       className={`${styles.section} ${withRail ? styles.withRail : ''}`}
-      data-surface="dark"
+      data-surface="light"
       aria-labelledby={titleId}
     >
       <h2 id={titleId} className={styles.label}>

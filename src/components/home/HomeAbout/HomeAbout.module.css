@@ -80,7 +80,7 @@
   align-content: start;
 }
 
-/* Hizmet verilen alanlar: düz metin soluk, alan adları tam beyaz. */
+/* Hizmet verilen alanlar: düz metin soluk, alan adları tam renkte. */
 .scope {
   max-inline-size: 24em;
   font-size: var(--text-home-pillar);

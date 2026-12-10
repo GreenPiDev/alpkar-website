@@ -11,7 +11,9 @@ const COPY_COUNT = 3;
 /**
  * Birlikte çalışılan markaların yavaş akan tek renk logo bandı. Zemini içinde durduğu bölümden alır,
  * logolar `--surface-logo-filter` ile zemine göre beyaz ya da siyah çizilir.
- * Fare üzerine gelince bant akmaya devam eder, altındaki logo tam opak olur. Açık zeminde logo marka renkleriyle
+ * Fare üzerine gelince bant akmaya devam eder, imlecin altındaki logo tam opak olur. Fare dursa da logolar
+ * altından kaydığı için hover CSS'in `:hover`'ına bırakılmaz (bazı tarayıcılar onu yalnızca fare hareketinde
+ * yeniler), imlecin altındaki hücre her karede bulunur. Açık zeminde logo marka renkleriyle
  * renklenir: aynı çizimin boyalı hali üstte belirir, geçiş yalnızca opaklıkla.
  * Bant fareyle tutulup ya da parmakla basılıp yatayda sürüklenebilir, bırakınca son hızıyla süzülüp
  * yavaşlar ve akışına döner. Dikey parmak hareketi sayfayı kaydırmaya devam eder.
@@ -116,20 +118,63 @@ export function BrandMarquee({ className = '', ...rest }: ComponentProps<'sectio
         }
       });
 
+      // İmlecin altındaki hücre. Bant fare dururken de aktığı için her karede yeniden bulunur.
+      let pointerX = 0;
+      let pointerY = 0;
+      let hoveredItem: Element | null = null;
+      const setHoveredItem = (item: Element | null) => {
+        if (item === hoveredItem) return;
+        hoveredItem?.classList.remove(styles.isHovered);
+        item?.classList.add(styles.isHovered);
+        hoveredItem = item;
+      };
+      const trackHover = () => {
+        const target = document.elementFromPoint(pointerX, pointerY);
+        // Sayfa fare kıpırdamadan kaydırılıp bant imlecin altından çıktıysa izleme biter.
+        if (!target || !viewport.contains(target)) {
+          stopHover();
+          return;
+        }
+        setHoveredItem(target.closest(`.${styles.item}`));
+      };
+      const stopHover = () => {
+        gsap.ticker.remove(trackHover);
+        setHoveredItem(null);
+      };
+      const onHoverMove = contextSafe((event: PointerEvent) => {
+        if (event.pointerType !== 'mouse') return;
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        // Aynı fonksiyon ikinci kez eklenmez, girişte ve kaydırmadan sonraki ilk harekette başlar.
+        gsap.ticker.add(trackHover);
+      });
+      const onHoverLeave = contextSafe((event: PointerEvent) => {
+        if (event.pointerType === 'mouse') stopHover();
+      });
+
       viewport.addEventListener('pointerdown', onPointerDown);
       viewport.addEventListener('pointermove', onPointerMove);
       viewport.addEventListener('pointerup', onPointerEnd);
       viewport.addEventListener('pointercancel', onPointerEnd);
+      if (hasFinePointer) {
+        viewport.addEventListener('pointerenter', onHoverMove);
+        viewport.addEventListener('pointermove', onHoverMove);
+        viewport.addEventListener('pointerleave', onHoverLeave);
+      }
 
       return () => {
         gsap.ticker.remove(glide);
+        stopHover();
+        viewport.removeEventListener('pointerenter', onHoverMove);
+        viewport.removeEventListener('pointermove', onHoverMove);
+        viewport.removeEventListener('pointerleave', onHoverLeave);
         viewport.removeEventListener('pointerdown', onPointerDown);
         viewport.removeEventListener('pointermove', onPointerMove);
         viewport.removeEventListener('pointerup', onPointerEnd);
         viewport.removeEventListener('pointercancel', onPointerEnd);
       };
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion, i18n.language], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [prefersReducedMotion, hasFinePointer, i18n.language], revertOnUpdate: true },
   );
 
   return (
