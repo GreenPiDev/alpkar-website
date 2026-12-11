@@ -48,7 +48,7 @@ export function HomeWhy({ withRail = false, id }: { withRail?: boolean; id?: str
         {t('why.label')}
       </h2>
 
-      <p className={styles.statement} data-why-statement data-arrival>
+      <p className={styles.statement} data-why-statement>
         <RichText text={t('why.statement')} />
       </p>
 

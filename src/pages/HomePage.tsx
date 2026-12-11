@@ -23,7 +23,7 @@ function HomeView() {
   const isPairHorizontal = isSingleScreen && !prefersReducedMotion;
   const pairAnimation = useHorizontalScroll(pairRef, pairTrackRef, isPairHorizontal);
 
-  // Rayın satırları bölümlerle aynı sıradadır. Anahtarlar bölümlerin id'sidir: hero'daki her slogan sıradaki bölüme iner.
+  // Rayın satırları bölümlerle aynı sıradadır, anahtarlar bölümlerin id'sidir.
   const railItems = [
     { key: 'about', label: t('about.label') },
     { key: 'services', label: t('services.label') },
@@ -33,7 +33,7 @@ function HomeView() {
 
   return (
     <>
-      <HomeHero targets={railItems} />
+      <HomeHero />
 
       <div ref={sequenceRef} className={styles.sections}>
         <div ref={pairRef} className={styles.pair} data-horizontal={isPairHorizontal || undefined}>
@@ -59,7 +59,7 @@ function HomeView() {
 
 /**
  * Ana sayfa (kendi hero'suyla başlar, PageHero kullanmaz). Bölüm sırası ve zeminleri:
- * koyu fotoğraflı slogan hero'su, açık zeminde marka bandı ve firma tanıtımı, açık zeminde hizmetler (tek hat şeması;
+ * koyu zeminde etkileşimli 3D gece şantiyesi hero'su, açık zeminde marka bandı ve firma tanıtımı, açık zeminde hizmetler (tek hat şeması;
  * tanıtımla birlikte geniş ekranda dikey scroll'a bağlı yatay dizi),
  * vurgu renginde "Neden Biz?", koyu zeminde ürün dizini; ardından footer (kapanış bölümü kullanıcı kararıyla kaldırıldı).
  * İçerik kaynağı: https://alpkarenerji.com.tr/ ana sayfası, metinler `home` çevirisinde.

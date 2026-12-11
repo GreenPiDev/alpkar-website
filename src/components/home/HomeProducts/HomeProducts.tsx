@@ -130,7 +130,7 @@ export function HomeProducts({ withRail = false, id }: { withRail?: boolean; id?
       aria-labelledby={titleId}
     >
       <header className={styles.head}>
-        <h2 id={titleId} className={styles.title} tabIndex={-1} data-products-title data-arrival>
+        <h2 id={titleId} className={styles.title} tabIndex={-1} data-products-title>
           {t('products.title')}
         </h2>
         <p className={styles.count}>{t('products.count', { count: PRODUCT_GROUPS.length })}</p>

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { gsap, useGSAP } from '../../../animations/gsap';
 import { REDUCED_MOTION_QUERY, useHasFinePointer } from '../../../hooks/useDevice';
+import { CURSOR_INTERACTIVE_EVENT } from './cursorEvents';
 import styles from './CustomCursor.module.css';
 
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], label, summary';
@@ -101,6 +102,9 @@ function CursorElements() {
     const accentColor = resolveAccentColor();
     let isVisible = false;
     let isInteractive = false;
+    // Altındaki öğe tıklanabilir mi, ve tuval gibi bir yüzey "tıklanabilir nesne üstündeyim" dedi mi.
+    let isTargetInteractive = false;
+    let isForcedInteractive = false;
     let isPressed = false;
     let isOnAccent = false;
     let lastX = -1;
@@ -169,13 +173,22 @@ function CursorElements() {
 
     const handlePointerOver = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      const interactive = target !== null && target.closest(INTERACTIVE_SELECTOR) !== null;
+      isTargetInteractive = target !== null && target.closest(INTERACTIVE_SELECTOR) !== null;
 
       updateSurface(target);
+      syncInteractive();
+    };
 
+    const syncInteractive = () => {
+      const interactive = isTargetInteractive || isForcedInteractive;
       if (interactive === isInteractive) return;
       isInteractive = interactive;
       updateAppearance();
+    };
+
+    const handleForcedInteractive = (event: Event) => {
+      isForcedInteractive = event instanceof CustomEvent && event.detail === true;
+      syncInteractive();
     };
 
     const handlePointerPress = (pressed: boolean) => {
@@ -203,8 +216,10 @@ function CursorElements() {
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     root.addEventListener('mouseleave', handleLeave);
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener(CURSOR_INTERACTIVE_EVENT, handleForcedInteractive);
 
     return () => {
+      window.removeEventListener(CURSOR_INTERACTIVE_EVENT, handleForcedInteractive);
       cancelAnimationFrame(scrollFrame);
       window.removeEventListener('scroll', handleScroll);
       root.classList.remove(HIDE_NATIVE_CURSOR_CLASS);

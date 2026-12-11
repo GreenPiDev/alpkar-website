@@ -1,6 +1,6 @@
 import { gsap } from './gsap';
 
-// Etkin yatay dizilerin kayıtları: şeridi, şeridi kaydıran tween'e bağlar. Bölüm rayı, hero'daki atlamalar ve
+// Etkin yatay dizilerin kayıtları: şeridi, şeridi kaydıran tween'e bağlar. Bölüm rayı ve
 // klavye odağı bir bölümün dikey scroll'daki karşılığını buradan bulur.
 const tracks = new Map<HTMLElement, gsap.core.Tween>();
 

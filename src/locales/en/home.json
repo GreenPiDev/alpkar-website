@@ -2,32 +2,35 @@
   "hero": {
     "company": "Alpkar Enerji",
     "tagline": "Strong and Innovative Energy Solutions",
-    "slides": [
-      {
-        "title": "Strong Energy, <em>Uninterrupted Future</em>",
-        "text": "Reliable and sustainable energy solutions."
-      },
-      {
-        "title": "Efficient Systems, <em>Maximum Performance</em>",
-        "text": "High-efficiency energy and engineering solutions."
-      },
-      {
-        "title": "Lighting the Future <em>with Technology</em>",
-        "text": "Innovative engineering and energy systems."
-      },
-      {
-        "title": "Secure <em>Your Energy</em>",
-        "text": "Strong infrastructure, quality materials and durable systems."
+    "site": {
+      "hintPointer": "Drag to turn, click the machines",
+      "hintTouch": "Swipe sideways to turn, tap the machines",
+      "items": {
+        "crane": {
+          "name": "Tower Crane",
+          "action": "Move the load"
+        },
+        "transformer": {
+          "name": "Power Transformer",
+          "action": "Energize"
+        },
+        "solar": {
+          "name": "Solar Plant",
+          "action": "Turn the panels to the sun"
+        },
+        "turbine": {
+          "name": "Wind Turbine",
+          "action": "Spin up the rotor"
+        },
+        "excavator": {
+          "name": "Excavator",
+          "action": "Dig the cable trench"
+        },
+        "pylon": {
+          "name": "Transmission Line",
+          "action": "Energize the line"
+        }
       }
-    ],
-    "carousel": {
-      "label": "Slogans",
-      "slide": "Slogan {{current}} of {{total}}",
-      "goTo": "Go to slogan {{index}}",
-      "previous": "Previous slogan",
-      "next": "Next slogan",
-      "credit": "Photo: {{author}}, {{license}}",
-      "jump": "Go down to {{section}}"
     }
   },
   "about": {

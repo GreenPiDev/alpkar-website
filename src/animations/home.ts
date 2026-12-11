@@ -1,4 +1,4 @@
-import { gsap, MOTION, SplitText } from './gsap';
+import { gsap, SplitText } from './gsap';
 
 /**
  * Metin, kaydırdıkça kelime kelime "enerjilenir": sönük başlayan kelimeler sırayla tam renge çıkar.
@@ -50,38 +50,4 @@ export function runCurrentOnScroll(nodes: Element[], segments: Element[], trigge
   });
 
   return timeline;
-}
-
-/** Kelime maskelerinden yükselen başlık (hero sloganı gibi elle bölünmüş metinler için). */
-export function riseWords(words: Element[], { delay = 0 }: { delay?: number } = {}) {
-  return gsap.from(words, {
-    yPercent: 115,
-    duration: MOTION.slow * 1.2,
-    ease: MOTION.ease,
-    stagger: MOTION.stagger * 1.4,
-    delay,
-  });
-}
-
-/**
- * Hero'daki slogandan inilen bölümün ana başlığı (ya da açılış beyanı) "akım gelince" yanar: sönük başlar,
- * floresan lamba gibi iki kez titreyip tam renge çıkar. Yalnızca opaklık değişir.
- */
-export function energizeHeading(target: HTMLElement) {
-  gsap.killTweensOf(target, 'opacity');
-  return gsap.fromTo(
-    target,
-    { opacity: 0.2 },
-    {
-      keyframes: [
-        { opacity: 1, duration: 0.06 },
-        { opacity: 0.35, duration: 0.08 },
-        { opacity: 1, duration: 0.05 },
-        { opacity: 0.6, duration: 0.1, delay: 0.08 },
-        { opacity: 1, duration: 0.25 },
-      ],
-      ease: 'none',
-      clearProps: 'opacity',
-    },
-  );
 }

@@ -2,32 +2,35 @@
   "hero": {
     "company": "Alpkar Enerji",
     "tagline": "Güçlü ve Yenilikçi Enerji Çözümleri",
-    "slides": [
-      {
-        "title": "Güçlü Enerji, <em>Kesintisiz Gelecek</em>",
-        "text": "Güvenilir ve sürdürülebilir enerji çözümleri."
-      },
-      {
-        "title": "Verimli Sistemler, <em>Maksimum Performans</em>",
-        "text": "Yüksek verimli enerji ve mühendislik çözümleri."
-      },
-      {
-        "title": "Teknoloji ile <em>Geleceği Aydınlatıyoruz</em>",
-        "text": "Yenilikçi mühendislik ve enerji sistemleri."
-      },
-      {
-        "title": "Enerjinizi <em>Güvene Alın</em>",
-        "text": "Güçlü altyapı, kaliteli malzeme ve dayanıklı sistemler."
+    "site": {
+      "hintPointer": "Sürükleyerek çevirin, öğelere tıklayın",
+      "hintTouch": "Yana kaydırarak çevirin, öğelere dokunun",
+      "items": {
+        "crane": {
+          "name": "Kule Vinç",
+          "action": "Yükü taşı"
+        },
+        "transformer": {
+          "name": "Güç Trafosu",
+          "action": "Enerji ver"
+        },
+        "solar": {
+          "name": "Güneş Santrali",
+          "action": "Panelleri güneşe çevir"
+        },
+        "turbine": {
+          "name": "Rüzgâr Türbini",
+          "action": "Rotoru hızlandır"
+        },
+        "excavator": {
+          "name": "Ekskavatör",
+          "action": "Kablo kanalını kaz"
+        },
+        "pylon": {
+          "name": "Enerji Nakil Hattı",
+          "action": "Hattı enerjilendir"
+        }
       }
-    ],
-    "carousel": {
-      "label": "Sloganlar",
-      "slide": "Slogan {{current}} / {{total}}",
-      "goTo": "{{index}}. slogana geç",
-      "previous": "Önceki slogan",
-      "next": "Sonraki slogan",
-      "credit": "Fotoğraf: {{author}}, {{license}}",
-      "jump": "{{section}} bölümüne in"
     }
   },
   "about": {

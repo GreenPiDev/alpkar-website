@@ -77,7 +77,7 @@ export function HomeServices({
       aria-labelledby={titleId}
     >
       <header className={styles.head}>
-        <h2 id={titleId} className={styles.title} tabIndex={-1} data-services-title data-arrival>
+        <h2 id={titleId} className={styles.title} tabIndex={-1} data-services-title>
           {t('services.title')}
         </h2>
       </header>

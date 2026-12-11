@@ -21,7 +21,7 @@
 }
 
 /*
- * Tek ekran ("kare"): hero'daki sloganlardan inilen dört bölüm masaüstünde ve yatay tablette kaydırmadan tek ekranda
+ * Tek ekran ("kare"): ana sayfanın dört bölümü masaüstünde ve yatay tablette kaydırmadan tek ekranda
  * okunur. Bölüm en az ekran boyundadır, içerik sabit (küçülmüş) header'ın altında kalan alanda dikeyde ortalanır.
  * Bileşenler bu kipte yazı boylarını ve aralıkları ekran yüksekliğiyle de (svh) sınırlar. Daha alçak pencerede,
  * dikey tablette ve telefonda doğal akış sürer. Kip koşulu bileşenlerde aynen tekrarlanır: (min-width: 64rem) and (min-height: 37.5rem).

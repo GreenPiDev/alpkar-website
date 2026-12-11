@@ -36,9 +36,6 @@ export const MOTION = {
   curtainOpenOverlap: 0.1,
   // Yarılar ayrılmaya başladıktan sonra yeni sayfanın giriş animasyonu bu kadar bekler.
   curtainReveal: 0.25,
-  // Ana sayfa hero'su: her sloganın ekranda kalma süresi ve sloganlar arası geçiş.
-  heroSlide: 6.5,
-  heroSwap: 0.9,
   // Ürün dizininde önizleme görselinin fareyi izleme gecikmesi.
   previewFollow: 0.6,
   // Header'ın sayfa tepesindeki ve kaydırılmış düzeni arasındaki geçiş.

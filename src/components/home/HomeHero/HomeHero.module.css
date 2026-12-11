@@ -1,18 +1,14 @@
 /*
- * Açılış bölümü: ilk ekranı tamamen kaplayan fotoğraflı, koyu sahne (karusel); marka bandı sahnenin bittiği
- * yerden, açık zeminde başlar.
+ * Açılış bölümü: ilk ekranı tamamen kaplayan 3D gece şantiyesi; marka bandı sahnenin bittiği yerden, açık zeminde
+ * başlar.
  */
 .hero {
-  --muted: color-mix(in srgb, currentColor 62%, transparent);
-
   display: flex;
   flex-direction: column;
-  /* Kullanıcı geçişinde kayan sloganlar ve fotoğraflar kenardan taşıp yatay kaydırma çubuğu açmasın. */
-  overflow-x: clip;
 }
 
 /*
- * Marka bandı, sahnenin altında açık zeminli şerit; karusel ile tanıtımın beyanına eşit uzaklıkta durur.
+ * Marka bandı, sahnenin altında açık zeminli şerit; sahne ile tanıtımın beyanına eşit uzaklıkta durur.
  * Alttaki boşluğu tanıtım bölümünün üst payı verir, ikisi de `--home-band-space`.
  */
 .marquee {
@@ -21,34 +17,61 @@
   background: var(--surface-bg);
 }
 
-/*
- * Slogan altta, kontrollerin üstünde; geniş ekranda kontroller sağa, alt metnin hizasına yaslanır.
- * Slogan tabana yapışmaz, alttan bir pay bırakılarak biraz yukarıda durur.
- */
+/* Tam ekran sahne: header'ın arkasından ekranın alt kenarına kadar. Zemin, sahnenin sis rengiyle aynı koyulukta. */
 .stage {
-  /* Önceki/sonraki okunun boyu ve görünen ok. */
-  --arrow-height: calc(var(--touch-target) * 1.5);
-  --arrow-icon: clamp(1rem, 0.8rem + 0.6vw, 1.375rem);
-  /* Slogan, alt metni ve kontroller arasındaki ortak aralık (dar ekranda üçü eşit aralıklı alt alta). */
-  --hero-gap: clamp(1rem, 0.75rem + 1vw, 1.75rem);
-
   position: relative;
-  /* Fotoğraf katmanı sahnenin içinde, yazıların altında kalır. */
   isolation: isolate;
-  display: grid;
-  /* Tam ekran: header'ın arkasından ekranın alt kenarına kadar. */
-  min-block-size: 100svh;
-  grid-template-areas:
-    'slides'
-    'controls';
-  grid-template-rows: 1fr auto;
-  row-gap: var(--hero-gap);
-  padding: calc(var(--header-height) + var(--space-md)) var(--gutter) clamp(2rem, 1.25rem + 2.5vw, 3.75rem);
+  block-size: 100svh;
+  min-block-size: 30rem;
   overflow: clip;
   color: var(--surface-fg);
-  background: var(--surface-bg);
-  /* Dikey kaydırma tarayıcıda kalır, yatay çekiş slogan değiştirir. */
+  background: var(--color-night);
+}
+
+/* Tuval ilk kareler hazır olunca solarak gelir; sahnenin ışıkları ardından yanar (SiteCanvas). */
+.canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+  /* Yatay sürükleme sahneyi çevirir, dikey parmak hareketi sayfayı kaydırır. */
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.canvas[data-ready='true'] {
+  opacity: 1;
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: saturate(0.78) brightness(0.7);
+}
+
+/*
+ * Karartma: üstte header yazıları okunsun, altta sahne marka bandına yumuşak insin, kenarlarda göz ortaya toplansın.
+ * Post-process yerine maliyetsiz CSS katmanı; işaretçiyi almaz.
+ */
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-carbon) 55%, transparent) 0%,
+      transparent calc(var(--header-height) + 4rem),
+      transparent 82%,
+      color-mix(in srgb, var(--color-carbon) 45%, transparent) 100%
+    ),
+    radial-gradient(ellipse 80% 75% at 50% 52%, transparent 60%, color-mix(in srgb, var(--color-carbon) 30%, transparent) 100%);
 }
 
 .srOnly {
@@ -61,510 +84,95 @@
 }
 
 /*
- * Fotoğraflar üst üste durur, her biri sahneyi kaplayan bir çerçevede. Kullanıcı geçişinde çerçeve sloganla
- * birlikte kayar, içindeki fotoğraf ters yönde yavaş akar (parallax); kendiliğinden geçişte üst üste erirler.
+ * Öğe etiketi: öğenin tepesinde, adı ve altında yapılacak eylem. Konum SiteCanvas'ta her karede --x / --y ile verilir
+ * (öğenin ekran izdüşümü). Üst kenarında vurgu renkli kısa hat: sahnedeki akımla aynı dil. Yalnızca opacity ve transform.
  */
-.photos {
+.label {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.photoFrame {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-/* Renkler hafifçe soldurulur ve koyulaştırılır: dört farklı fotoğraf tek bir dizi gibi durur. */
-.photo {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  filter: saturate(0.78) brightness(0.82);
-  user-select: none;
-}
-
-/*
- * Yazının okunması için karartma: header için üstte, dev slogan ve kontroller için altta koyu,
- * fotoğrafın en çok göründüğü yer ortası.
- */
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background:
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-carbon) 72%, transparent) 0%,
-      color-mix(in srgb, var(--color-carbon) 30%, transparent) 30%,
-      color-mix(in srgb, var(--color-carbon) 45%, transparent) 55%,
-      color-mix(in srgb, var(--color-carbon) 88%, transparent) 100%
-    ),
-    linear-gradient(to right, color-mix(in srgb, var(--color-carbon) 35%, transparent), transparent 60%);
-}
-
-/* Etkin fotoğrafın atfı (CC BY, CC BY-SA), sahnenin sağ alt köşesinde küçük. */
-.credit {
-  position: absolute;
-  inset-block-end: 0.375rem;
-  inset-inline-end: var(--gutter);
-  z-index: 1;
-  font-size: var(--text-lightbox-credit);
-  line-height: 1.4;
-  color: color-mix(in srgb, currentColor 55%, transparent);
-}
-
-.creditLink {
-  display: inline-block;
-  padding-block: 0.25rem;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.2em;
-  transition:
-    color var(--duration-base) var(--ease-standard),
-    text-decoration-color var(--duration-base) var(--ease-standard);
-}
-
-.creditLink:focus-visible {
-  color: var(--surface-fg);
-  text-decoration-color: currentColor;
-}
-
-/* Sloganlar üst üste durur: kap en uzun sloganın boyunu alır, geçişte yerleşim kaymaz. */
-.slides {
-  container-type: inline-size;
-  grid-area: slides;
-  align-self: end;
-  min-inline-size: 0;
-}
-
-.slideStack {
+  inset: 0 auto auto 0;
+  z-index: 2;
   display: grid;
-}
-
-.slide {
-  /* Alt metin hizası için ölçü kökü (offsetLeft). */
-  position: relative;
-  display: grid;
-  grid-area: 1 / 1;
-  gap: var(--hero-gap);
-  align-content: end;
-}
-
-/* Yazı boyu, en uzun tek kelime kabın genişliğine sığacak kadar sınırlıdır; satırlar kelime arasında kırılır. */
-.slogan {
-  max-inline-size: 12.5em;
-  font-family: var(--font-display);
-  font-size: min(var(--text-home-slogan), 11.5cqi);
-  font-weight: var(--weight-display);
-  line-height: 0.98;
-  letter-spacing: var(--tracking-display);
-  text-wrap: balance;
-}
-
-/* Kelime maskesi. Pay verilmezse İ'nin noktası ve ş, ç, y'nin alt uzantısı kesilir. */
-.mask {
-  display: inline-block;
-  padding-block: 0.12em 0.16em;
-  margin-block: -0.12em -0.16em;
-  overflow: hidden;
-  vertical-align: top;
-}
-
-.word {
-  display: inline-block;
-}
-
-/* İkinci ton: büyük metin için zeminle en az 3:1 karşıtlık. */
-.muted {
-  color: color-mix(in srgb, currentColor 50%, transparent);
-}
-
-.slideText {
-  max-inline-size: 30em;
-  font-size: var(--text-home-slogan-text);
-  line-height: 1.5;
-  color: var(--muted);
-  text-wrap: pretty;
-}
-
-/*
- * Alt metin, sloganın manşeti olduğu bölüme inen bağlantıdır ("Hat"). Bölüm adı yazmaz; metnin sonundaki halkalı
- * aşağı ok "buradan aşağı iner" der ve yan oklarla aynı ritimde kısa bir adım atar. Dokunma alanı 44 px:
- * görünen satırdan taşan iç pay negatif dış payla dengelenir, aralıklar ve hizalar değişmez.
- */
-.jump {
-  position: relative;
-  justify-self: start;
-  padding-block: max(0px, (var(--touch-target) - 1lh) / 2);
-  margin-block: min(0px, (1lh - var(--touch-target)) / 2);
-  transition: color var(--duration-base) var(--ease-standard);
-}
-
-.jumpText {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    text-decoration-color var(--duration-base) var(--ease-standard);
-}
-
-/*
- * Bölümün adı: okun hemen solunda, bir satır yüksekliğindeki maskenin altında bekler. Üzerine gelince alt metin
- * söner, ad maskeden yükselir.
- */
-.jumpTarget {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: calc(1.625em + 0.625em);
-  block-size: 1lh;
-  overflow: hidden;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0.625rem 0.875rem 0.6875rem;
   white-space: nowrap;
   pointer-events: none;
-  translate: 0 -50%;
-}
-
-.jumpTargetText {
-  display: block;
-  font-weight: var(--weight-medium);
-  color: var(--surface-fg);
-  transform: translateY(105%);
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.jump:focus-visible .jumpText {
+  background: color-mix(in srgb, var(--color-carbon) 78%, transparent);
+  border-block-start: 2px solid var(--color-accent);
   opacity: 0;
-}
-
-.jump:focus-visible .jumpTargetText {
-  transform: translateY(0);
-}
-
-.jumpIcon {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 1.625em;
-  block-size: 1.625em;
-  margin-inline-start: 0.625em;
-  overflow: hidden;
-  color: var(--surface-fg);
-  vertical-align: middle;
-  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-  border-radius: 50%;
+  /* Konum (transform) her karede değişir ve geçişsizdir; görünürken yalnızca küçük bir yükselme (translate) canlanır. */
+  transform: translate(var(--x, -100vw), var(--y, 0)) translate(-50%, calc(-100% - 0.75rem));
+  translate: 0 0.375rem;
   transition:
-    color var(--duration-base) var(--ease-standard),
-    background-color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard);
+    opacity var(--duration-fast) var(--ease-standard),
+    translate var(--duration-fast) var(--ease-standard);
 }
 
-/* İki kopya üst üste: hover'da ilki aşağı akıp çıkar, ikincisi yukarıdan iner (akım hattan geçer gibi). */
-.jumpArrow {
-  grid-area: 1 / 1;
-  inline-size: 0.875em;
-  block-size: 0.875em;
-  transition: transform var(--duration-base) var(--ease-out);
+.label[data-visible='true'] {
+  opacity: 1;
+  translate: 0 0;
 }
 
-.jumpArrow:first-child {
-  animation: arrowDrop var(--duration-pulse) var(--ease-standard) infinite;
+.labelName {
+  font-family: var(--font-hero);
+  font-size: var(--text-home-site-label);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
-.jumpArrow:last-child {
-  transform: translateY(-200%);
-}
-
-@keyframes arrowDrop {
-  0%,
-  50%,
-  100% {
-    transform: translateY(0);
-  }
-
-  25% {
-    transform: translateY(0.1875em);
-  }
-}
-
-.jump:focus-visible {
-  outline-offset: 2px;
-}
-
-.jump:active .jumpIcon {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-/*
- * Sayaç ve slogan hatları tek satırda. Dokunma alanı (44 px) görünen satırdan yüksek; fazlası yukarı taşar ki
- * alt metinle arasındaki görünen boşluk da ortak aralığa eşit olsun.
- */
-.controls {
-  display: flex;
-  grid-area: controls;
-  margin-block-start: calc((var(--touch-target) - 1lh) / -2);
-  gap: var(--space-md);
-  align-items: center;
-}
-
-.counter {
-  flex: none;
+.labelAction {
   font-size: var(--text-home-meta);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+}
+
+/* İlk etkileşime kadar sol altta duran kullanım ipucu. */
+.hint {
+  position: absolute;
+  inset-block-end: max(var(--space-md), env(safe-area-inset-bottom));
+  inset-inline-start: var(--gutter);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: var(--text-home-meta);
   letter-spacing: var(--tracking-label);
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 
-.counterTotal {
-  color: var(--muted);
+.hint[data-visible='true'] {
+  opacity: 1;
 }
 
-.segments {
-  display: flex;
-  flex: 1;
-  gap: 0.375rem;
-  max-inline-size: 22rem;
+.hintIcon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
 }
 
-.segments > li {
-  flex: 1;
+@media (prefers-reduced-motion: no-preference) {
+  .hint[data-visible='true'] .hintIcon {
+    animation: nudge var(--duration-pulse) var(--ease-standard) infinite;
+  }
 }
 
-/* Dokunma alanı 44 px, görünen hat 2 px. */
-.segment {
-  display: flex;
-  align-items: center;
-  inline-size: 100%;
-  min-block-size: var(--touch-target);
-  cursor: pointer;
-}
-
-.track {
-  position: relative;
-  flex: 1;
-  block-size: 2px;
-  overflow: hidden;
-  background: var(--surface-hairline);
-  transition: background-color var(--duration-base) var(--ease-standard);
-}
-
-.fill {
-  position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
-.segment:focus-visible {
-  outline-offset: 0;
-}
-
-/*
- * Yan kenarların ortasındaki oklar. Görünen ok kenar boşluğunun (gutter) içinde durur, böylece dev
- * sloganın harflerine binmez; dokunma alanı 44 px genişliğinde ve içeri doğru taşar.
- * Konum transform'suz verilir, çünkü açılışta GSAP transform'la yükseltir.
- */
-.arrow {
-  position: absolute;
-  inset-block-start: 50%;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  inline-size: var(--touch-target);
-  block-size: var(--arrow-height);
-  margin-block-start: calc(var(--arrow-height) / -2);
-  /* Sahnenin ortası fotoğrafın en açık yeri, ok soluk tonda kaybolmasın. */
-  color: color-mix(in srgb, currentColor 85%, transparent);
-  cursor: pointer;
-  transition: color var(--duration-base) var(--ease-standard);
-}
-
-.arrowPrev {
-  inset-inline-start: 0;
-  justify-content: flex-start;
-  padding-inline-start: max(0.125rem, (var(--gutter) - var(--arrow-icon)) / 2);
-}
-
-.arrowNext {
-  inset-inline-end: 0;
-  justify-content: flex-end;
-  padding-inline-end: max(0.125rem, (var(--gutter) - var(--arrow-icon)) / 2);
-}
-
-.arrowGlyph {
-  display: block;
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.arrowNext .arrowGlyph {
-  transform: scaleX(-1);
-}
-
-/*
- * Ok, gösterdiği yöne doğru düzenli aralıkla kısa bir adım atıp geri döner: kaydırılabildiğini sezdirir.
- * Hareket iç öğede: dış öğenin hover/basma kayması ve sonraki okun aynalaması (scaleX(-1)) bozulmaz;
- * aynalanan okta aynı kare kümesi kendiliğinden sağa doğru işler.
- */
-.arrowIcon {
-  display: block;
-  inline-size: var(--arrow-icon);
-  block-size: var(--arrow-icon);
-  animation: arrowNudge var(--duration-pulse) var(--ease-standard) infinite;
-}
-
-@keyframes arrowNudge {
+@keyframes nudge {
   0%,
-  50%,
+  60%,
   100% {
     transform: translateX(0);
   }
 
-  25% {
-    transform: translateX(-0.3125rem);
-  }
-}
-
-.arrow:focus-visible {
-  outline-offset: -2px;
-}
-
-.arrow:active .arrowGlyph {
-  transform: translateX(-0.1875rem);
-}
-
-.arrowNext:active .arrowGlyph {
-  transform: scaleX(-1) translateX(-0.1875rem);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .segment:hover .track {
-    background: color-mix(in srgb, currentColor 35%, transparent);
-  }
-
-  /* Masaüstünde tıklayıp sürükleyerek geçilir. */
-  .stage {
-    cursor: grab;
-  }
-
-  .stage[data-dragging] {
-    cursor: grabbing;
-  }
-
-  .arrow:hover {
-    color: var(--color-accent);
-  }
-
-  .creditLink:hover {
-    color: var(--surface-fg);
-    text-decoration-color: currentColor;
-  }
-
-  .jump:hover {
-    color: var(--surface-fg);
-  }
-
-  .jump:hover .jumpText {
-    opacity: 0;
-  }
-
-  .jump:hover .jumpTargetText {
-    transform: translateY(0);
-  }
-
-  .jump:hover .jumpIcon {
-    color: var(--color-white);
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  .jump:hover .jumpArrow:first-child {
-    animation: none;
-    transform: translateY(200%);
-  }
-
-  .jump:hover .jumpArrow:last-child {
-    transform: translateY(0);
-  }
-
-  /* Ok, gideceği yöne doğru kısa bir adım atar; üzerindeyken kendi salınımı durur. */
-  .arrow:hover .arrowIcon {
-    animation-play-state: paused;
-  }
-
-  .arrow:hover .arrowGlyph {
+  70% {
     transform: translateX(-0.25rem);
   }
 
-  .arrowNext:hover .arrowGlyph {
-    transform: scaleX(-1) translateX(-0.25rem);
-  }
-}
-
-@media (min-width: 64rem) {
-  /* Kontroller sağ altta, alt metnin hizasında (dar ekrandaki satır düzeni korunur). */
-  .stage {
-    row-gap: var(--space-lg);
-  }
-
-  /* Geniş ekranda slogan ve alt metni tabandan biraz yukarıda. */
-  .slides {
-    margin-block-end: clamp(1.5rem, 9svh, 7.5rem);
-  }
-
-  .controls {
-    justify-self: end;
-    margin-block-start: 0;
-    inline-size: clamp(18rem, 24vw, 26rem);
-    /* Dokunma alanının fazlası aşağı taşar, görünen hat alt boşlukla hizalı. */
-    margin-block-end: calc((var(--touch-target) - 1lh) / -2);
-  }
-
-  /* Tek satırlık alt metin dev sloganın son satırına yakın durur. */
-  .slide {
-    gap: var(--space-sm);
-  }
-
-  /*
-   * Geniş ekranda alt metin tek satırdır; sağ ucu sloganın son satırındaki son kelimenin sağ ucuyla hizalı
-   * (`--text-offset` HomeHero.tsx'te ölçülür).
-   */
-  .slideText {
-    justify-self: start;
-    inline-size: max-content;
-    max-inline-size: none;
-    margin-inline-start: var(--text-offset, 0px);
-    white-space: nowrap;
-  }
-}
-
-/* Kısa yatay ekranlarda (yatay telefon) slogan küçülür ki sahne ilk ekrana sığsın. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .slogan {
-    font-size: min(var(--text-home-slogan), 11.5cqi, 16svh);
-  }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track,
-  .arrow,
-  .arrowGlyph,
-  .creditLink,
-  .jump,
-  .jumpText,
-  .jumpIcon,
-  .jumpArrow,
-  .jumpTargetText {
-    transition: none;
-  }
-
-  .arrowIcon,
-  .jumpArrow:first-child {
-    animation: none;
+  85% {
+    transform: translateX(0.25rem);
   }
 }

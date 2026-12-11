@@ -57,7 +57,7 @@ export function HomeAbout({ withRail = false, id }: { withRail?: boolean; id?: s
         {t('about.label')}
       </h2>
 
-      <p className={styles.statement} data-illuminate data-arrival>
+      <p className={styles.statement} data-illuminate>
         <RichText text={t('about.statement')} />
       </p>
 

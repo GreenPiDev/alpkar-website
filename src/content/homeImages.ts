@@ -1,12 +1,13 @@
 import type { ImageCredit } from '../components/ui/Lightbox/Lightbox';
 
 /**
- * Ana sayfa hero'sundaki slogan fotoğrafları, `hero.slides` sırasıyla birebir eşleşir.
+ * Sitenin temsilî fotoğraf dizisi (alacakaranlıktan geceye). Ana sayfa hero'su artık 3D şantiyedir; dizinin ilki
+ * `PageHero` bandında, ikincisi footer'da ve WebGL olmayan cihazlarda hero'nun yedeğinde kullanılır.
  * Temsilî serbest lisanslı fotoğraflardır (Wikimedia Commons, Aralık 2026), Alpkar'ın kendi tesisleri değildir;
  * firmanın kendi fotoğrafları gelince aynı adla değiştirilip burası güncellenir.
  * Her fotoğraf üç genişlikte WebP'dir (`HERO_PHOTO_WIDTHS`): `public/home/<name>-<genişlik>.webp`.
  * `ratio`: genişlik / yükseklik. `position`: dar ve dikey ekranda kırpılırken korunacak odak (object-position).
- * `credit`: CC BY ve CC BY-SA lisanslarının istediği atıf, hero'nun köşesinde etkin fotoğraf için gösterilir.
+ * `credit`: CC BY ve CC BY-SA lisanslarının istediği atıf.
  */
 export type HeroPhoto = {
   name: string;
