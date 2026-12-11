@@ -29,6 +29,8 @@ export const MOTION = {
   curtainLabel: 0.5,
   curtainLabelDelay: 0.1,
   curtainLabelStagger: 0.03,
+  // Ortadaki harften en dıştakine kadar geçen gecikmenin tavanı: uzun sayfa adlarında harf aralığı sıklaşır, perde uzamaz.
+  curtainLabelSpread: 0.15,
   curtainHold: 0.15,
   // Yarılar, son harf maskesinden çıkmadan bu kadar önce ayrılmaya başlar (eğrinin yavaş başlangıcı payı).
   curtainOpenOverlap: 0.1,

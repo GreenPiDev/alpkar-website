@@ -32,6 +32,15 @@ function getCapCenterShift(font: string): number | null {
 }
 
 /**
+ * Harfler arası gecikme. Kısa adlarda sabit aralık kullanılır, uzun adlarda ortadan en dış harfe
+ * kadar geçen süre `curtainLabelSpread` ile sınırlanır: perde süresi yazı uzunluğuyla büyümez.
+ */
+function getLabelStaggerEach(charCount: number): number {
+  if (charCount <= 1) return MOTION.curtainLabelStagger;
+  return Math.min(MOTION.curtainLabelStagger, (MOTION.curtainLabelSpread * 2) / (charCount - 1));
+}
+
+/**
  * Yarıların ayrılmaya başlayacağı an (çıkış zaman çizelgesinin başından, saniye).
  * Ek yeri ekranın ortasında, harflerin tam arkasında açılır: harfler maskesinden çıkmadan
  * yarılar ayrılırsa beyaz yazı bir an yeni sayfanın üstünde kalır. Bu yüzden açılma,
@@ -39,7 +48,7 @@ function getCapCenterShift(font: string): number | null {
  */
 function getOpenAt(charCount: number): number {
   if (charCount === 0) return 0;
-  const lastCharEnd = MOTION.curtainLabel + (MOTION.curtainLabelStagger * (charCount - 1)) / 2;
+  const lastCharEnd = MOTION.curtainLabel + (getLabelStaggerEach(charCount) * (charCount - 1)) / 2;
   return Math.max(0, lastCharEnd - MOTION.curtainOpenOverlap);
 }
 
@@ -81,7 +90,8 @@ export function PageTransition() {
       const isReduced = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
       // Harfler (ana sayfada logo) hedef değiştikçe yeniden çizildiği için her seferinde güncel liste alınır.
       const getChars = () => gsap.utils.toArray<HTMLElement>(`.${styles.char}`, root);
-      const labelStagger = { each: MOTION.curtainLabelStagger, from: 'center' } as const;
+      const getLabelStagger = (charCount: number) =>
+        ({ each: getLabelStaggerEach(charCount), from: 'center' }) as const;
 
       const handleCovered = () => {
         phase = 'covered';
@@ -127,7 +137,7 @@ export function PageTransition() {
           tl.fromTo(
             chars,
             { yPercent: 110 },
-            { yPercent: 0, duration: MOTION.curtainLabel, stagger: labelStagger },
+            { yPercent: 0, duration: MOTION.curtainLabel, stagger: getLabelStagger(chars.length) },
             MOTION.curtainLine * 0.85 + MOTION.curtainLabelDelay,
           );
         }
@@ -155,7 +165,11 @@ export function PageTransition() {
         });
 
         if (chars.length > 0) {
-          tl.to(chars, { yPercent: -110, duration: MOTION.curtainLabel, stagger: labelStagger }, 0);
+          tl.to(
+            chars,
+            { yPercent: -110, duration: MOTION.curtainLabel, stagger: getLabelStagger(chars.length) },
+            0,
+          );
         }
 
         // 3. Açılma: harfler çıkınca iki yarı kapı gibi ayrılır, yeni sayfa ortadan görünür.

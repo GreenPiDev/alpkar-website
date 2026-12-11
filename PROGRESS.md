@@ -194,6 +194,7 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa geçişi, sayfa
 - Süreler `MOTION.curtain*` sabitlerinde, `curtainReveal` yeni sayfa girişini açılmaya denk getirir. Gezinme mantığı, dil değişiminde çalışmama ve `prefers-reduced-motion` solması aynı kaldı.
 - Ana sayfaya gidişte sayfa adı yerine logo (`logo-for-dark-surface.png`) maskesinden yükselir. Kartal perdede kaybolmasın diye CSS `filter` ile tamamen beyaz çiziliyor, firmadan beyaz SVG gelince değiştirilecek, genişliği `--curtain-logo-width`. Logo yolları `src/content/brand.ts` içinde, Header da buradan alır.
 - Perde yazısı küçültüldü (`--text-page-transition`, en çok 8rem). Büyük harflerin ortası ekranın ortasına oturur: fontun üst/alt pay farkı açılışta canvas ile ölçülüp `--curtain-label-shift` olarak yazıya uygulanır.
+- Perde süresi yazı uzunluğuyla büyümez: ortadaki harften en dış harfe kadar geçen gecikme `MOTION.curtainLabelSpread` (0.15 sn) ile sınırlı. 11 harfe kadar aralık 0.03 sn olarak kalıyor, daha uzun adlarda harfler daha sık geliyor. Uzun ürün adlarında perde ~3.2 sn yerine ~2.3 sn sürüyor. Tarayıcıda görülmedi: 40+ harfli adda dalganın hâlâ ortadan dışa okunduğu kontrol edilmeli.
 - Tip kontrolü, lint ve build temiz geçti. Tarayıcıda görsel kontrol yapılmadı: yazının ortalanması, tempo, 360 px'te uzun sayfa adlarının kırılması ve mobilde ek yerinin konumu kontrol edilmeli.
 
 ### Şablon: Bilgi merkezi sayfası (Adanex projesinden genelleştirildi)
