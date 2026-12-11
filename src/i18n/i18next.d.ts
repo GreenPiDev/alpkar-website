@@ -3,7 +3,6 @@ import type common from '../locales/tr/common.json';
 import type contact from '../locales/tr/contact.json';
 import type corporatePage from '../locales/tr/corporatePage.json';
 import type home from '../locales/tr/home.json';
-import type knowledge from '../locales/tr/knowledge.json';
 import type productPage from '../locales/tr/productPage.json';
 import type references from '../locales/tr/references.json';
 import type servicePage from '../locales/tr/servicePage.json';
@@ -17,7 +16,6 @@ declare module 'i18next' {
       contact: typeof contact;
       corporatePage: typeof corporatePage;
       home: typeof home;
-      knowledge: typeof knowledge;
       productPage: typeof productPage;
       references: typeof references;
       servicePage: typeof servicePage;

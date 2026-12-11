@@ -36,10 +36,6 @@ export const MOTION = {
   curtainOpenOverlap: 0.1,
   // Yarılar ayrılmaya başladıktan sonra yeni sayfanın giriş animasyonu bu kadar bekler.
   curtainReveal: 0.25,
-  // "Kaydır" belirtecindeki harf silindirleri.
-  scrollCueStep: 0.6,
-  scrollCueStagger: 0.065,
-  scrollCuePause: 0.55,
   // Ana sayfa hero'su: her sloganın ekranda kalma süresi ve sloganlar arası geçiş.
   heroSlide: 6.5,
   heroSwap: 0.9,

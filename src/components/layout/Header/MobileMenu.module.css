@@ -51,31 +51,3 @@
 .footer {
   flex-shrink: 0;
 }
-
-/* Geçici: örnek sayfalar, yalnızca geliştirmede görünür. */
-.sample {
-  margin-block-start: var(--space-md);
-  font-size: clamp(1rem, 4vw, 1.25rem);
-}
-
-.sampleTitle {
-  font-weight: var(--weight-medium);
-  opacity: 0.56;
-}
-
-.sampleList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-md);
-}
-
-.sampleLink {
-  display: block;
-  min-block-size: var(--touch-target);
-  font-weight: var(--weight-medium);
-  line-height: 2.75rem;
-}
-
-.sampleLink:not(.active) {
-  opacity: 0.72;
-}

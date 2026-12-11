@@ -62,17 +62,6 @@
         "electricalSafety": "Elektriksel Güvenlik Malzemeleri",
         "earthingLightning": "Topraklama ve Yıldırımdan Korunma Ürünleri"
       }
-    },
-    "sampleItems": {
-      "home": "Ana Sayfa",
-      "about": "Hakkında",
-      "services": "Hizmetlerimiz",
-      "projects": "Çalışmalarımız",
-      "contact": "İletişim",
-      "knowledgeCenter": "Bilgi Merkezi"
-    },
-    "sampleMenu": {
-      "label": "Tüm Butonlar"
     }
   },
   "language": {
@@ -92,26 +81,8 @@
     "source": "Kaynak",
     "line": "Fotoğraf: {{author}}, {{license}}"
   },
-  "scrollCue": "Kaydır",
   "sectionRail": {
     "label": "Bölümler arasında gezinme"
-  },
-  "device": {
-    "mobile": "Mobil",
-    "tabletPortrait": "Dikey tablet",
-    "tabletLandscape": "Yatay tablet",
-    "desktop": "Masaüstü"
-  },
-  "demo": {
-    "detectedDevice": "Algılanan cihaz: {{device}}",
-    "dark": {
-      "eyebrow": "Koyu zemin",
-      "title": "Bu bölümde header beyaz görünür."
-    },
-    "light": {
-      "eyebrow": "Açık zemin",
-      "title": "Bu bölümde header siyah görünür."
-    }
   },
   "brands": {
     "title": "Birlikte çalıştığımız markalar",

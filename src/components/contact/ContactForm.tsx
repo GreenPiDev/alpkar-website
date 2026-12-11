@@ -15,6 +15,7 @@ import {
   type ContactRequest,
   contactFormSchema,
 } from '../../forms/contactSchema';
+import { createSubmissionId } from '../../forms/createSubmissionId';
 import { usePrefersReducedMotion } from '../../hooks/useDevice';
 import { useSmoothScroll } from '../../hooks/useSmoothScroll';
 import { getLocaleFromPathname } from '../../i18n/locale';
@@ -122,7 +123,7 @@ export function ContactForm() {
   const [submittedName, setSubmittedName] = useState('');
   const [isKvkkOpen, setIsKvkkOpen] = useState(false);
   // Aynı gönderim ağ hatasıyla tekrarlanırsa sunucu ikinci e-postayı göndermez.
-  const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
+  const [submissionId, setSubmissionId] = useState(createSubmissionId);
 
   const {
     register,
@@ -237,7 +238,7 @@ export function ContactForm() {
       if (!response.ok || !isSuccessResponse(result)) throw new Error('delivery');
 
       setSubmittedName(values.name);
-      setSubmissionId(crypto.randomUUID());
+      setSubmissionId(createSubmissionId());
       setIsKvkkOpen(false);
       reset();
       setStatus('success');

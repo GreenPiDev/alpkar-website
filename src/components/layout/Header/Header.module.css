@@ -21,6 +21,21 @@
   block-size: var(--header-height);
   padding-block-start: env(safe-area-inset-top);
   padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/*
+ * Dar ekranda aşağı kaydırınca çubuk yukarı çekilir. Transform header'a değil çubuğa verilir:
+ * header'da transform olsaydı içindeki sabit konumlu mobil menü ekrana değil header'a göre yerleşirdi.
+ */
+.header[data-hidden='true'] .bar {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
 }
 
 .logo,

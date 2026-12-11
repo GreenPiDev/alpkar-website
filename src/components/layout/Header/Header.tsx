@@ -5,7 +5,7 @@ import { Flip, MOTION, useGSAP } from '../../../animations/gsap';
 import { playHeaderIntro } from '../../../animations/headerIntro';
 import { LOGO_FOR_DARK, LOGO_FOR_LIGHT, LOGO_HEIGHT, LOGO_WIDTH } from '../../../content/brand';
 import { CORPORATE_BASE_PATH, CORPORATE_MENU } from '../../../content/corporate';
-import { MAIN_CONTENT_ID, NAV_ITEMS, SHOW_SAMPLE_PAGES } from '../../../content/navigation';
+import { MAIN_CONTENT_ID, NAV_ITEMS } from '../../../content/navigation';
 import { PRODUCT_MENU, PRODUCTS_BASE_PATH } from '../../../content/products';
 import { SERVICE_MENU, SERVICES_BASE_PATH } from '../../../content/services';
 import { REDUCED_MOTION_QUERY, useDevice, useIsNavCollapsed } from '../../../hooks/useDevice';
@@ -16,7 +16,6 @@ import styles from './Header.module.css';
 import { LanguageSwitch } from './LanguageSwitch';
 import { MobileMenu } from './MobileMenu';
 import { NavDropdown } from './NavDropdown';
-import { SampleMenu } from './SampleMenu';
 
 const MOBILE_MENU_ID = 'mobile-menu';
 
@@ -25,6 +24,10 @@ const NAV_START_COUNT = Math.ceil(NAV_ITEMS.length / 2);
 // Sayfa bu kadar kaydırılınca header tek satıra iner, tepeye yaklaşınca eski düzenine döner.
 const COMPACT_ENTER_Y = 80;
 const COMPACT_LEAVE_Y = 24;
+// Dar ekranda header aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir. Tepeye bu kadar yakınken hep görünür,
+// küçük titreşimler yön sayılmasın diye en az bu kadar kaydırma beklenir.
+const AUTO_HIDE_MIN_Y = 80;
+const AUTO_HIDE_DELTA = 8;
 
 export function Header() {
   const { t } = useTranslation();
@@ -43,12 +46,16 @@ export function Header() {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMenuCovering, setIsMenuCovering] = useState(false);
+  const [isScrolledAway, setIsScrolledAway] = useState(false);
   const [previousPathname, setPreviousPathname] = useState(pathname);
+  // Menü açıkken veya geniş düzende header hiç gizlenmez.
+  const isHeaderHidden = isScrolledAway && isNavCollapsed && !isMenuOpen;
 
-  // Sayfa değişince veya geniş düzene geçilince menü render sırasında kapanır.
+  // Sayfa değişince veya geniş düzene geçilince menü render sırasında kapanır, header yeni sayfada görünür başlar.
   if (pathname !== previousPathname) {
     setPreviousPathname(pathname);
     setIsMenuOpen(false);
+    setIsScrolledAway(false);
   }
   if (isMenuOpen && !isNavCollapsed) setIsMenuOpen(false);
 
@@ -80,6 +87,29 @@ export function Header() {
     };
 
     update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [isNavCollapsed]);
+
+  // Dar ekranda kaydırma yönü izlenir: aşağı inerken header yukarı çekilir, yukarı çıkarken geri gelir.
+  useEffect(() => {
+    if (!isNavCollapsed) return;
+
+    let lastY = window.scrollY;
+    const update = () => {
+      const y = window.scrollY;
+      // iOS'taki esneme payında konum negatife düşebilir, tepede header her zaman görünür.
+      if (y <= AUTO_HIDE_MIN_Y) {
+        lastY = y;
+        setIsScrolledAway(false);
+        return;
+      }
+      const delta = y - lastY;
+      if (Math.abs(delta) < AUTO_HIDE_DELTA) return;
+      lastY = y;
+      setIsScrolledAway(delta > 0);
+    };
+
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, [isNavCollapsed]);
@@ -180,6 +210,9 @@ export function Header() {
       data-device={device}
       data-layout={isNavCollapsed ? 'inline' : 'stacked'}
       data-compact={isHeaderCompact}
+      data-hidden={isHeaderHidden}
+      // Klavyeyle header'a gelindiğinde gizliyse geri gelir.
+      onFocus={() => setIsScrolledAway(false)}
     >
       <div className={styles.bar}>
         <Link
@@ -215,14 +248,7 @@ export function Header() {
               <ul className={styles.navList}>{NAV_ITEMS.slice(0, NAV_START_COUNT).map(renderNavItem)}</ul>
             </div>
             <div className={`${styles.navGroup} ${styles.navEnd}`} data-header-intro="end" data-flip="end">
-              <ul className={styles.navList}>
-                {NAV_ITEMS.slice(NAV_START_COUNT).map(renderNavItem)}
-                {SHOW_SAMPLE_PAGES && (
-                  <li>
-                    <SampleMenu />
-                  </li>
-                )}
-              </ul>
+              <ul className={styles.navList}>{NAV_ITEMS.slice(NAV_START_COUNT).map(renderNavItem)}</ul>
               <LanguageSwitch />
             </div>
           </nav>

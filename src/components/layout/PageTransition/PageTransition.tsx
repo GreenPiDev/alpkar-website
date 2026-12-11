@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { type BlockerFunction, NavigationType, useBlocker } from 'react-router';
 import { gsap, MOTION, useGSAP } from '../../../animations/gsap';
 import { LOGO_FOR_DARK, LOGO_HEIGHT, LOGO_WIDTH } from '../../../content/brand';
-import { NAV_ITEMS, SAMPLE_NAV_ITEMS } from '../../../content/navigation';
+import { NAV_ITEMS } from '../../../content/navigation';
 import { getProductLabelKey } from '../../../content/products';
 import { getCorporateLabelKey } from '../../../content/corporate';
 import { getServiceLabelKey } from '../../../content/services';
@@ -225,7 +225,7 @@ export function PageTransition() {
 
   const locale = getLocaleFromPathname(targetPathname);
   const targetRoute = stripLocale(targetPathname);
-  const targetItem = [...NAV_ITEMS, ...SAMPLE_NAV_ITEMS].find(({ path }) => path === targetRoute);
+  const targetItem = NAV_ITEMS.find(({ path }) => path === targetRoute);
   // Ana sayfaya dönüşte sayfa adı yerine logo görünür.
   const isHome = targetRoute === '/';
   const subpageLabelKey =

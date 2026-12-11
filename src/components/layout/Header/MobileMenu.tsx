@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
 import { gsap, MOTION, useGSAP } from '../../../animations/gsap';
 import { CORPORATE_MENU } from '../../../content/corporate';
-import { NAV_ITEMS, type NavMenuEntry, SAMPLE_NAV_ITEMS, SHOW_SAMPLE_PAGES } from '../../../content/navigation';
+import { NAV_ITEMS, type NavMenuEntry } from '../../../content/navigation';
 import { PRODUCT_MENU } from '../../../content/products';
 import { SERVICE_MENU } from '../../../content/services';
 import { REDUCED_MOTION_QUERY } from '../../../hooks/useDevice';
@@ -100,32 +100,6 @@ export function MobileMenu({ id, isOpen, onNavigate, onCoverChange }: MobileMenu
             );
           })}
         </ul>
-
-        {SHOW_SAMPLE_PAGES && (
-          <div className={styles.sample}>
-            <p className={styles.item}>
-              <span className={`${styles.reveal} ${styles.sampleTitle}`} data-menu-reveal>
-                {t('nav.sampleMenu.label')}
-              </span>
-            </p>
-            <ul className={styles.sampleList}>
-              {SAMPLE_NAV_ITEMS.map(({ key, path, labelKey }) => (
-                <li key={key} className={styles.item}>
-                  <NavLink
-                    className={({ isActive }) => `${styles.sampleLink} ${isActive ? styles.active : ''}`}
-                    to={localizePath(path, locale)}
-                    end
-                    onClick={onNavigate}
-                  >
-                    <span className={styles.reveal} data-menu-reveal>
-                      {t(labelKey)}
-                    </span>
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </nav>
 
       <div className={styles.footer}>

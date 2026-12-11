@@ -62,17 +62,6 @@
         "electricalSafety": "Electrical Safety Equipment",
         "earthingLightning": "Earthing and Lightning Protection Products"
       }
-    },
-    "sampleItems": {
-      "home": "Home",
-      "about": "About",
-      "services": "Services",
-      "projects": "Projects",
-      "contact": "Contact",
-      "knowledgeCenter": "Knowledge Center"
-    },
-    "sampleMenu": {
-      "label": "All Buttons"
     }
   },
   "language": {
@@ -92,26 +81,8 @@
     "source": "Source",
     "line": "Photo: {{author}}, {{license}}"
   },
-  "scrollCue": "Scroll",
   "sectionRail": {
     "label": "Navigate between sections"
-  },
-  "device": {
-    "mobile": "Mobile",
-    "tabletPortrait": "Tablet portrait",
-    "tabletLandscape": "Tablet landscape",
-    "desktop": "Desktop"
-  },
-  "demo": {
-    "detectedDevice": "Detected device: {{device}}",
-    "dark": {
-      "eyebrow": "Dark surface",
-      "title": "The header turns white on this section."
-    },
-    "light": {
-      "eyebrow": "Light surface",
-      "title": "The header turns black on this section."
-    }
   },
   "brands": {
     "title": "Brands we work with",
