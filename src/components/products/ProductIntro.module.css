@@ -171,7 +171,7 @@
   }
 }
 
-/* Geniş ekranda iki sütun: solda sayfa kenarına yaslı, bölümün yüksekliğini kaplayan görsel; sağda künye ve metin. */
+/* Geniş ekranda iki sütun: solda kenarlardan ölçülü payla ayrılan, bölümün yüksekliğini kaplayan görsel; sağda künye ve metin. */
 @media (min-width: 64rem) {
   /* Görsel sütunu metinden dardır: 1024 px'te yaklaşık %42, 1440 px'te %36. */
   .intro {
@@ -184,9 +184,10 @@
     align-content: stretch;
   }
 
+  /* Levha sol kenardan, fotoğraftan ve bölümün altından eşit, ölçülü bir payla ayrılır. */
   .plate {
-    margin-block-start: 0;
-    margin-inline-start: calc(var(--gutter) * -1);
+    margin-block: var(--space-md);
+    margin-inline-start: calc(var(--gutter) * -1 + var(--space-md));
   }
 
   .text {

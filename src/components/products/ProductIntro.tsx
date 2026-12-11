@@ -29,7 +29,7 @@ type ProductIntroProps = {
 
 /**
  * Ürün sayfasının ilk ekranı (hero'nun içeriği): solda ürün görseli, sağda katalog künyesi ve açılış metni.
- * Geniş ekranda görsel sayfanın sol kenarından başlar ve bölümün yüksekliğini kaplar. Dar ekranda künyenin hemen altında, kenardan kenaradır.
+ * Geniş ekranda görsel sol kenara, fotoğrafa ve bölümün altına eşit payla yaklaşır, bölümün yüksekliğini kaplar. Dar ekranda künyenin hemen altında, kenardan kenaradır.
  */
 export function ProductIntro({ group, child, product, layout, plateSrc }: ProductIntroProps) {
   const { t, i18n } = useTranslation('productPage');
