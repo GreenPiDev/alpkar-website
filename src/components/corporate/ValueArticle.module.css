@@ -1,7 +1,5 @@
 .article {
   --muted: color-mix(in srgb, currentColor 64%, transparent);
-  --code-column: 0px;
-
   position: relative;
   container-type: inline-size;
   display: grid;
@@ -26,23 +24,6 @@
   min-inline-size: 0;
 }
 
-.code {
-  display: flex;
-  gap: 0.15em;
-  font-size: var(--text-product-meta);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-label);
-}
-
-.current {
-  color: var(--color-accent);
-}
-
-.total {
-  color: var(--muted);
-}
-
 /*
  * Değerin adı: kap genişliğine göre de küçülür, en uzun tek kelime ("Sürdürülebilirlik", "Sustainability")
  * dar ekranda da satıra sığar. İki kelimelik adlar gerekirse iki satıra iner.
@@ -61,10 +42,13 @@
   outline: none;
 }
 
-/* SplitText'in harf maskesi satır kutusu kadardır. Pay verilmezse İ'nin noktası ve ş, ç'nin çengeli kesilir. */
-.name > * {
-  padding-block: 0.12em;
-  margin-block: -0.12em;
+/*
+ * SplitText her harfi satır kutusu kadar bir maskeye sarar (kelime > harf maskesi > harf). Pay maskenin kendisine
+ * verilmezse İ'nin noktası ve ş, ç, Ç'nin çengeli kesilir; negatif margin satır aralığını korur.
+ */
+.name > * > * {
+  padding-block: 0.2em;
+  margin-block: -0.2em;
 }
 
 .body {
@@ -96,59 +80,64 @@
   text-wrap: pretty;
 }
 
+/*
+ * Sağa yaslı değer: ad ve özet cümlesi sağ kenara dayanır. Açıklama okunaklılık için sola yaslı kalır;
+ * geniş ekranda sol sütunda durur, sütun aralığı iki bloğu ayırır.
+ */
+.mirrored .name,
+.mirrored .motto {
+  text-align: end;
+}
+
+.mirrored .motto {
+  justify-self: end;
+}
+
 .text strong {
   font-weight: var(--weight-medium);
   color: var(--surface-fg);
 }
 
-/* Geniş ekranda numara adın solunda kendi sütunundadır, metinler bu sütundan sonra başlar. */
 @media (min-width: 48rem) {
-  .article {
-    --code-column: 4.5rem;
-  }
-
-  /* Ad ve özet cümlesi aynı dikey hatta başlar: iki ızgaranın sütun aralığı aynıdır. */
-  .head {
-    grid-template-columns: var(--code-column) minmax(0, 1fr);
-    column-gap: var(--space-lg);
-    align-items: start;
-  }
-
-  .code {
-    padding-block-start: 0.6em;
-  }
-
   .name {
     font-size: min(var(--text-corporate-value), 9.6cqi);
   }
 
+  /* Özet cümlesi solda, açıklama sağda; ad ile özet cümlesi aynı dikey hatta başlar. */
   .body {
-    grid-template-columns: var(--code-column) minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     column-gap: var(--space-lg);
   }
 
   .motto {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
   }
 
   .text {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
   }
 
-  /* Fotoğraf bir değerde özet cümlesinin, sonrakinde açıklamanın altında: sayfa boyunca zikzak bir ritim. */
+  /* Fotoğraf özet cümlesinin altında, onunla aynı sütunda: yaslanma yönüyle birlikte sol ve sağ arasında gider. */
   .figure {
+    grid-column: 1;
     grid-row: 2;
     margin-block-start: var(--space-md);
   }
 
-  .figureStart {
+  /* Sağa yaslı değerde sütunlar yer değiştirir: açıklama solda, özet cümlesi ve fotoğraf sağda. */
+  .mirrored .body {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+
+  .mirrored .motto,
+  .mirrored .figure {
     grid-column: 2;
   }
 
-  .figureEnd {
-    grid-column: 3;
+  .mirrored .text {
+    grid-column: 1;
   }
 }
 

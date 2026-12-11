@@ -5,7 +5,7 @@ import { getPageIntroDelay } from '../../animations/pageIntro';
 import { drawLines, revealFromMask } from '../../animations/reveal';
 import { usePrefersReducedMotion } from '../../hooks/useDevice';
 import { toPlainText } from '../products/productLayout';
-import { type CorporateValue, pad } from './corporateContent';
+import type { CorporateValue } from './corporateContent';
 import { useJumpTo } from './useJumpTo';
 import styles from './ValueIndex.module.css';
 
@@ -16,7 +16,8 @@ type ValueIndexProps = {
 };
 
 /**
- * Değerler sayfasının hero'sundaki dizin: altı değer, numaralarıyla tek bir akan satır dizisi olarak okunur.
+ * Değerler sayfasının hero'sundaki dizin: altı değer iki sütun, üç satırlık bir matriste
+ * durur (768 px altında tek sütun).
  * Her ad sayfada o değerin bölümüne atlatır; farede üzerine gelinmeyen adlar geri çekilir.
  */
 export function ValueIndex({ values, valueIds }: ValueIndexProps) {
@@ -54,9 +55,6 @@ export function ValueIndex({ values, valueIds }: ValueIndexProps) {
               >
                 <span className={styles.mask}>
                   <span className={styles.inner} data-index-item>
-                    <span className={styles.code} aria-hidden="true">
-                      {pad(index + 1)}
-                    </span>
                     <span className={styles.name}>{name}</span>
                   </span>
                 </span>

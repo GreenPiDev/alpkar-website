@@ -64,12 +64,17 @@ export const CORPORATE_IMAGES = {
     height: 958,
     altKey: 'images.sustainability',
   },
+  // Kırpılmış: yüksek gerilim direğinin traversinde birlikte çalışan üç usta kareye yaklaştırıldı.
   teamwork: {
     src: '/corporate/value-teamwork.webp',
     width: 1440,
-    height: 840,
+    height: 960,
     altKey: 'images.teamwork',
-    credit: { author: 'FranHogan', license: 'CC BY-SA 4.0', source: commons('Boquete_Linemen.jpg') },
+    credit: {
+      author: 'Webfishbone',
+      license: 'CC BY-SA 3.0',
+      source: commons('Montagearbeiten_an_Freileitungsmastkabeln-3.JPG'),
+    },
   },
 } as const satisfies Record<string, CorporateImage>;
 

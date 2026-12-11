@@ -1,6 +1,5 @@
 .index {
   position: relative;
-  padding-block-start: var(--space-md);
 }
 
 .line {
@@ -11,17 +10,31 @@
   background: var(--surface-hairline);
 }
 
-/* Adlar satır gibi akar ve gerektiği yerde alt satıra geçer. */
+/*
+ * Altı değer iki sütun, üç satırlık bir matristir; her hücrenin altındaki ince çizgi satırları belirler.
+ * Telefonda ve dar tablette en uzun tek kelime ("Sürdürülebilirlik") yarım genişliğe sığmadığı için tek sütundur.
+ */
 .list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(1.25rem, 0.75rem + 2vw, 3rem);
+  display: grid;
+  column-gap: clamp(1.25rem, 0.75rem + 2vw, 3rem);
+}
+
+.item {
+  min-inline-size: 0;
+  border-block-end: 1px solid var(--surface-hairline);
+}
+
+@media (min-width: 48rem) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .link {
   --roll-hover-color: var(--color-accent);
 
   display: block;
+  padding-block: calc(var(--space-sm) * 0.5);
 }
 
 .link:focus-visible {
@@ -37,19 +50,9 @@
 
 /* Animasyon bu elemanda çalışır, CSS transition verilmez. */
 .inner {
-  display: inline-flex;
-  gap: 0.3em;
-  align-items: flex-start;
+  display: flex;
+  align-items: center;
   min-block-size: var(--touch-target);
-}
-
-.code {
-  padding-block-start: 0.35em;
-  font-size: var(--text-product-meta);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-label);
-  color: var(--color-accent);
 }
 
 .name {

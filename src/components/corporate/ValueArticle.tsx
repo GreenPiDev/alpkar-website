@@ -6,25 +6,26 @@ import { drawLines } from '../../animations/reveal';
 import type { CorporateImage } from '../../content/corporateImages';
 import { usePrefersReducedMotion } from '../../hooks/useDevice';
 import { RichText } from '../products/RichText';
-import { type CorporateValue, pad } from './corporateContent';
+import type { CorporateValue } from './corporateContent';
 import { CorporateFigure } from './CorporateFigure';
 import styles from './ValueArticle.module.css';
 
 type ValueArticleProps = {
   id: string;
   value: CorporateValue;
+  /** Değerin sırası: çift sıradakiler (1, 3, 5) sağa yaslanır. */
   index: number;
-  total: number;
   /** Değerin fotoğrafı. Geniş ekranda sırayla özet cümlesinin ya da açıklamanın altında durur. */
   image?: CorporateImage;
 };
 
 /**
  * Bir değer: adı sayfa genişliğinde büyük yazılır ve harfleri sırayla yükselir; altında değeri özetleyen
- * tek cümle (geniş ekranda solda) ve açıklaması (sağda); altlarında fotoğrafı sırayla bir solda bir sağda durur.
+ * tek cümle, açıklaması ve özet cümlesinin altında fotoğrafı. Değerler sırayla bir sola bir sağa yaslanır:
+ * ikinci, dördüncü ve altıncı değerde ad ve özet cümlesi sağa yaslıdır, geniş ekranda iki sütun yer değiştirir.
  * Değerler birbirinden çizgiyle ayrılır.
  */
-export function ValueArticle({ id, value, index, total, image }: ValueArticleProps) {
+export function ValueArticle({ id, value, index, image }: ValueArticleProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -43,14 +44,14 @@ export function ValueArticle({ id, value, index, total, image }: ValueArticlePro
   );
 
   return (
-    <section ref={rootRef} id={id} className={styles.article} data-surface="light" aria-labelledby={titleId}>
+    <section
+      ref={rootRef}
+      id={id}
+      className={`${styles.article} ${index % 2 === 1 ? styles.mirrored : ''}`}
+      data-surface="light" aria-labelledby={titleId}>
       <span className={styles.rule} aria-hidden="true" data-value-line />
 
       <header className={styles.head}>
-        <p className={styles.code} aria-hidden="true" data-value-rise>
-          <span className={styles.current}>{pad(index + 1)}</span>
-          <span className={styles.total}>/{pad(total)}</span>
-        </p>
         {/* Hero'daki dizinden atlanınca odak başlığa geçer. */}
         <h2 id={titleId} className={styles.name} tabIndex={-1} data-value-name>
           {value.name}
@@ -68,7 +69,7 @@ export function ValueArticle({ id, value, index, total, image }: ValueArticlePro
           <CorporateFigure
             image={image}
             variant="frame"
-            className={`${styles.figure} ${index % 2 === 0 ? styles.figureStart : styles.figureEnd}`}
+            className={styles.figure}
           />
         )}
       </div>

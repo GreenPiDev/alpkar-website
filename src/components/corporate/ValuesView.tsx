@@ -43,7 +43,6 @@ export function ValuesView({ content }: { content: ValuesContent }) {
             id={valueIds[index]}
             value={value}
             index={index}
-            total={content.items.length}
             image={VALUE_IMAGES[index]}
           />
         ))}
