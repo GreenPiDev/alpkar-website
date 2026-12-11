@@ -9,12 +9,11 @@ import type { Baker } from './siteLighting';
  * Hareketli parçalar `Kit.part` ile kendi pivotlarında kurulur, animasyonu `siteScene.ts` sürer.
  */
 
-/** Bir model grubu: sabit gövde, hareketli parçalar ve fareyle seçme için görünmez kutular. */
+/** Bir model grubu: sabit gövde ve hareketli parçalar. */
 export class Kit {
   readonly root = new THREE.Group();
   readonly builder: Builder;
   readonly parts: { pivot: THREE.Object3D; builder: Builder }[] = [];
-  readonly proxies: THREE.Mesh[] = [];
   private readonly baker: Baker;
 
   constructor(baker: Baker) {
@@ -42,16 +41,6 @@ export class Kit {
     parent.add(group);
     group.updateWorldMatrix(true, false);
     return group;
-  }
-
-  /** Fareyle seçme kutusu (çizilmez). */
-  proxy(parent: THREE.Object3D, size: V3, position: V3, material: THREE.Material) {
-    const [w, h, d] = vec(size).toArray();
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-    mesh.position.copy(vec(position));
-    parent.add(mesh);
-    this.proxies.push(mesh);
-    return mesh;
   }
 }
 
@@ -302,9 +291,6 @@ export function buildCrane(kit: Kit) {
   for (const x of [-2.6, 2.6]) h.beam([0, -0.7, 0], [x, -2.4, 0], 0.04, P.steelDark);
   for (const z of [-0.36, 0, 0.36]) h.box([6.2, 0.38, 0.3], [0, -2.6, z], '#4d5a66');
 
-  kit.proxy(base, [2.4, 28, 2.4], [0, 14, 0], PICK_MATERIAL);
-  kit.proxy(slew.pivot, [44, 3.5, 2.6], [10.5, 1.4, 0], PICK_MATERIAL);
-  kit.proxy(hook.pivot, [6.6, 3.4, 1.4], [0, -1.4, 0], PICK_MATERIAL);
 
   return {
     slew: slew.pivot,
@@ -335,9 +321,6 @@ export const CRANE_PLINTH = (() => {
   // Kanca bloğu arabadan 0,55 + halat kadar aşağıda, yükün tabanı kancanın 2,8 m altında; temelin üstü 0,35 m.
   return { slew, trolley: Math.hypot(plinthX, plinthZ), rope: 27 + 0.55 - 2.8 - 0.4 };
 })();
-
-/** Seçme kutularının ortak malzemesi: çizilmez, ışın yine çarpar. */
-export const PICK_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
 
 /** Ekskavatör: yürüyen aksam sabit; üst yapı, bom, arm ve kova ayrı pivotlarda. */
 export function buildExcavator(kit: Kit) {
@@ -377,9 +360,6 @@ export function buildExcavator(kit: Kit) {
   bucket.builder.box([0.9, 0.7, 0.95], [0.35, -0.25, 0], P.steelDark);
   for (const z of [-0.3, 0, 0.3]) bucket.builder.box([0.2, 0.08, 0.1], [0.85, -0.55, z], P.galvanized);
 
-  kit.proxy(base, [4.6, 3.2, 3.2], [0, 1.6, 0], PICK_MATERIAL);
-  kit.proxy(boom.pivot, [4.6, 2.2, 0.8], [2.2, 0.8, 0], PICK_MATERIAL);
-  kit.proxy(stick.pivot, [1.2, 3.4, 1.2], [0.3, -1.4, 0], PICK_MATERIAL);
   return { upper: upper.pivot, boom: boom.pivot, stick: stick.pivot, bucket: bucket.pivot };
 }
 
@@ -469,8 +449,6 @@ export function buildTurbine(kit: Kit) {
       }
     });
   }
-  kit.proxy(frame, [4.2, 44, 4.2], [0, 22, 0], PICK_MATERIAL);
-  kit.proxy(rotor.pivot, [36, 36, 2.4], [0, 0, 0], PICK_MATERIAL);
   return { rotor: rotor.pivot, light: vec(position).add(new THREE.Vector3(0, 43.5, 0)) };
 }
 

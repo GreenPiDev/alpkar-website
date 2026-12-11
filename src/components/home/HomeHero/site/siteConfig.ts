@@ -166,7 +166,13 @@ export const LAYOUT = {
   yard: { x0: -18, x1: 10, z0: -16, z1: -3 },
   /** Enerji nakil direği (kafes kule) ve uzaktaki ikincisi. */
   pylon: [-32, 0, -10] as Vec3,
-  farPylon: [-96, 0, -14] as Vec3,
+  /**
+   * Uzak direk açılış kadrajında görünsün diye geride, türbinin solunda (kullanıcı isteği, Aralık 2026). Hat bu yüzden
+   * çaprazlama geriye gider: direk hatta dik dursun diye döndürülür (derece), hat ondan sonra `lineOut` yönünde ufka uzar.
+   */
+  farPylon: [-75, 0, -50] as Vec3,
+  farPylonYaw: -43,
+  lineOut: [-0.73, -0.68] as const,
   /** Hattın girdiği portal (iki kafes sütun ve kiriş, z boyunca). */
   gantry: [-14, 0, -10] as Vec3,
   /** Fazların z konumları (portal ve direk), teçhizat sırasındaki daralmış konumları. */
@@ -199,26 +205,47 @@ export const LAYOUT = {
   bladeTruck: [22, 0, -25.5] as Vec3,
 } as const;
 
-/** Etkileşimli öğeler: üstüne gelince vurgulanır, tıklayınca canlanır. Sıra etiket çevirisindeki anahtarlarla aynı. */
-export const HOTSPOT_IDS = ['crane', 'transformer', 'solar', 'turbine', 'excavator', 'pylon'] as const;
-export type HotspotId = (typeof HOTSPOT_IDS)[number];
+/**
+ * Sahnedeki işler: tıklanmaz, kendiliğinden olur (kullanıcı isteği, Aralık 2026). Her iş kendi saatiyle, ötekilerden
+ * bağımsız döner, bu yüzden zaman zaman ikisi üst üste gelir (örtüşmeli, kullanıcı kararı). first: açılıştan sonra ilk
+ * başlayışı (sn), gap: bitişinden sonraki bekleme aralığı (sn, her seferinde bu aralıkta rastgele). maxConcurrent: aynı
+ * anda en çok kaç iş; dolunca sırası gelen iş bekler. Hareketler gerçek hızına yakın ve ölçülüdür.
+ */
+export const ACTIONS = {
+  maxConcurrent: 2,
+  items: {
+    crane: { first: 4, gap: [14, 24] },
+    excavator: { first: 9, gap: [10, 18] },
+    solar: { first: 14, gap: [18, 30] },
+    transformer: { first: 20, gap: [20, 32] },
+    turbine: { first: 26, gap: [16, 28] },
+    pylon: { first: 32, gap: [18, 30] },
+  },
+} as const;
+export type SiteAction = keyof typeof ACTIONS.items;
 
 /** Kamera. Ekran oranına göre yatay ekrandaki değerlerle dik telefondaki değerler arasında karıştırılır. */
 export const CAMERA = {
-  target: [-1, 1.5, -5] as Vec3,
+  /** Bakılan nokta. Yüksekte: arkadaki enerji nakil direkleri tepeleriyle birlikte kadraja girer. */
+  target: [-1, 6, -5] as Vec3,
   /** Sahnenin sağdan bakış açısı (y ekseni etrafında). */
   yaw: 24,
-  /** Ufka göre aşağı bakış: [yatay ekran, dik ekran]. */
-  pitch: [16.5, 25] as const,
+  /**
+   * Ufka göre aşağı bakış: [yatay ekran, dik ekran]. Açılış görüntüsü, fareyle yukarı sürüklenebilen en alçak
+   * bakıştır (kullanıcı isteği, Aralık 2026: ufuk ve tepeler görünsün); sürükleme yalnızca daha dik bakışa açar.
+   */
+  pitch: [7.5, 16] as const,
   /** Dikey görüş açısı: [yatay ekran, dik ekran]. */
   fov: [30, 44] as const,
   /** Hedef noktasında ekrana sığması istenen yarım genişlik: [yatay ekran, dik ekran]. */
-  halfWidth: [31, 17] as const,
+  halfWidth: [37, 17] as const,
+  /** Hedef noktasında ekrana sığması istenen yarım yükseklik (çok geniş ekranda direklerin tepesi kesilmesin). */
+  halfHeight: [19.5, 0] as const,
   distance: { min: 48, max: 118 },
-  /** Sürükleme: piksel başına dönüş, sınır (yumuşak), dikey sürüklemede eğim sınırı (yalnızca fare). */
+  /** Sürükleme: piksel başına dönüş, sınır (yumuşak), açılış bakışından aşağı doğru en çok ek eğim (yalnızca fare). */
   dragYaw: 0.22,
   yawLimit: 70,
-  pitchLimit: 9,
+  pitchLimit: 18,
   /** İmleçle küçük bakış kayması. */
   parallaxYaw: 2.2,
   parallaxPitch: 1.4,
@@ -232,12 +259,12 @@ export const CAMERA = {
   introDuration: 2.6,
 } as const;
 
-/** Akım: hat boyunca darbelerin hızı (m/sn), aralığı (m), olağan ve en yüksek parlaklığı. */
+/** Akım: hat boyunca darbelerin hızı (m/sn), aralığı (m), olağan ve trafo devreye girerken parlaklığı. */
 export const CURRENT = {
   speed: 9,
   spacing: 15,
   energy: 0.75,
-  surge: 2.4,
+  surge: 1.3,
   radius: 0.16,
 };
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Builder, type Paint, type V3, vec } from './siteBuilder';
 import { LAYOUT, NATURE } from './siteConfig';
-import { terrainHeight } from './siteGround';
+import { lineDistance, terrainHeight } from './siteGround';
 
 /**
  * Doğa: şantiyenin çevresindeki korular, çalılar, ot öbekleri ve içerideki dağınık taşlar. Hepsi gürültüyle
@@ -38,7 +38,7 @@ function treeBlocked(x: number, z: number) {
   if (z > LAYOUT.fence.z1 - 2) return true;
   const [tx, , tz] = LAYOUT.turbine;
   if (Math.hypot(x - tx, z - tz) < 16) return true;
-  if (x < LAYOUT.pylon[0] + 6 && Math.abs(z - THREE.MathUtils.mapLinear(x, LAYOUT.pylon[0], LAYOUT.farPylon[0], LAYOUT.pylon[2], LAYOUT.farPylon[2])) < 14) return true;
+  if (lineDistance(x, z) < 14) return true;
   return false;
 }
 

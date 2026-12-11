@@ -101,8 +101,7 @@
   --text-references-map-label: clamp(0.6875rem, 0.66rem + 0.12vw, 0.8125rem);
   --text-references-popover-title: clamp(1.5rem, 1.25rem + 0.8vw, 2.125rem);
   --references-popover-width: clamp(18rem, 14rem + 9vw, 25rem);
-  /* Ana sayfa. Hero'daki 3D şantiyede öğe etiketinin adı. */
-  --text-home-site-label: clamp(1.0625rem, 0.98rem + 0.4vw, 1.375rem);
+  /* Ana sayfa. */
   --text-home-meta: clamp(0.75rem, 0.72rem + 0.14vw, 0.875rem);
   --text-home-statement: clamp(1.75rem, 1rem + 3.1vw, 4.75rem);
   --text-home-pillar: clamp(1.375rem, 1.05rem + 1.4vw, 2.5rem);

@@ -1,7 +1,6 @@
-import { type RefObject, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { setCursorInteractive } from '../../../ui/CustomCursor/cursorEvents';
-import { CAMERA, EXPOSURE, FRAME_RATE, type HotspotId, SKY } from './siteConfig';
+import { CAMERA, EXPOSURE, FRAME_RATE, SKY } from './siteConfig';
 import { createSite, type Site, type SiteQuality } from './siteScene';
 
 export type SiteCanvasProps = {
@@ -16,33 +15,23 @@ export type SiteCanvasProps = {
   onReady: () => void;
   /** WebGL yok ya da bağlam kayboldu: hero yedek görünüme geçer. */
   onError: () => void;
-  /** Etiketi gösterilecek öğe (fareyle üstünde ya da dokunulan), yoksa null. */
-  onLabel: (id: HotspotId | null) => void;
-  /** Ziyaretçi sahneyle ilk kez etkileşti (ipucu söner). */
-  onInteract: () => void;
-  /** Öğe etiketinin öğesi: konumu her karede --x / --y ile verilir. */
-  labelRef: RefObject<HTMLElement | null>;
 };
 
-/** Parmakla dokunulan öğenin etiketi bu kadar ekranda kalır (ms). */
-const TAP_LABEL_MS = 2600;
-/** Bu kadar oynamadan sürükleme başlamaz, bırakınca tıklama sayılır (px). */
+/** Bu kadar oynamadan sürükleme başlamaz (px). */
 const DRAG_THRESHOLD = 6;
 /** Fareyle dikey sürüklemede piksel başına eğim (derece). */
 const DRAG_PITCH = 0.08;
-/** Etiketin ekran kenarlarına ve header'a göre en yakın konumu (px). */
-const LABEL_MARGIN_X = 96;
-const LABEL_MARGIN_TOP = 120;
 
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * Şantiyenin tuvali. React Three Fiber yerine doğrudan three: tek tuval, tek sahne, kare döngüsü tamamen burada.
- * - Kare hızı: boşta 30, etkileşimde ve tetiklenen animasyonlarda 60 (yüksek yenileme hızlı ekranda da). Ekran dışında,
- *   arka plandaki sekmede ve hareket azaltmada (etkileşim yokken) hiç çizilmez.
+ * - Kare hızı: boşta 30, sürüklerken 60 (yüksek yenileme hızlı ekranda da). Ekran dışında, arka plandaki sekmede ve
+ *   hareket azaltmada (etkileşim yokken) hiç çizilmez.
  * - Fare tekerleği yakalanmaz: sayfa her zaman kayar, sahneye yakınlaşma yoktur.
  * - Yatay sürükleme sahneyi çevirir (dokunmatikte de); dikey parmak hareketi sayfayı kaydırır (touch-action: pan-y).
- * - Tıklama/dokunma öğeyi canlandırır.
+ * - Öğeler tıklanmaz, üzerlerine gelince bir şey çıkmaz (kullanıcı isteği, Aralık 2026): sahnedeki işler kendiliğinden,
+ *   aralıklarla olur (`siteScene.ts`).
  */
 export default function SiteCanvas(props: SiteCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -93,8 +82,6 @@ export default function SiteCanvas(props: SiteCanvasProps) {
 
     const camera = new THREE.PerspectiveCamera(CAMERA.fov[0], 1, 1, 1200);
     const target = new THREE.Vector3(...CAMERA.target);
-    const raycaster = new THREE.Raycaster();
-    const projected = new THREE.Vector3();
     let site: Site | null = null;
     let disposed = false;
 
@@ -136,7 +123,12 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       const basePitch = THREE.MathUtils.lerp(CAMERA.pitch[1], CAMERA.pitch[0], wide);
       const halfWidth = THREE.MathUtils.lerp(CAMERA.halfWidth[1], CAMERA.halfWidth[0], wide);
       const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov / 2));
-      let distance = THREE.MathUtils.clamp(halfWidth / (tanHalf * aspect), CAMERA.distance.min, CAMERA.distance.max);
+      const halfHeight = THREE.MathUtils.lerp(CAMERA.halfHeight[1], CAMERA.halfHeight[0], wide);
+      let distance = THREE.MathUtils.clamp(
+        Math.max(halfWidth / (tanHalf * aspect), halfHeight / tanHalf),
+        CAMERA.distance.min,
+        CAMERA.distance.max,
+      );
 
       const intro = reducedMotion ? 1 : easeOutCubic(THREE.MathUtils.clamp((clock - introStart) / CAMERA.introDuration, 0, 1));
       distance *= THREE.MathUtils.lerp(CAMERA.introDistance, 1, intro);
@@ -180,60 +172,11 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       );
     };
 
-    // --- Etiket ve seçme ---------------------------------------------------------------------------------------
-    let hovered: HotspotId | null = null;
-    let labelId: HotspotId | null = null;
-    let tapTimer = 0;
-    const pointer = { ndc: new THREE.Vector2(), inside: false, mouse: false };
-
-    const setLabel = (id: HotspotId | null) => {
-      if (id === labelId) return;
-      labelId = id;
-      callbacks().onLabel(id);
-      needsRender = true;
-    };
-
-    const setHovered = (id: HotspotId | null) => {
-      if (id === hovered) return;
-      hovered = id;
-      site?.setHovered(id);
-      setCursorInteractive(id !== null);
-      setLabel(id);
-    };
-
-    const pickAt = (ndc: THREE.Vector2) => {
-      if (!site) return null;
-      raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObjects(site.pickTargets, false)[0];
-      return hit ? site.hotspotOf(hit.object) : null;
-    };
-
-    const toNdc = (event: PointerEvent, out: THREE.Vector2) => {
-      const rect = canvas.getBoundingClientRect();
-      return out.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-    };
-
-    const placeLabel = () => {
-      const label = callbacks().labelRef.current;
-      if (!label || !labelId || !site) return;
-      projected.copy(site.anchor(labelId)).project(camera);
-      const x = THREE.MathUtils.clamp((projected.x * 0.5 + 0.5) * width, LABEL_MARGIN_X, width - LABEL_MARGIN_X);
-      const y = THREE.MathUtils.clamp((0.5 - projected.y * 0.5) * height, LABEL_MARGIN_TOP, height - 24);
-      label.style.setProperty('--x', `${x.toFixed(1)}px`);
-      label.style.setProperty('--y', `${y.toFixed(1)}px`);
-    };
-
     // --- Girdi -------------------------------------------------------------------------------------------------
     let drag: { id: number; x: number; y: number; lastX: number; lastTime: number; axis: 'x' | 'y' | null; touch: boolean } | null = null;
-    let hasInteracted = false;
-
     const interacted = () => {
       rig.lastInteraction = clock;
       needsRender = true;
-      if (!hasInteracted) {
-        hasInteracted = true;
-        callbacks().onInteract();
-      }
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -250,12 +193,6 @@ export default function SiteCanvas(props: SiteCanvasProps) {
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === 'mouse') {
-        toNdc(event, pointer.ndc);
-        pointer.inside = true;
-        pointer.mouse = true;
-        wake();
-      }
       if (!drag || event.pointerId !== drag.id) return;
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
@@ -268,14 +205,13 @@ export default function SiteCanvas(props: SiteCanvasProps) {
           return;
         }
         if (drag.touch) canvas.setPointerCapture(event.pointerId);
-        setHovered(null);
         interacted();
       }
       const stepX = event.clientX - drag.lastX;
       const elapsed = Math.max(1, event.timeStamp - drag.lastTime) / 1000;
       rig.yaw -= stepX * CAMERA.dragYaw;
       rig.velocity = THREE.MathUtils.lerp(rig.velocity, (-stepX * CAMERA.dragYaw) / elapsed, 0.5);
-      if (!drag.touch) rig.pitch = THREE.MathUtils.clamp(rig.pitch + event.movementY * DRAG_PITCH, -CAMERA.pitchLimit, CAMERA.pitchLimit);
+      if (!drag.touch) rig.pitch = THREE.MathUtils.clamp(rig.pitch + event.movementY * DRAG_PITCH, 0, CAMERA.pitchLimit);
       drag.lastX = event.clientX;
       drag.lastTime = event.timeStamp;
       rig.lastInteraction = clock;
@@ -283,30 +219,13 @@ export default function SiteCanvas(props: SiteCanvasProps) {
 
     const endDrag = (event: PointerEvent, cancelled: boolean) => {
       if (!drag || event.pointerId !== drag.id) return;
-      const wasClick = drag.axis === null && !cancelled;
-      const { touch } = drag;
-      // Bırakmadan hemen önce durduysa süzülme yok.
-      if (event.timeStamp - drag.lastTime > 80) rig.velocity = 0;
+      // Bırakmadan hemen önce durduysa ya da iptal edildiyse süzülme yok.
+      if (cancelled || event.timeStamp - drag.lastTime > 80) rig.velocity = 0;
       drag = null;
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
-      if (!wasClick || !site) return;
-      const id = pickAt(toNdc(event, new THREE.Vector2()));
-      if (!id) return;
-      site.trigger(id);
-      interacted();
-      if (touch) {
-        window.clearTimeout(tapTimer);
-        setLabel(id);
-        tapTimer = window.setTimeout(() => setLabel(hovered), TAP_LABEL_MS);
-      }
     };
     const onPointerUp = (event: PointerEvent) => endDrag(event, false);
     const onPointerCancel = (event: PointerEvent) => endDrag(event, true);
-    const onPointerLeave = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      pointer.inside = false;
-      setHovered(null);
-    };
 
     // İmleç kayması yalnızca farede: sayfanın her yerinde, hero görünürken.
     const onWindowPointerMove = (event: PointerEvent) => {
@@ -326,7 +245,6 @@ export default function SiteCanvas(props: SiteCanvasProps) {
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerCancel);
-    canvas.addEventListener('pointerleave', onPointerLeave);
     canvas.addEventListener('webglcontextlost', onContextLost);
     window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
 
@@ -335,7 +253,6 @@ export default function SiteCanvas(props: SiteCanvasProps) {
     let running = false;
     let lastRender = 0;
     let needsRender = true;
-    let siteBusy = false;
     let cameraSettling = true;
     let readyFrames = 0;
     // Çözünürlük bekçisi: kareler sürekli gecikiyorsa piksel oranı bir kademe düşer.
@@ -346,13 +263,10 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       if (!site) return;
       clock += delta;
       cameraSettling = placeCamera(delta);
-      const state = site.update(clock, delta);
-      siteBusy = state.busy;
+      site.update(clock, delta);
       const lightsOn = reducedMotion ? 1 : THREE.MathUtils.smoothstep(clock - introStart, -0.2, 0.9);
-      renderer.toneMappingExposure = EXPOSURE * (readyFrames < 2 ? 1 : lightsOn) * state.exposure;
+      renderer.toneMappingExposure = EXPOSURE * (readyFrames < 2 ? 1 : lightsOn);
 
-      if (pointer.inside && pointer.mouse && !drag?.axis) setHovered(pickAt(pointer.ndc));
-      placeLabel();
       renderer.render(site.scene, camera);
       needsRender = false;
 
@@ -367,7 +281,7 @@ export default function SiteCanvas(props: SiteCanvasProps) {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dragging = drag?.axis != null;
-      const busy = dragging || siteBusy || cameraSettling || needsRender || readyFrames < 3;
+      const busy = dragging || cameraSettling || needsRender || readyFrames < 3;
       if (reducedMotion && !busy) {
         lastRender = now;
         return;
@@ -452,16 +366,13 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       disposed = true;
       stop();
       controlRef.current = null;
-      window.clearTimeout(tapTimer);
       observer.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerCancel);
-      canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       window.removeEventListener('pointermove', onWindowPointerMove);
-      if (hovered) setCursorInteractive(false);
       site?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

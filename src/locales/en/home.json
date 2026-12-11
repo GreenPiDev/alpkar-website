@@ -1,37 +1,7 @@
 {
   "hero": {
     "company": "Alpkar Enerji",
-    "tagline": "Strong and Innovative Energy Solutions",
-    "site": {
-      "hintPointer": "Drag to turn, click the machines",
-      "hintTouch": "Swipe sideways to turn, tap the machines",
-      "items": {
-        "crane": {
-          "name": "Tower Crane",
-          "action": "Move the load"
-        },
-        "transformer": {
-          "name": "Power Transformer",
-          "action": "Energize"
-        },
-        "solar": {
-          "name": "Solar Plant",
-          "action": "Turn the panels to the sun"
-        },
-        "turbine": {
-          "name": "Wind Turbine",
-          "action": "Spin up the rotor"
-        },
-        "excavator": {
-          "name": "Excavator",
-          "action": "Dig the cable trench"
-        },
-        "pylon": {
-          "name": "Transmission Line",
-          "action": "Energize the line"
-        }
-      }
-    }
+    "tagline": "Strong and Innovative Energy Solutions"
   },
   "about": {
     "label": "About us",

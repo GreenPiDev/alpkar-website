@@ -28,23 +28,28 @@ function segmentDistance(x: number, z: number, ax: number, az: number, bx: numbe
 const LINE_CORRIDOR = [
   [LAYOUT.pylon[0], LAYOUT.pylon[2]],
   [LAYOUT.farPylon[0], LAYOUT.farPylon[2]],
-  [LAYOUT.farPylon[0] - 90, LAYOUT.farPylon[2] - 5],
-  [LAYOUT.farPylon[0] - 400, LAYOUT.farPylon[2] - 25],
+  [LAYOUT.farPylon[0] + LAYOUT.lineOut[0] * 400, LAYOUT.farPylon[2] + LAYOUT.lineOut[1] * 400],
 ] as const;
 
 /** Arazinin yüksekliği (m). Şantiyede 0; ağaçlar, uzak ışıklar ve zemin aynı işlevi kullanır. */
-export function terrainHeight(x: number, z: number) {
-  const { flat, rise, height, wavelength, corridor } = TERRAIN;
-  const dx = Math.max(flat.x0 - x, 0, x - flat.x1);
-  const dz = Math.max(flat.z0 - z, 0, z - flat.z1);
-  const outside = Math.hypot(dx, dz);
-  if (outside <= 0) return 0;
+/** Bir noktanın enerji hattına (direkler ve ufka uzanan kısmı) yatay uzaklığı. */
+export function lineDistance(x: number, z: number) {
   let line = Infinity;
   for (let index = 0; index < LINE_CORRIDOR.length - 1; index++) {
     const [ax, az] = LINE_CORRIDOR[index];
     const [bx, bz] = LINE_CORRIDOR[index + 1];
     line = Math.min(line, segmentDistance(x, z, ax, az, bx, bz));
   }
+  return line;
+}
+
+export function terrainHeight(x: number, z: number) {
+  const { flat, rise, height, wavelength, corridor } = TERRAIN;
+  const dx = Math.max(flat.x0 - x, 0, x - flat.x1);
+  const dz = Math.max(flat.z0 - z, 0, z - flat.z1);
+  const outside = Math.hypot(dx, dz);
+  if (outside <= 0) return 0;
+  const line = lineDistance(x, z);
   const u = x / wavelength;
   const v = z / wavelength;
   // Üç katlı gürültü; karesi alınınca tepeler ayrışır, aralarında düzlükler kalır.

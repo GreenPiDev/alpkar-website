@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { gsap } from '../../../../animations/gsap';
 import { Builder, catenary, vec } from './siteBuilder';
-import { CURRENT, type HotspotId, LAYOUT, LIGHTS, PALETTE as P, SKY } from './siteConfig';
+import { ACTIONS, CURRENT, LAYOUT, LIGHTS, PALETTE as P, type SiteAction, SKY } from './siteConfig';
 import {
   createCurrent,
   createDust,
@@ -46,7 +46,6 @@ import {
   CRANE_REST_YAW,
   EXCAVATOR_REST,
   Kit,
-  PICK_MATERIAL,
   pylonAttachments,
   solarModules,
 } from './siteModels';
@@ -71,19 +70,15 @@ export type SiteOptions = {
 
 export type Site = {
   scene: THREE.Scene;
-  pickTargets: THREE.Object3D[];
-  hotspotOf: (object: THREE.Object3D) => HotspotId | null;
-  anchor: (id: HotspotId) => THREE.Vector3;
-  setHovered: (id: HotspotId | null) => void;
-  trigger: (id: HotspotId) => void;
-  /** Kareyi ilerletir. busy: kullanıcının başlattığı bir hareket sürüyor (tam kare hızı gerekir). */
-  update: (time: number, delta: number) => { busy: boolean; exposure: number };
+  /** Kareyi ilerletir; sıradaki işi zamanı gelince başlatır. */
+  update: (time: number, delta: number) => void;
   setPointScale: (scale: number) => void;
   dispose: () => void;
 };
 
 const GROUND_EXTENT = 90;
-const HIGHLIGHT = 1.45;
+/** Trafo devreye girerken gövdesinin en çok aydınlanması (renk çarpanına eklenir). */
+const ENERGIZE_GLOW = 0.12;
 
 function linePoints(points: readonly THREE.Vector3[], out: number[]) {
   for (let index = 0; index < points.length - 1; index++) out.push(...points[index].toArray(), ...points[index + 1].toArray());
@@ -148,7 +143,7 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   // --- Sabit sahne -------------------------------------------------------------------------------------------
   const scenery = new Kit(baker);
   const b = scenery.builder;
-  buildPylon(b, LAYOUT.farPylon, -4);
+  buildPylon(b, LAYOUT.farPylon, LAYOUT.farPylonYaw);
   buildGantry(b);
   const terminals = buildEquipment(b);
   buildSwitchgear(b);
@@ -227,30 +222,21 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   buildWorker(b, [-9, 0, 15.7], 125, 'point');
   await pause();
 
-  // --- Etkileşimli öğeler ------------------------------------------------------------------------------------
+  // --- Hareketli ya da canlanan öğeler -----------------------------------------------------------------------
   const crane = new Kit(baker);
   const craneRig = buildCrane(crane);
 
   const transformer = new Kit(baker);
   const bushings = buildTransformer(transformer.builder);
-  {
-    const [tx, , tz] = LAYOUT.transformer;
-    transformer.proxy(transformer.root, [6.4, 6, 5.4], [tx, 3, tz], PICK_MATERIAL);
-  }
 
   const pylon = new Kit(baker);
   buildPylon(pylon.builder, LAYOUT.pylon);
-  pylon.proxy(pylon.root, [6.5, 25, 6.5], [LAYOUT.pylon[0], 12.5, LAYOUT.pylon[2]], PICK_MATERIAL);
-  pylon.proxy(pylon.root, [2, 3, 11], [LAYOUT.pylon[0], 21.5, LAYOUT.pylon[2]], PICK_MATERIAL);
 
   const solar = new Kit(baker);
   buildSolarFrames(solar.builder);
   {
     const { x0, columns, moduleWidth, rows } = LAYOUT.solar;
     const length = columns * moduleWidth;
-    const first = rows[0];
-    const last = rows[rows.length - 1];
-    solar.proxy(solar.root, [length + 2, 2.6, last - first + 4], [x0 + length / 2, 1.3, (first + last) / 2], PICK_MATERIAL);
     for (const row of rows) solar.builder.shadowBox([length, 0.6, 3.4], [x0 + length / 2, 1.6, row], 0.85, 0);
   }
 
@@ -290,14 +276,9 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   };
   addKit(scenery, staticMaterial);
 
-  const hotspotMaterials = new Map<HotspotId, THREE.MeshBasicMaterial>();
-  const hotspotIds = Object.keys(kits) as HotspotId[];
-  for (const id of hotspotIds) {
-    const material = track(applySurfaceDetail(new THREE.MeshBasicMaterial({ vertexColors: true })));
-    hotspotMaterials.set(id, material);
-    addKit(kits[id], material);
-    for (const proxy of kits[id].proxies) proxy.userData.hotspot = id;
-  }
+  // Trafonun kendi malzemesi var: devreye girerken gövdesi hafifçe aydınlanır.
+  const transformerMaterial = track(applySurfaceDetail(new THREE.MeshBasicMaterial({ vertexColors: true })));
+  for (const [id, kit] of Object.entries(kits)) addKit(kit, id === 'transformer' ? transformerMaterial : staticMaterial);
 
   // Güneş panelleri: tek InstancedMesh. Panel geometrisi yalnızca ortam ışığıyla pişer, her panelin yerel ışığı
   // örnek rengine yazılır (yukarı bakan yüzeyin ışınımı / ortam ışınımı).
@@ -305,7 +286,7 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   buildSolarPanel(panelBuilder);
   const panelGeometry = track(panelBuilder.build() ?? new THREE.BufferGeometry());
   const modules = solarModules();
-  const panels = new THREE.InstancedMesh(panelGeometry, hotspotMaterials.get('solar'), modules.length);
+  const panels = new THREE.InstancedMesh(panelGeometry, staticMaterial, modules.length);
   {
     const up = new THREE.Vector3(0, 1, 0);
     const ambient = baker.ambient(up, 1, new THREE.Color());
@@ -324,13 +305,15 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   scene.add(panels);
   const panelState = { progress: 0 };
   const PANEL_REST = 6;
+  const PANEL_TILT = 12;
   const panelDummy = new THREE.Object3D();
   const updatePanels = () => {
     const { x0, columns, moduleWidth } = LAYOUT.solar;
     modules.forEach((module, index) => {
       const delay = (module.position.x - x0) / (columns * moduleWidth);
       const local = THREE.MathUtils.clamp(panelState.progress * 1.5 - delay * 0.5 - module.row * 0.04, 0, 1);
-      const angle = PANEL_REST + 40 * Math.sin(local * Math.PI * 2) * (1 - local * 0.15);
+      // Takip sistemi: paneller sırayla birkaç derece kalkar ve yerine döner.
+      const angle = PANEL_REST + PANEL_TILT * Math.sin(local * Math.PI);
       panelDummy.position.copy(module.position);
       panelDummy.rotation.set(THREE.MathUtils.degToRad(angle), 0, 0);
       panelDummy.updateMatrix();
@@ -349,9 +332,9 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   const transformerStart = pathLength(trenchFlow) + 10;
   const pylonPoints = pylonAttachments(LAYOUT.pylon);
   const farPoints = pylonAttachments(LAYOUT.farPylon).map((point) => {
-    // Uzak direk hafif dönük: bağlantı noktaları da döner.
+    // Uzak direk hatta dik durmak için dönük: bağlantı noktaları da döner.
     const origin = vec(LAYOUT.farPylon);
-    return point.sub(origin).applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(-4)).add(origin);
+    return point.sub(origin).applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(LAYOUT.farPylonYaw)).add(origin);
   });
   let lineEnd = 0;
   terminals.forEach((terminal, phase) => {
@@ -364,7 +347,7 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
       catenary(terminal.arrester, gantryEnd, 0.7, 10),
       catenary(gantryEnd, pylonPoints[phase], 1.1, 16),
       catenary(pylonPoints[phase], farPoints[phase], 3.2, 24),
-      catenary(farPoints[phase], farPoints[phase].clone().add(new THREE.Vector3(-90, -1, -5)), 3.2, 20),
+      catenary(farPoints[phase], farPoints[phase].clone().add(new THREE.Vector3(LAYOUT.lineOut[0] * 90, -1, LAYOUT.lineOut[1] * 90)), 3.2, 20),
     ];
     let distance = transformerStart;
     for (const points of segments) {
@@ -461,90 +444,81 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   scene.updateMatrixWorld(true);
 
   // --- Canlı kısım ---------------------------------------------------------------------------------------------
-  const pickTargets = hotspotIds.flatMap((id) => kits[id].proxies);
-  const anchors: Record<HotspotId, THREE.Vector3> = {
-    crane: new THREE.Vector3(LAYOUT.crane[0], 31, LAYOUT.crane[2]),
-    transformer: new THREE.Vector3(LAYOUT.transformer[0], 6.4, LAYOUT.transformer[2]),
-    solar: new THREE.Vector3(LAYOUT.solar.x0 + 7.7, 3.2, 6),
-    turbine: new THREE.Vector3(LAYOUT.turbine[0], 61, LAYOUT.turbine[2]),
-    excavator: new THREE.Vector3(LAYOUT.excavator[0] + 1, 4.4, LAYOUT.excavator[2]),
-    pylon: new THREE.Vector3(LAYOUT.pylon[0], 25, LAYOUT.pylon[2]),
-  };
-
   const craneState = { slew: 0, trolley: CRANE_REST.trolley, rope: CRANE_REST.rope };
   const excavatorState = { ...EXCAVATOR_REST, yaw: 0 };
   const turbineState = { boost: 0, angle: 0 };
-  const surgeState = { energy: CURRENT.energy, speed: CURRENT.speed, exposure: 1, flash: 0 };
+  const surgeState = { energy: CURRENT.energy, speed: CURRENT.speed, flash: 0 };
   const waveState = { position: -1000, amplitude: 0 };
-  const highlight = new Map<HotspotId, number>(hotspotIds.map((id) => [id, 1]));
-  let hovered: HotspotId | null = null;
-  const timelines = new Map<HotspotId, gsap.core.Timeline>();
+  const timelines = new Map<SiteAction, gsap.core.Timeline>();
   let weld = { on: false, until: 2 };
+  // Her işin bir sonraki başlama zamanı; iş bitince kendi bekleme aralığından rastgele bir süre eklenir.
+  const actionIds = Object.keys(ACTIONS.items) as SiteAction[];
+  const nextActionAt = new Map(actionIds.map((id) => [id, ACTIONS.items[id].first as number]));
+  const actionRunning = new Set<SiteAction>();
+  const gapOf = (id: SiteAction) => {
+    const [min, max] = ACTIONS.items[id].gap;
+    return min + Math.random() * (max - min);
+  };
 
-  const play = (id: HotspotId, build: (timeline: gsap.core.Timeline) => void) => {
-    if (timelines.get(id)?.isActive()) return;
-    const timeline = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+  const play = (id: SiteAction, build: (timeline: gsap.core.Timeline) => void) => {
+    const timeline = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
     build(timeline);
     timelines.set(id, timeline);
   };
 
-  const trigger = (id: HotspotId) => {
+  // Hareketler gerçek hızına yakın ve ölçülü: ani sıçrama, ışık titremesi yok.
+  const start = (id: SiteAction) => {
     switch (id) {
       case 'crane':
         // Yükü boş trafo temelinin üstüne taşır, temele indirir, kaldırıp yerine döner. Yük teçhizatın üstünden geçer.
         play(id, (timeline) =>
           timeline
-            .to(craneState, { slew: CRANE_PLINTH.slew, trolley: CRANE_PLINTH.trolley, duration: 4 })
-            .to(craneState, { rope: CRANE_PLINTH.rope, duration: 2.4, ease: 'power2.out' })
-            .to(craneState, { rope: CRANE_REST.rope, duration: 2.2 }, '+=0.7')
-            .to(craneState, { slew: 0, trolley: CRANE_REST.trolley, duration: 4 }, '-=0.6'),
+            .to(craneState, { slew: CRANE_PLINTH.slew, trolley: CRANE_PLINTH.trolley, duration: 8 })
+            .to(craneState, { rope: CRANE_PLINTH.rope, duration: 4.5 })
+            .to(craneState, { rope: CRANE_REST.rope, duration: 4 }, '+=1.5')
+            .to(craneState, { slew: 0, trolley: CRANE_REST.trolley, duration: 8 }, '-=1'),
         );
         break;
       case 'excavator':
+        // Kanaldan bir kova toprak alıp yandaki yığına döker.
         play(id, (timeline) =>
           timeline
-            .to(excavatorState, { stick: -32, bucket: 100, boom: -3, duration: 1.3 })
-            .to(excavatorState, { boom: 24, duration: 0.8 })
-            .to(excavatorState, { yaw: 72, duration: 1.2 }, '-=0.3')
-            .to(excavatorState, { bucket: -30, stick: 32, duration: 0.7 })
-            .to(excavatorState, { ...EXCAVATOR_REST, yaw: 0, duration: 1.6 }, '+=0.2'),
+            .to(excavatorState, { stick: -24, bucket: 80, boom: -4, duration: 2.6 })
+            .to(excavatorState, { boom: 16, duration: 1.8 })
+            .to(excavatorState, { yaw: 60, duration: 2.6 }, '-=0.6')
+            .to(excavatorState, { bucket: -20, stick: 22, duration: 1.6 })
+            .to(excavatorState, { ...EXCAVATOR_REST, yaw: 0, duration: 3.4 }, '+=0.4'),
         );
         break;
       case 'solar':
-        play(id, (timeline) => timeline.fromTo(panelState, { progress: 0 }, { progress: 1, duration: 5.5, ease: 'none' }));
+        play(id, (timeline) => timeline.fromTo(panelState, { progress: 0 }, { progress: 1, duration: 10, ease: 'none' }));
         break;
       case 'turbine':
-        play(id, (timeline) =>
-          timeline.to(turbineState, { boost: 2.2, duration: 1.4, ease: 'power2.out' }).to(turbineState, { boost: 0, duration: 6, ease: 'power2.inOut' }),
-        );
+        // Rüzgâr biraz artar: rotor hafifçe hızlanır, yavaşça olağan hızına döner.
+        play(id, (timeline) => timeline.to(turbineState, { boost: 0.3, duration: 4 }).to(turbineState, { boost: 0, duration: 9 }));
         break;
       case 'transformer':
-        // Enerji verme: hatta güçlü darbeler, ışıklarda kısa bir titreme.
+        // Devreye giriş: hatta biraz daha parlak, biraz daha hızlı darbeler; gövde hafifçe aydınlanır.
         play(id, (timeline) =>
           timeline
-            .to(surgeState, { energy: CURRENT.surge, speed: CURRENT.speed * 2.2, flash: 1, duration: 0.25, ease: 'power3.out' })
-            .to(surgeState, { exposure: 0.6, duration: 0.06, ease: 'none' }, 0.05)
-            .to(surgeState, { exposure: 1.12, duration: 0.08, ease: 'none' }, 0.11)
-            .to(surgeState, { exposure: 0.78, duration: 0.05, ease: 'none' }, 0.19)
-            .to(surgeState, { exposure: 1, duration: 0.4, ease: 'power2.out' }, 0.24)
-            .to(surgeState, { flash: 0, duration: 1.2, ease: 'power2.out' }, 0.4)
-            .to(surgeState, { energy: CURRENT.energy, speed: CURRENT.speed, duration: 3, ease: 'power2.inOut' }, 0.8),
+            .to(surgeState, { energy: CURRENT.surge, speed: CURRENT.speed * 1.4, flash: 1, duration: 1.5 })
+            .to(surgeState, { flash: 0, duration: 3 }, 2)
+            .to(surgeState, { energy: CURRENT.energy, speed: CURRENT.speed, duration: 4 }, 2.5),
         );
         break;
       case 'pylon':
-        // Hattı enerjilendirme: şalt sahasından şebekeye doğru giden tek, parlak dalga.
+        // Hattı enerjilendirme: şalt sahasından şebekeye doğru giden tek, belirgin dalga.
         play(id, (timeline) =>
           timeline
             .set(waveState, { position: transformerStart, amplitude: 0 })
-            .to(waveState, { amplitude: 2.4, duration: 0.3, ease: 'power2.out' }, 0)
-            .to(waveState, { position: lineEnd, duration: 3.6, ease: 'power1.in' }, 0)
-            .to(waveState, { amplitude: 0, duration: 0.6 }, 3.1),
+            .to(waveState, { amplitude: 1.1, duration: 0.8 }, 0)
+            .to(waveState, { position: lineEnd, duration: 6, ease: 'none' }, 0)
+            .to(waveState, { amplitude: 0, duration: 1.2 }, 4.8),
         );
         break;
     }
   };
 
-  const target = new THREE.Vector3();
   const update = (time: number, delta: number) => {
     const ambient = ambientMotion ? 1 : 0;
     glowUniforms.uTime.value = time;
@@ -553,10 +527,23 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     currentUniforms.uSpeed.value = surgeState.speed;
     currentUniforms.uWave.value = waveState.position;
     currentUniforms.uWaveAmp.value = waveState.amplitude;
-    glowUniforms.uSteady.value = surgeState.exposure;
-    coneUniforms.uIntensity.value = 0.085 * surgeState.exposure;
     coneUniforms.uTime.value = ambientMotion ? time : 0;
-    dustUniforms.uIntensity.value = surgeState.exposure;
+
+    // İşler: her biri kendi saatiyle başlar, aynı anda en çok `maxConcurrent` iş. Hareket azaltmada sahne durağan.
+    if (ambientMotion) {
+      for (const id of actionIds) {
+        if (actionRunning.has(id) && !timelines.get(id)?.isActive()) {
+          actionRunning.delete(id);
+          nextActionAt.set(id, time + gapOf(id));
+        }
+      }
+      for (const id of actionIds) {
+        if (actionRunning.size >= ACTIONS.maxConcurrent) break;
+        if (actionRunning.has(id) || time < (nextActionAt.get(id) ?? Infinity)) continue;
+        start(id);
+        actionRunning.add(id);
+      }
+    }
 
     // Vinç: boşta kol yavaşça salınır, yük hafifçe sallanır.
     const sway = ambient * 5 * Math.sin((time * Math.PI * 2) / 38);
@@ -587,30 +574,11 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     glowUniforms.uWeld.value += (weldTarget - glowUniforms.uWeld.value) * Math.min(1, delta * 20);
     sparks.update(delta, ambientMotion && weld.on);
 
-    // Üzerine gelinen öğe biraz aydınlanır, trafo enerji verilince parlar.
-    let settling = false;
-    for (const id of hotspotIds) {
-      const goal = (id === hovered ? HIGHLIGHT : 1) + (id === 'transformer' ? surgeState.flash * 0.9 : 0);
-      const value = highlight.get(id) ?? 1;
-      const next = value + (goal - value) * Math.min(1, delta * 10);
-      if (Math.abs(goal - next) > 0.004) settling = true;
-      highlight.set(id, Math.abs(goal - next) > 0.004 ? next : goal);
-      hotspotMaterials.get(id)?.color.setScalar(highlight.get(id) ?? 1);
-    }
-
-    const busy = settling || [...timelines.values()].some((timeline) => timeline.isActive());
-    return { busy, exposure: surgeState.exposure };
+    transformerMaterial.color.setScalar(1 + surgeState.flash * ENERGIZE_GLOW);
   };
 
   return {
     scene,
-    pickTargets,
-    hotspotOf: (object) => (object.userData.hotspot as HotspotId | undefined) ?? null,
-    anchor: (id) => target.copy(anchors[id]),
-    setHovered: (id) => {
-      hovered = id;
-    },
-    trigger,
     update,
     setPointScale: (scale) => {
       glowUniforms.uScale.value = scale;
@@ -619,7 +587,6 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     dispose: () => {
       timelines.forEach((timeline) => timeline.kill());
       disposables.forEach((item) => item.dispose());
-      for (const proxy of pickTargets) if (proxy instanceof THREE.Mesh) proxy.geometry.dispose();
       panels.dispose();
       scene.clear();
     },

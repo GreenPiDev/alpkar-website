@@ -2,9 +2,8 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getPageIntroDelay } from '../../../animations/pageIntro';
 import { FOOTER_PHOTO, heroPhotoSrc, heroPhotoSrcSet } from '../../../content/homeImages';
-import { useHasFinePointer, useIsMobile, usePrefersReducedMotion } from '../../../hooks/useDevice';
+import { useIsMobile, usePrefersReducedMotion } from '../../../hooks/useDevice';
 import { BrandMarquee } from '../BrandMarquee/BrandMarquee';
-import type { HotspotId } from './site/siteConfig';
 import type { SiteQuality } from './site/siteScene';
 import styles from './HomeHero.module.css';
 
@@ -34,8 +33,8 @@ function getMaxDpr(isMobile: boolean, quality: SiteQuality) {
 /**
  * Ana sayfanın açılışı: ekranı kaplayan, etkileşimli 3D gece şantiyesi (`site/`). Enerji üretim ve iletim tesisinin
  * yapım hâli: güneş tarlası, rüzgâr türbini, kablo kanalı, şalt binası, trafo, şalt sahası ve enerji nakil hattı;
- * hatlarda vurgu renginde akım akar. Sahne sürüklenerek çevrilir, öğeler tıklanınca canlanır (vinç yük taşır,
- * trafo enerjilenir…), üstüne gelince adı ve eylemi yazan etiket çıkar. Tekerlek sahneye yakınlaştırmaz, sayfa kayar.
+ * hatlarda vurgu renginde akım akar. Sahne sürüklenerek çevrilir; öğeler tıklanmaz, üzerlerine gelince bir şey çıkmaz,
+ * işler (vinç yük taşır, trafo devreye girer…) kendiliğinden ve aralıklarla olur. Tekerlek sahneye yakınlaştırmaz.
  * Firma adı ve sloganı ekranda görünmez, ekran okuyucu ve arama motoru için `h1`'de durur.
  * WebGL yoksa gece trafo merkezi fotoğrafı gösterilir. Alt kenarda marka bandı durur.
  */
@@ -43,19 +42,13 @@ export function HomeHero() {
   const { t } = useTranslation('home');
   const titleId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLParagraphElement>(null);
   const isMobile = useIsMobile();
-  const hasFinePointer = useHasFinePointer();
   const reducedMotion = usePrefersReducedMotion();
   const [quality] = useState(getQuality);
   const [introDelay] = useState(getPageIntroDelay);
   const [isReady, setIsReady] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const [isOnScreen, setIsOnScreen] = useState(true);
-  const [hasInteracted, setHasInteracted] = useState(false);
-  // Etiket söndükten sonra da son öğenin adı kalır, solarken metin boşalmaz.
-  const [labelId, setLabelId] = useState<HotspotId | null>(null);
-  const [isLabelVisible, setIsLabelVisible] = useState(false);
 
   // Hero ekrandan çıkınca sahne hiç çizilmez (sekme arka plandayken tarayıcı zaten durdurur).
   useEffect(() => {
@@ -65,11 +58,6 @@ export function HomeHero() {
     observer.observe(stage);
     return () => observer.disconnect();
   }, []);
-
-  const showLabel = (id: HotspotId | null) => {
-    if (id) setLabelId(id);
-    setIsLabelVisible(id !== null);
-  };
 
   return (
     <section className={styles.hero} aria-labelledby={titleId}>
@@ -95,9 +83,6 @@ export function HomeHero() {
                 introDelay={introDelay}
                 onReady={() => setIsReady(true)}
                 onError={() => setHasFailed(true)}
-                onLabel={showLabel}
-                onInteract={() => setHasInteracted(true)}
-                labelRef={labelRef}
               />
             </Suspense>
           </div>
@@ -109,24 +94,6 @@ export function HomeHero() {
           <span>{t('hero.company')}</span> <span>{t('hero.tagline')}</span>
         </h1>
 
-        {/* Sahnedeki öğenin adı ve eylemi; konumu her karede öğenin ekrandaki yerinden verilir. Süs: sahne aria-hidden. */}
-        <p ref={labelRef} className={styles.label} data-visible={isLabelVisible} aria-hidden="true">
-          {labelId && (
-            <>
-              <span className={styles.labelName}>{t(`hero.site.items.${labelId}.name`)}</span>
-              <span className={styles.labelAction}>{t(`hero.site.items.${labelId}.action`)}</span>
-            </>
-          )}
-        </p>
-
-        {!hasFailed && (
-          <p className={styles.hint} data-visible={isReady && !hasInteracted} aria-hidden="true">
-            <svg className={styles.hintIcon} viewBox="0 0 24 24" fill="none">
-              <path d="M8 12H3m0 0 3-3m-3 3 3 3m10-3h5m0 0-3-3m3 3-3 3" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-            {hasFinePointer ? t('hero.site.hintPointer') : t('hero.site.hintTouch')}
-          </p>
-        )}
       </div>
 
       <BrandMarquee className={styles.marquee} data-surface="light" />
