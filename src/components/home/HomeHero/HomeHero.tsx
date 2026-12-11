@@ -22,12 +22,14 @@ function getQuality(): SiteQuality {
 }
 
 /**
- * Çözünürlük üst sınırı. Sahnenin malzemeleri ışıksız ve ucuz olduğu için masaüstünde 1.5'e kadar net çizilir;
- * telefonun piksel oranı 3 olduğundan 1.75'te durulur, zayıf cihazda 1.25. Kareler yetişmezse SiteCanvas düşürür.
+ * Çözünürlük üst sınırı. Masaüstünde 1: 1.5'te geniş ekranda piksel sayısı 2.25 katına çıkıyor, hero'dan aşağı
+ * kaydırırken ekran kartı sayfanın birleştirmesine yetişemiyordu (Ergü'deki çözümle aynı). Kenarları MSAA düzeltir.
+ * Telefonun piksel oranı 3 olduğundan 1'de bulanık kalır, 1.75'te durulur; zayıf cihazda 1.25. Kareler yetişmezse
+ * SiteCanvas düşürür.
  */
 function getMaxDpr(isMobile: boolean, quality: SiteQuality) {
-  if (quality === 'low') return 1.25;
-  return isMobile ? 1.75 : 1.5;
+  if (!isMobile) return 1;
+  return quality === 'low' ? 1.25 : 1.75;
 }
 
 /**
@@ -61,7 +63,8 @@ export function HomeHero() {
 
   return (
     <section className={styles.hero} aria-labelledby={titleId}>
-      <div ref={stageRef} className={styles.stage} data-surface="dark">
+      {/* İmleç burada karışımsız çizilir: tuvalin üstündeki karışım kaydırmayı takıltıyordu (CustomCursor). */}
+      <div ref={stageRef} className={styles.stage} data-surface="dark" data-cursor-blend="off">
         {hasFailed ? (
           <img
             className={styles.fallback}

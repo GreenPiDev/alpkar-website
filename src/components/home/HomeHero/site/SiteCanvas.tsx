@@ -21,13 +21,18 @@ export type SiteCanvasProps = {
 const DRAG_THRESHOLD = 6;
 /** Fareyle dikey sürüklemede piksel başına eğim (derece). */
 const DRAG_PITCH = 0.08;
+/**
+ * Sayfa kayarken çizim durur, son kaydırma olayından bu kadar sonra (ms) sürer. Kayarken sahne son karesiyle sayfayla
+ * birlikte kayar; çizim ana iş parçacığını (Lenis kaydırması orada) ve ekran kartını (sayfanın birleştirmesi) paylaşmaz.
+ */
+const SCROLL_PAUSE_MS = 180;
 
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * Şantiyenin tuvali. React Three Fiber yerine doğrudan three: tek tuval, tek sahne, kare döngüsü tamamen burada.
- * - Kare hızı: boşta 30, sürüklerken 60 (yüksek yenileme hızlı ekranda da). Ekran dışında, arka plandaki sekmede ve
- *   hareket azaltmada (etkileşim yokken) hiç çizilmez.
+ * - Kare hızı: boşta 30, sürüklerken 60 (yüksek yenileme hızlı ekranda da). Ekran dışında, arka plandaki sekmede,
+ *   sayfa kayarken ve hareket azaltmada (etkileşim yokken) hiç çizilmez.
  * - Fare tekerleği yakalanmaz: sayfa her zaman kayar, sahneye yakınlaşma yoktur.
  * - Yatay sürükleme sahneyi çevirir (dokunmatikte de); dikey parmak hareketi sayfayı kaydırır (touch-action: pan-y).
  * - Öğeler tıklanmaz, üzerlerine gelince bir şey çıkmaz (kullanıcı isteği, Aralık 2026): sahnedeki işler kendiliğinden,
@@ -235,6 +240,11 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       wake();
     };
 
+    let scrollPauseUntil = 0;
+    const onScroll = () => {
+      scrollPauseUntil = performance.now() + SCROLL_PAUSE_MS;
+    };
+
     const onContextLost = (event: Event) => {
       event.preventDefault();
       stop();
@@ -247,6 +257,7 @@ export default function SiteCanvas(props: SiteCanvasProps) {
     canvas.addEventListener('pointercancel', onPointerCancel);
     canvas.addEventListener('webglcontextlost', onContextLost);
     window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     // --- Kare döngüsü ------------------------------------------------------------------------------------------
     let raf = 0;
@@ -281,6 +292,8 @@ export default function SiteCanvas(props: SiteCanvasProps) {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dragging = drag?.axis != null;
+      // Açılış kareleri çizilmeden duraklanmaz (tuval o kareleri bekleyerek görünür olur).
+      if (!dragging && readyFrames >= 3 && now < scrollPauseUntil) return;
       const busy = dragging || cameraSettling || needsRender || readyFrames < 3;
       if (reducedMotion && !busy) {
         lastRender = now;
@@ -373,6 +386,7 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       canvas.removeEventListener('pointercancel', onPointerCancel);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('scroll', onScroll);
       site?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

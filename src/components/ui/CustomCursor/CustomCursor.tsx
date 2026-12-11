@@ -10,6 +10,9 @@ const INTERACTIVE_SELECTOR = 'a, button, [role="button"], label, summary';
 const ACCENT_SURFACE_SELECTOR = '[data-tone="accent"]';
 // Bu öğeler kendi pikselini çizer, arkalarındaki zeminin rengi imlecin altındaki rengi göstermez.
 const OPAQUE_MEDIA_SELECTOR = 'img, picture, video, canvas, iframe';
+// Bu zeminlerde (`data-cursor-blend="off"`, ana sayfanın 3D hero'su; zemin koyu) imleç karışımsız, düz beyaz çizilir:
+// sürekli çizilen WebGL tuvalinin üstündeki karışım her karede tam ekran birleştirme istiyor, kaydırmayı takıltıyordu.
+const PLAIN_SURFACE_SELECTOR = '[data-cursor-blend="off"]';
 const HIDE_NATIVE_CURSOR_CLASS = 'has-custom-cursor';
 // Halkalar büyük halleriyle çizilir, normalde küçültülür. Tersi olursa büyürken bulanıklaşır.
 const RING_REST_SCALE = 0.72;
@@ -127,6 +130,10 @@ function CursorElements() {
     };
 
     const updateSurface = (target: Element | null) => {
+      const plain = target !== null && target.closest(PLAIN_SURFACE_SELECTOR) !== null;
+      dot.classList.toggle(styles.noBlend, plain);
+      ring.classList.toggle(styles.noBlend, plain);
+
       const onAccent = isOnAccentSurface(target, accentColor);
       if (onAccent === isOnAccent) return;
       isOnAccent = onAccent;

@@ -17,6 +17,12 @@
   mix-blend-mode: difference;
 }
 
+/* 3D hero'nun üstünde karışım yok (CustomCursor.tsx, PLAIN_SURFACE_SELECTOR). */
+.dot.noBlend,
+.ring.noBlend {
+  mix-blend-mode: normal;
+}
+
 .dot {
   inline-size: 6px;
   block-size: 6px;
