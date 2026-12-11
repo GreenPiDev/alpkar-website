@@ -1,5 +1,4 @@
 import { type ReactNode, type Ref, useLayoutEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { gsap, MOTION, SplitText, useGSAP } from '../../../animations/gsap';
 import { getPageIntroDelay } from '../../../animations/pageIntro';
 import { HERO_PHOTO_WIDTHS, heroPhotoSrc, heroPhotoSrcSet, PAGE_HERO_PHOTO } from '../../../content/homeImages';
@@ -36,7 +35,6 @@ function measureTitle(element: HTMLElement, text: string): number | null {
 
 /** Ana sayfa dışındaki sayfaların girişi: fotoğraflı üst bölümün altına yakın büyük serif sayfa adı ve altında sayfanın içeriği. */
 export function PageHero({ title, columns = 1, className = '', ref, children }: PageHeroProps) {
-  const { t } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
   const topRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -124,13 +122,6 @@ export function PageHero({ title, columns = 1, className = '', ref, children }: 
           fetchPriority="high"
         />
         <span className={styles.scrim} aria-hidden="true" />
-
-        {/* Lisansın (CC BY-SA) istediği atıf: header'ın hemen altında, sağda; alttaki tek satır başlığa binmez. */}
-        <p className={styles.credit}>
-          <a className={styles.creditLink} href={PAGE_HERO_PHOTO.credit.source} target="_blank" rel="noopener noreferrer">
-            {t('imageCredit.line', { author: PAGE_HERO_PHOTO.credit.author, license: PAGE_HERO_PHOTO.credit.license })}
-          </a>
-        </p>
 
         <div className={styles.head}>
           {/* SplitText DOM'u değiştirdiği için başlık değişince React temiz bir eleman kurar. */}
