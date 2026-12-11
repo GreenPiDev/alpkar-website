@@ -57,52 +57,56 @@ export function MobileNavDropdown({ labelKey, entries, onNavigate }: MobileNavDr
       </div>
 
       <div id={panelId} className={styles.collapse} data-open={isOpen} inert={!isOpen}>
-        <ul className={styles.groups}>
-          {entries.map((entry, index) => {
-            const { key, children } = entry;
-            const hasChildren = children.length > 0;
-            const isGroupOpen = openGroup === key;
-            const childPanelId = `${panelId}-${key}`;
-            return (
-              <li key={key} className={styles.group} style={{ '--index': index } as CSSProperties}>
-                <div className={styles.groupRow}>
-                  <NavLink className={styles.groupLink} to={localizePath(entry.path, locale)} onClick={handleNavigate}>
-                    <span className={styles.index} aria-hidden="true">
-                      {pad(index + 1)}
-                    </span>
-                    {t(entry.labelKey)}
-                  </NavLink>
-                  {hasChildren && (
-                    <button
-                      type="button"
-                      className={styles.toggle}
-                      aria-expanded={isGroupOpen}
-                      aria-controls={childPanelId}
-                      aria-label={t(entry.labelKey)}
-                      onClick={() => setOpenGroup(isGroupOpen ? null : key)}
-                    >
-                      <ChevronIcon />
-                    </button>
-                  )}
-                </div>
-
-                {hasChildren && (
-                  <div id={childPanelId} className={styles.collapse} data-open={isOpen && isGroupOpen} inert={!(isOpen && isGroupOpen)}>
-                    <ul className={styles.children}>
-                      {children.map((child) => (
-                        <li key={child.key}>
-                          <NavLink className={styles.childLink} to={localizePath(child.path, locale)} onClick={handleNavigate}>
-                            {t(child.labelKey)}
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
+        <div className={styles.panel}>
+          <ul className={styles.groups}>
+            {entries.map((entry, index) => {
+              const { key, children } = entry;
+              const hasChildren = children.length > 0;
+              const isGroupOpen = openGroup === key;
+              const childPanelId = `${panelId}-${key}`;
+              return (
+                <li key={key} className={styles.group} style={{ '--index': index } as CSSProperties}>
+                  <div className={styles.groupRow}>
+                    <NavLink className={styles.groupLink} to={localizePath(entry.path, locale)} onClick={handleNavigate}>
+                      <span className={styles.index} aria-hidden="true">
+                        {pad(index + 1)}
+                      </span>
+                      {t(entry.labelKey)}
+                    </NavLink>
+                    {hasChildren && (
+                      <button
+                        type="button"
+                        className={styles.toggle}
+                        aria-expanded={isGroupOpen}
+                        aria-controls={childPanelId}
+                        aria-label={t(entry.labelKey)}
+                        onClick={() => setOpenGroup(isGroupOpen ? null : key)}
+                      >
+                        <ChevronIcon />
+                      </button>
+                    )}
                   </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+
+                  {hasChildren && (
+                    <div id={childPanelId} className={styles.collapse} data-open={isOpen && isGroupOpen} inert={!(isOpen && isGroupOpen)}>
+                      <div className={styles.panel}>
+                        <ul className={styles.children}>
+                          {children.map((child) => (
+                            <li key={child.key}>
+                              <NavLink className={styles.childLink} to={localizePath(child.path, locale)} onClick={handleNavigate}>
+                                {t(child.labelKey)}
+                              </NavLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </li>
   );

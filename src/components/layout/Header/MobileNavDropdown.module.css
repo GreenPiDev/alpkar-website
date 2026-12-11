@@ -60,8 +60,9 @@
   transition-delay: 0s;
 }
 
-.groups,
-.children {
+/* Izgaranın tek öğesi panel; kapalıyken 0'a iner. İçerideki listenin dış boşluğu panelin içinde kalır,
+   yoksa kapalı akordeon bile satırlar arasına fazladan boşluk ekler. */
+.panel {
   min-block-size: 0;
   overflow: hidden;
 }
@@ -80,7 +81,7 @@
     transform var(--duration-base) var(--ease-out);
 }
 
-.collapse[data-open='true'] > .groups > .group {
+.collapse[data-open='true'] > .panel > .groups > .group {
   opacity: 1;
   transform: translateY(0);
   transition-delay: calc(var(--index) * 25ms + 80ms);
