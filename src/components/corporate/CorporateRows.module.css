@@ -80,6 +80,15 @@
   color: var(--surface-fg);
 }
 
+/* Numarasız liste: numara sütunu yoktur, metin satırın başından başlar. */
+.plain .row {
+  display: block;
+}
+
+.plain .title + .text {
+  margin-block-start: 0.5rem;
+}
+
 .arrow {
   grid-column: 3;
   grid-row: 1;

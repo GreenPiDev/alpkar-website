@@ -172,22 +172,42 @@
 .social {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-md);
+  gap: 0.25rem;
+  /* Bağlantının iç boşluğu ikonu kaydırmasın: ikon sütunun sol kenarıyla hizalanır. */
+  margin-inline-start: calc((var(--touch-target) - var(--social-icon-size)) / -2);
+
+  --social-icon-size: 1.75rem;
 }
 
+/* Yalnız ikon: görünür kutu yok, dokunma alanı 44 px. */
 .socialLink {
-  --roll-hover-color: var(--color-accent);
-
-  display: inline-flex;
-  gap: 0.4em;
-  align-items: center;
-  min-block-size: var(--touch-target);
-  font-size: var(--text-home-body);
-  font-weight: var(--weight-medium);
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  color: var(--surface-fg);
+  border-radius: 50%;
 }
 
-.socialLink > :nth-child(2) {
-  font-size: 0.8em;
+.socialIcon {
+  position: relative;
+  display: block;
+  inline-size: var(--social-icon-size);
+  block-size: var(--social-icon-size);
+  overflow: hidden;
+}
+
+.socialIcon svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.socialIcon svg:last-child {
+  color: var(--color-accent);
+  transform: translateY(110%);
 }
 
 .directory {
@@ -324,6 +344,14 @@
   .backToTop:hover .upArrow svg:last-child {
     transform: none;
   }
+
+  .socialLink:hover .socialIcon svg:first-child {
+    transform: translateY(-110%);
+  }
+
+  .socialLink:hover .socialIcon svg:last-child {
+    transform: none;
+  }
 }
 
 .srOnly {
@@ -368,7 +396,8 @@
   .creditLink,
   .logoImage,
   .linkText,
-  .upArrow svg {
+  .upArrow svg,
+  .socialIcon svg {
     transition: none;
   }
 }

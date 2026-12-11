@@ -21,27 +21,31 @@ type CorporateRowsProps = {
    * `columns`: geniş ekranda iki sütuna yayılan maddeler (başlık açıklamanın üstünde).
    */
   layout?: 'rows' | 'columns';
+  /** `false` ise satır başındaki sıra numarası gösterilmez, metin satırın başından başlar. */
+  numbered?: boolean;
 };
 
 /**
- * Kurumsal sayfalardaki numaralı maddeler: faaliyet alanları, "Neden biz", misyon ve vizyon hedefleri.
+ * Kurumsal sayfalardaki maddeler: faaliyet alanları, "Neden biz" (numaralı), misyon ve vizyon hedefleri (numarasız).
  * Başlıksız maddelerde metin büyük yazılır; metinde vurgu varsa vurgu tam renkte, gerisi soluk okunur.
  */
-export function CorporateRows({ items, layout = 'rows' }: CorporateRowsProps) {
+export function CorporateRows({ items, layout = 'rows', numbered = true }: CorporateRowsProps) {
   const locale = getLocaleFromPathname(useLocation().pathname);
   const hasLinks = items.some((item) => item.path);
 
   return (
-    <ol className={`${styles.list} ${layout === 'columns' ? styles.columns : ''} ${hasLinks ? styles.linked : ''}`}>
+    <ol className={`${styles.list} ${layout === 'columns' ? styles.columns : ''} ${hasLinks ? styles.linked : ''} ${numbered ? '' : styles.plain}`}>
       {items.map((item, index) => {
         // Bağlantı içinde başlık ve paragraf kullanılmaz, satırın adı bağlantının adıdır.
         const TitleTag = item.path ? 'span' : 'h3';
         const TextTag = item.path ? 'span' : 'p';
         const content = (
           <>
-            <span className={styles.code} aria-hidden="true">
-              {pad(index + 1)}
-            </span>
+            {numbered && (
+              <span className={styles.code} aria-hidden="true">
+                {pad(index + 1)}
+              </span>
+            )}
             {item.title ? (
               <>
                 <TitleTag className={styles.title}>

@@ -20,6 +20,7 @@ import { usePrefersReducedMotion } from '../../../hooks/useDevice';
 import { useSmoothScroll } from '../../../hooks/useSmoothScroll';
 import { getLocaleFromPathname, localizePath, stripLocale } from '../../../i18n/locale';
 import { RollArrow, RollText } from '../../ui/RollText/RollText';
+import { SocialIcon } from '../../ui/SocialIcon/SocialIcon';
 import styles from './Footer.module.css';
 
 /**
@@ -142,10 +143,18 @@ export function Footer() {
           <ul className={styles.social}>
             {CONTACT_SOCIAL.map(({ key, name, href }) => (
               <li key={key}>
-                <a className={styles.socialLink} href={href} target="_blank" rel="noreferrer">
-                  <RollText text={name} />
-                  <RollArrow />
-                  <span className={styles.srOnly}>{t('footer.newTab')}</span>
+                <a
+                  className={styles.socialLink}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t('footer.socialAction', { network: name })}
+                >
+                  {/* İki kopya: hover'da ilki yukarı çıkar, vurgu renkli ikincisi alttan gelir. */}
+                  <span className={styles.socialIcon} aria-hidden="true">
+                    <SocialIcon network={key} />
+                    <SocialIcon network={key} />
+                  </span>
                 </a>
               </li>
             ))}

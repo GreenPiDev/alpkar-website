@@ -5,8 +5,6 @@
   --color-carbon: #0f1011;
   --color-paper: #f2f1ed;
   --color-accent: #e24532;
-  /* Bölüm rayının vurgu renkli zeminlerdeki rengi. Vurgu rengi koyuysa beyaz yapılır. */
-  --rail-solid-color: var(--color-black);
 
   /* Tipografi */
   --font-sans: 'Geist Variable', 'Helvetica Neue', Arial, sans-serif;

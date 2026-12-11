@@ -49,7 +49,7 @@ export function MissionVisionView({ content }: { content: MissionVisionContent }
           <p className={styles.listTitle} data-rise>
             <RichText text={chapter.listTitle} />
           </p>
-          <CorporateRows items={chapter.items.map((text) => ({ text }))} />
+          <CorporateRows items={chapter.items.map((text) => ({ text }))} numbered={false} />
         </CorporateSection>
       ))}
 

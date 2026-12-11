@@ -37,8 +37,11 @@
   border-color: var(--color-accent);
 }
 
-/* Vurgu renkli zeminde halka düz renktir, aynı saydamlıkta dolguyla vurgu renkli halkanın karşılığıdır. */
-.accentRing.onAccent {
-  background: color-mix(in srgb, var(--rail-solid-color) 12%, transparent);
-  border-color: var(--rail-solid-color);
+/*
+ * Vurgu renkli zeminde difference karışımı beyazı soluk bir camgöbeğine çevirir, beyaz yazının üstünde ise siyah
+ * verir. Hemen üstündeki beyaz color-dodge kopyası siyah olmayan her kanalı tama çıkarır, siyahı olduğu gibi
+ * bırakır: imleç kırmızı zeminde beyaz, beyaz yazının üstünde siyah görünür.
+ */
+.boost {
+  mix-blend-mode: color-dodge;
 }

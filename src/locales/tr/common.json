@@ -124,7 +124,7 @@
     "address": "Adres",
     "country": "Türkiye",
     "addressAction": "Adresi Google Haritalar'da aç, yeni sekmede açılır",
-    "newTab": "yeni sekmede açılır",
+    "socialAction": "{{network}} hesabı, yeni sekmede açılır",
     "coordinates": "{{lat}}° K, {{lng}}° D",
     "copyright": "© {{year}} {{company}}. Tüm hakları saklıdır.",
     "backToTop": "Başa dön"

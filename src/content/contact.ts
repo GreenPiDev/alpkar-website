@@ -40,6 +40,8 @@ export const CONTACT_SOCIAL = [
   { key: 'linkedin', name: 'LinkedIn', href: 'https://www.linkedin.com/in/or%C3%A7un-alp-24925760/' },
 ] as const;
 
+export type ContactSocialKey = (typeof CONTACT_SOCIAL)[number]['key'];
+
 /** Google Haritalar'ın anahtarsız gömme adresi: koordinatı ortalar ve işaretler. Etiketler aktif dilde. */
 export function getMapEmbedUrl(language: string): string {
   return `https://www.google.com/maps?q=${CONTACT_COORDINATES.lat},${CONTACT_COORDINATES.lng}&hl=${language}&z=16&output=embed`;
