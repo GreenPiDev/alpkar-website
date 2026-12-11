@@ -13,7 +13,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { REFERENCES_BY_REGION, type RegionKey } from '../../content/references';
 import { MAP_VIEWBOX } from '../../content/turkeyDotMap';
-import { useIsMobile } from '../../hooks/useDevice';
+import { useIsMobile, useIsMobilePortrait } from '../../hooks/useDevice';
+import { useSmoothScroll } from '../../hooks/useSmoothScroll';
 import { MAP_NODES, MAP_RATIO, type MapNode, nodeRadius, toPercentStyle } from './mapGeometry';
 import { ReferenceMap } from './ReferenceMap';
 import { ReferencePopover } from './ReferencePopover';
@@ -32,8 +33,8 @@ const SWITCH_DELAY = 300;
 const SAFE_TRIANGLE_SLACK = 12;
 // Pencerenin noktadan uzaklığı (px).
 const POPOVER_GAP = 18;
-// Telefonda harita küçüldüğü için noktalar büyütülür.
-const MOBILE_NODE_SCALE = 1.7;
+// Telefonda (çevrilmiş ya da yatay) harita ekrana yayılsa da masaüstündekinden küçüktür, noktalar biraz büyütülür.
+const MOBILE_NODE_SCALE = 1.25;
 
 type Size = { width: number; height: number };
 type Point = { x: number; y: number };
@@ -49,17 +50,43 @@ function isInTriangle(p: Point, a: Point, b: Point, c: Point): boolean {
   return !(hasNegative && hasPositive);
 }
 
+/** Öğenin, atalarından birine göre konumu (transform'suz düzen konumu; döndürülmüş düzende de geçerlidir). */
+function offsetWithin(element: HTMLElement, ancestor: HTMLElement): Point {
+  let x = 0;
+  let y = 0;
+  let current: HTMLElement | null = element;
+  while (current && current !== ancestor) {
+    x += current.offsetLeft;
+    y += current.offsetTop;
+    current = current.offsetParent instanceof HTMLElement ? current.offsetParent : null;
+  }
+  return { x, y };
+}
+
 /**
  * Referanslar sayfasının tamamı ilk ekrandadır: hero'nun altında kalan alanı dolduran "Şebeke haritası".
  * Bir noktanın üzerine gelince (dokunmatikte dokununca) yanında bölgenin penceresi açılır: adı, proje sayısı ve
  * projeleri. Noktalar küçük ve kimi yerde iç içe olduğu için hedef noktanın kendisi değil, imlece en yakın noktadır.
  * İmleç pencereye giderken yoldaki başka bir noktaya geçilmez ("güvenli üçgen", Ankara → Kırıkkale gibi). Tıklamak pencereyi sabitler. Klavyede her nokta bir düğmedir (odakla önizleme, Enter ile
- * pencereye geçiş, Esc ile kapanış). Telefonda pencere haritanın altında bir panel olarak açılır.
+ * pencereye geçiş, Esc ile kapanış).
+ *
+ * Dik tutulan telefonda harita küçük kalmasın diye sayfanın içeriği 90° çevrilir: harita ekranın boyuna yayılır,
+ * ziyaretçi telefonu yan çevirip okur. Yatay telefonda harita ekranın tamamını alır; telefon sayfadayken yan
+ * çevrilirse sayfa haritaya kaydırılır. Her düzende iç düzen ve pencere geniş ekrandakinin aynısıdır.
  */
-export function ReferenceExplorer() {
+type ReferenceExplorerProps = {
+  /** Harita girişinin gecikmesi (sn). `null`: giriş bekletilir, harita görünmez ("yan çevirin" katmanı açıkken). */
+  introDelay?: number | null;
+};
+
+export function ReferenceExplorer({ introDelay }: ReferenceExplorerProps) {
   const { t } = useTranslation('references');
   const { name } = useRegionText();
   const isMobile = useIsMobile();
+  const isTurned = useIsMobilePortrait();
+  const layout = isTurned ? 'turned' : isMobile ? 'landscape' : undefined;
+  const lenisRef = useSmoothScroll();
+  const wasTurnedRef = useRef(isTurned);
   const popoverId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -76,7 +103,8 @@ export function ReferenceExplorer() {
   const [isPinned, setIsPinned] = useState(false);
   const nodeScale = isMobile ? MOBILE_NODE_SCALE : 1;
 
-  // Harita, sahneye oranını bozmadan sığan en büyük boyutta çizilir.
+  // Harita, sahneye oranını bozmadan sığan en büyük boyutta çizilir. `clientWidth`/`clientHeight` transform'dan
+  // etkilenmez: döndürülmüş düzende de haritanın kendi eksenindeki ölçülerdir.
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -90,7 +118,23 @@ export function ReferenceExplorer() {
     const observer = new ResizeObserver(fit);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, []);
+  }, [isTurned]);
+
+  // Dik telefon sayfadayken yan çevrilince harita ekranın tamamını alacak şekilde görünüme kaydırılır (hero'nun iç
+  // bölümünün üstü ekranın üstüne gelir; kök, iç boşluklarıyla tam bir ekran yüksekliğindedir).
+  useEffect(() => {
+    const wasTurned = wasTurnedRef.current;
+    wasTurnedRef.current = isTurned;
+    if (!wasTurned || layout !== 'landscape') return;
+
+    const target = rootRef.current?.closest<HTMLElement>('[data-page-hero-inner]');
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      if (lenisRef.current) lenisRef.current.scrollTo(target, { immediate: true, force: true });
+      else target.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isTurned, layout, lenisRef]);
 
   /** Bekleyen kapanmayı ve bekleyen bölge geçişini iptal eder. */
   const cancelPending = useCallback(() => {
@@ -156,17 +200,23 @@ export function ReferenceExplorer() {
 
   /** Ekran konumuna en yakın nokta: noktanın kenarına `reach` pikselden yakınsa. */
   const nearestNode = (clientX: number, clientY: number, reach: number): MapNode | null => {
-    const box = boxRef.current?.getBoundingClientRect();
+    const box = boxRef.current;
     if (!box) return null;
-    const scale = box.width / MAP_VIEWBOX.width;
+    const rect = box.getBoundingClientRect();
+    // Ekran konumu haritanın kendi eksenine çevrilir. Saat yönünde 90° çevrilmiş düzende kutunun x ekseni ekranda
+    // aşağı, y ekseni sola bakar.
+    const pointer = isTurned
+      ? { x: clientY - rect.top, y: rect.right - clientX }
+      : { x: clientX - rect.left, y: clientY - rect.top };
+    const scale = box.offsetWidth / MAP_VIEWBOX.width;
 
     let nearest: MapNode | null = null;
     let nearestGap = Infinity;
     for (const node of MAP_NODES) {
-      const x = box.left + (node.point.x - MAP_VIEWBOX.x) * scale;
-      const y = box.top + (node.point.y - MAP_VIEWBOX.y) * scale;
+      const x = (node.point.x - MAP_VIEWBOX.x) * scale;
+      const y = (node.point.y - MAP_VIEWBOX.y) * scale;
       const radius = (node.kind === 'province' ? nodeRadius(node.count) : 5) * nodeScale * scale;
-      const gap = Math.hypot(clientX - x, clientY - y) - radius;
+      const gap = Math.hypot(pointer.x - x, pointer.y - y) - radius;
       if (gap < nearestGap) {
         nearest = node;
         nearestGap = gap;
@@ -177,12 +227,12 @@ export function ReferenceExplorer() {
 
   /**
    * İmleç açık pencereye doğru mu gidiyor: son durduğu noktadan pencerenin yakın kenarına uzanan üçgenin içinde mi.
-   * Telefonda pencere haritanın altında aktığı için üçgen kullanılmaz.
+   * Döndürülmüş düzende (ekranda pencere noktanın altında ya da üstündedir) üçgen kullanılmaz.
    */
   const isHeadingToPopover = (pointer: Point): boolean => {
     const anchor = anchorPointerRef.current;
     const popover = popoverRef.current;
-    if (!anchor || !popover || isMobile) return false;
+    if (!anchor || !popover || isTurned) return false;
 
     const rect = popover.getBoundingClientRect();
     const edgeX = rect.left >= anchor.x ? rect.left + SAFE_TRIANGLE_SLACK : rect.right - SAFE_TRIANGLE_SLACK;
@@ -238,28 +288,28 @@ export function ReferenceExplorer() {
   };
 
   // Pencere bölgenin yanına yerleşir: sağında yer yoksa solunda; dikeyde noktaya ortalanır, kökün içinde kalır.
+  // Ölçüler düzen konumundan (offset) alınır, böylece döndürülmüş düzende de haritanın kendi ekseninde hesaplanır.
   useLayoutEffect(() => {
     const popover = popoverRef.current;
     const root = rootRef.current;
-    if (!popover || !root || active === null || isMobile) return;
+    if (!popover || !root || active === null) return;
 
     const anchor = root.querySelector<HTMLElement>(`[data-region-anchor="${active}"]`);
     if (!anchor) return;
-    const rootRect = root.getBoundingClientRect();
-    const anchorRect = anchor.getBoundingClientRect();
-    const x = anchorRect.left + anchorRect.width / 2 - rootRect.left;
-    const y = anchorRect.top + anchorRect.height / 2 - rootRect.top;
-    const reach = anchorRect.width / 2 + POPOVER_GAP;
+    // Düğme `translate(-50%, -50%)` ile ortalandığı için düzen konumu noktanın merkezidir.
+    const { x, y } = offsetWithin(anchor, root);
+    const reach = anchor.offsetWidth / 2 + POPOVER_GAP;
+    const { clientWidth: rootWidth, clientHeight: rootHeight } = root;
 
-    popover.style.maxBlockSize = `${rootRect.height}px`;
+    popover.style.maxBlockSize = `${rootHeight}px`;
     const { offsetWidth: width, offsetHeight: height } = popover;
-    const fitsRight = x + reach + width <= rootRect.width;
+    const fitsRight = x + reach + width <= rootWidth;
     const left = fitsRight ? x + reach : Math.max(0, x - reach - width);
-    const top = Math.min(Math.max(0, y - height / 2), rootRect.height - height);
+    const top = Math.min(Math.max(0, y - height / 2), rootHeight - height);
 
     popover.style.left = `${left}px`;
     popover.style.top = `${Math.max(0, top)}px`;
-  }, [active, isMobile, boxSize]);
+  }, [active, layout, boxSize]);
 
   const regionButton = (region: RegionKey) => ({
     'aria-label': t('map.regionButton', { region: name(region), count: REFERENCES_BY_REGION.get(region)?.length ?? 0 }),
@@ -280,8 +330,8 @@ export function ReferenceExplorer() {
     if (active) closeAndReturnFocus(active);
   };
 
-  return (
-    <div ref={rootRef} className={styles.explorer} onBlur={handleBlur}>
+  const explorer = (
+    <div ref={rootRef} className={styles.explorer} data-layout={layout} onBlur={handleBlur}>
       <div
         ref={stageRef}
         className={styles.stage}
@@ -299,7 +349,7 @@ export function ReferenceExplorer() {
           className={styles.box}
           style={boxSize ? { inlineSize: boxSize.width, blockSize: boxSize.height } : undefined}
         >
-          <ReferenceMap activeRegion={active} nodeScale={nodeScale} />
+          <ReferenceMap activeRegion={active} nodeScale={nodeScale} introDelay={introDelay} />
 
           {/* Klavye ve ekran okuyucu için her nokta bir düğmedir; fare ve dokunma en yakın noktayı kullanır. */}
           {MAP_NODES.map((node) => (
@@ -315,28 +365,15 @@ export function ReferenceExplorer() {
         </div>
       </div>
 
-      {/* Özet rakamlar haritanın boyutunu etkilemez: geniş ekranda sahnenin sağ alt köşesinde, akış dışında. */}
-      <ReferenceStats className={styles.stats} />
+      {/* Özet rakamlar haritanın boyutunu etkilemez: sahnenin sağ alt köşesinde, akış dışında. */}
+      <ReferenceStats className={styles.stats} introDelay={introDelay} />
 
-      {isMobile && active !== null && (
+      {active !== null && (
         <ReferencePopover
           key={active}
           ref={popoverRef}
           id={popoverId}
           region={active}
-          variant="panel"
-          onClose={returnFocus}
-        />
-      )}
-
-
-      {!isMobile && active !== null && (
-        <ReferencePopover
-          key={active}
-          ref={popoverRef}
-          id={popoverId}
-          region={active}
-          variant="floating"
           onClose={returnFocus}
           onPointerEnter={cancelPending}
           onPointerLeave={() => {
@@ -346,4 +383,7 @@ export function ReferenceExplorer() {
       )}
     </div>
   );
+
+  // Dik telefonda içerik, ekranın boyunu kaplayan çerçevenin içinde saat yönünde 90° çevrilir.
+  return isTurned ? <div className={styles.turnFrame}>{explorer}</div> : explorer;
 }

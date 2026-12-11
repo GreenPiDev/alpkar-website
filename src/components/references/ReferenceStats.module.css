@@ -47,7 +47,7 @@
 }
 
 .value {
-  font-size: var(--text-references-stat);
+  font-size: var(--references-stat-size, var(--text-references-stat));
   font-weight: var(--weight-light);
   font-variant-numeric: tabular-nums;
   line-height: 1;

@@ -92,6 +92,8 @@
   /* Referanslar sayfası: ilk ekrandaki kısa giriş, özet rakamlar, haritanın etiketleri ve bölge penceresi. */
   --text-references-lead: clamp(1.25rem, 0.95rem + 1.1vw, 2.125rem);
   --text-references-stat: clamp(2.25rem, 1.5rem + 2.8vw, 4.75rem);
+  /* Dik telefonda çevrilmiş haritanın köşesindeki rakamlar. */
+  --text-references-stat-compact: 1.75rem;
   --text-references-row: clamp(0.9375rem, 0.9rem + 0.16vw, 1.0625rem);
   --text-references-meta: clamp(0.75rem, 0.72rem + 0.14vw, 0.875rem);
   --text-references-map-label: clamp(0.6875rem, 0.66rem + 0.12vw, 0.8125rem);
@@ -168,6 +170,8 @@
   --z-section-rail: 90;
   --z-header: 100;
   --z-lightbox: 900;
+  /* Referanslar sayfasında dik telefona "yan çevirin" katmanı. */
+  --z-rotate-hint: 950;
   --z-cursor: 1000;
   --z-page-transition: 1050;
   --z-skip-link: 1100;

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useGSAP } from '../../animations/gsap';
+import { gsap, useGSAP } from '../../animations/gsap';
 import { getPageIntroDelay } from '../../animations/pageIntro';
 import { drawMapIn, highlightRegion, pulseLines } from '../../animations/references';
 import { HEADQUARTERS_PROVINCE, type RegionKey } from '../../content/references';
@@ -31,6 +31,8 @@ type ReferenceMapProps = {
   activeRegion: RegionKey | null;
   /** Küçük ekranda noktalar büyütülür. */
   nodeScale: number;
+  /** Giriş animasyonunun gecikmesi (sn); verilmezse sayfa girişine göre. `null`: giriş bekletilir, harita gizli durur. */
+  introDelay?: number | null;
 };
 
 /**
@@ -43,7 +45,7 @@ type ReferenceMapProps = {
  * Bir bölge açılınca hattı yeniden çekilir, ışığı büyüyüp parlar, dalga yalnızca onun hattında sürer, diğerleri söner.
  * Etkileşim ve erişilebilirlik `ReferenceExplorer`'dadır; çizim ekran okuyuculardan gizlidir.
  */
-export function ReferenceMap({ activeRegion, nodeScale }: ReferenceMapProps) {
+export function ReferenceMap({ activeRegion, nodeScale, introDelay }: ReferenceMapProps) {
   const { t, i18n } = useTranslation('references');
   const prefersReducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -60,8 +62,13 @@ export function ReferenceMap({ activeRegion, nodeScale }: ReferenceMapProps) {
       const svg = svgRef.current;
       const root = rootRef.current;
       if (prefersReducedMotion || !svg || !root) return;
+      // "Yan çevirin" katmanı açıkken harita gizli bekler; katman kalkınca giriş baştan oynar (context geri alınır).
+      if (introDelay === null) {
+        gsap.set(root, { autoAlpha: 0 });
+        return;
+      }
 
-      const delay = getPageIntroDelay() + 0.3;
+      const delay = (introDelay ?? getPageIntroDelay()) + 0.3;
       drawMapIn(HQ_POINT, delay, {
         dots: svg.querySelector('[data-map-dots]'),
         halos: Array.from(svg.querySelectorAll('[data-map-halo]')),
@@ -73,7 +80,7 @@ export function ReferenceMap({ activeRegion, nodeScale }: ReferenceMapProps) {
       const lines = Array.from(svg.querySelectorAll('[data-map-pulse]'), (line) => Array.from(line.children));
       pulsesRef.current = pulseLines(lines, delay + PULSE_START_DELAY);
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [prefersReducedMotion, introDelay], revertOnUpdate: true },
   );
 
   // Harita ekran dışındayken (footer'a inilince) akım dalgası durur.

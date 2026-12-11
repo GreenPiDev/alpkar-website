@@ -20,6 +20,10 @@
     "projects_one": "{{count}} Proje",
     "projects_other": "{{count}} Proje"
   },
+  "rotateHint": {
+    "title": "Telefonunuzu yan çevirin",
+    "action": "Anladım"
+  },
   "regions": {
     "ankara": "Ankara",
     "istanbul": "İstanbul",

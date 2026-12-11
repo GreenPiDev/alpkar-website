@@ -10,8 +10,6 @@ type ReferencePopoverProps = {
   ref?: Ref<HTMLDivElement>;
   id: string;
   region: RegionKey;
-  /** `floating`: noktanın yanında açılan pencere (geniş ekran). `panel`: haritanın altında akan panel (telefon). */
-  variant: 'floating' | 'panel';
   onClose: () => void;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
@@ -25,7 +23,6 @@ export function ReferencePopover({
   ref,
   id,
   region,
-  variant,
   onClose,
   onPointerEnter,
   onPointerLeave,
@@ -43,7 +40,6 @@ export function ReferencePopover({
       className={styles.popover}
       role="region"
       aria-labelledby={titleId}
-      data-variant={variant}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') onPointerEnter?.();
       }}

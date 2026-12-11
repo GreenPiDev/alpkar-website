@@ -6,6 +6,9 @@ export type Device = 'mobile' | 'tabletPortrait' | 'tabletLandscape' | 'desktop'
 const MOBILE_QUERY =
   '(max-width: 599.98px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse)';
 
+// Dik tutulan telefon: yatay bir içerik (ör. referans haritası) 90° çevrilerek ekranın boyuna yayılabilir.
+const MOBILE_PORTRAIT_QUERY = '(max-width: 599.98px) and (orientation: portrait)';
+
 const TABLET_PORTRAIT_QUERY = '(min-width: 600px) and (max-width: 1050px) and (orientation: portrait)';
 
 // Dizüstü bilgisayarlardan ayırmak için dokunmatik işaretçi şartı aranır.
@@ -23,6 +26,10 @@ export const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
 export function useIsMobile(): boolean {
   return useMediaQuery(MOBILE_QUERY);
+}
+
+export function useIsMobilePortrait(): boolean {
+  return useMediaQuery(MOBILE_PORTRAIT_QUERY);
 }
 
 export function useIsTabletPortrait(): boolean {

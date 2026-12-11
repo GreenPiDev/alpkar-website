@@ -1,30 +1,23 @@
 /*
  * Bölgenin penceresi: açık zeminli haritanın üstünde koyu bir pencere, üst kenarında vurgu renginde "akım" hattı.
- * Geniş ekranda noktanın yanında süzülür (konumu ReferenceExplorer verir), telefonda haritanın altında akar.
+ * Noktanın yanında süzülür (konumu ReferenceExplorer verir).
  */
 .popover {
   --muted: rgb(255 255 255 / 0.62);
   --hairline: rgb(255 255 255 / 0.12);
 
-  display: flex;
-  flex-direction: column;
-  min-block-size: 0;
-  color: var(--color-white);
-  background: var(--color-carbon);
-  border-block-start: var(--bus-width) solid var(--color-accent);
-}
-
-.popover[data-variant='floating'] {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
   inline-size: var(--references-popover-width);
+  min-block-size: 0;
+  color: var(--color-white);
+  background: var(--color-carbon);
+  border-block-start: var(--bus-width) solid var(--color-accent);
   box-shadow: 0 1.5rem 3rem -1.5rem rgb(11 12 13 / 0.45);
-}
-
-.popover[data-variant='panel'] {
-  margin-inline: calc(var(--gutter) * -1);
 }
 
 .head {

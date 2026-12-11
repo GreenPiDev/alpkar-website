@@ -56,17 +56,54 @@
   inset-inline-end: 0;
 }
 
-/* Telefon: harita kenardan kenara ve kendi oranında; pencere altında panel olarak açılır. */
-@media (max-width: 37.5rem) {
-  .stage {
-    flex: none;
-    min-block-size: 0;
-    aspect-ratio: var(--map-ratio);
-    margin-inline: calc(var(--gutter) * -0.5);
-  }
+/*
+ * Dik telefon: içerik saat yönünde 90° çevrilir, harita ekranın boyuna yayılır, ziyaretçi telefonu yan çevirip okur.
+ * Sayfa kaydırılmadan tek ekranda okunur: çerçeve akış dışındadır ve fotoğraf bandının altında kalan alanı (hero en az
+ * ekran boyundadır) tam kaplar; harita bu alana oranını bozmadan sığan en büyük boyutta çizilir. Döndürülen kök
+ * çerçevenin sağ üst köşesine yerleşir ve oradan döner; genişliği çerçevenin yüksekliği, yüksekliği çerçevenin
+ * genişliğidir. İçindeki düzen geniş ekrandakinin aynısıdır: sahne kökü doldurur, rakamlar sağ alt köşede, pencere
+ * noktanın yanında.
+ */
+.turnFrame {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
 
-  /* Telefonda harita genişliğe göre boyutlanır; rakamlar altında akışa girer, haritayı küçültmez. */
-  .stats {
-    position: static;
-  }
+.explorer[data-layout='turned'] {
+  /* Rakamlar haritanın kenarına binmesin diye küçültülür. */
+  --references-stat-size: var(--text-references-stat-compact);
+
+  position: absolute;
+  top: 0;
+  left: 100%;
+  inline-size: 100cqh;
+  block-size: 100cqw;
+  min-block-size: 0;
+  transform: rotate(90deg);
+  transform-origin: 0 0;
+}
+
+/* Rakamlar, altlarında kalan hero yan boşluğunun yarısına iner (çevrilmiş düzende alt kenar ekranın sol kenarıdır). */
+.explorer[data-layout='turned'] .stats {
+  inset-block-end: calc(var(--gutter) * -0.5);
+}
+
+/*
+ * Yatay telefon: alçak ekranda fotoğraf bandıyla harita birlikte sığmaz. Harita ekranın tamamını alır: kök, hero'nun
+ * iç boşluklarıyla birlikte tam bir ekran yüksekliğindedir; fotoğraf bandı yukarıda kalır (telefon yan çevrilince
+ * sayfa haritaya kaydırılır, bkz. ReferenceExplorer). Çentik tarafında güvenli alan payı bırakılır.
+ */
+.explorer[data-layout='landscape'] {
+  --references-stat-size: var(--text-references-stat-compact);
+  --safe-start: max(0px, env(safe-area-inset-left) - var(--gutter));
+  --safe-end: max(0px, env(safe-area-inset-right) - var(--gutter));
+
+  block-size: calc(100svh - var(--hero-padding-start, 0px) - var(--hero-padding-end, 0px));
+  min-block-size: 0;
+  padding-inline: var(--safe-start) var(--safe-end);
+}
+
+.explorer[data-layout='landscape'] .stats {
+  inset-inline-end: var(--safe-end);
 }

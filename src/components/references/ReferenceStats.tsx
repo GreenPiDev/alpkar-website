@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useGSAP } from '../../animations/gsap';
+import { gsap, useGSAP } from '../../animations/gsap';
 import { getPageIntroDelay } from '../../animations/pageIntro';
 import { revealFromMask } from '../../animations/reveal';
 import { countRegions, REFERENCES } from '../../content/references';
@@ -13,7 +13,13 @@ const REGION_COUNTS = countRegions();
  * Özet rakamlar (proje, il, ülke), listeden sayılır. Haritanın boyutunu etkilemesin diye haritanın sahnesinin köşesinde
  * akış dışında durur (telefonda haritanın altında); işaretçiyi almaz, haritadaki hover'ı engellemez.
  */
-export function ReferenceStats({ className = '' }: { className?: string }) {
+type ReferenceStatsProps = {
+  className?: string;
+  /** Giriş animasyonunun gecikmesi (sn); verilmezse sayfa girişine göre. `null`: giriş bekletilir, rakamlar gizli durur. */
+  introDelay?: number | null;
+};
+
+export function ReferenceStats({ className = '', introDelay }: ReferenceStatsProps) {
   const { t, i18n } = useTranslation('references');
   const prefersReducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDListElement>(null);
@@ -29,9 +35,15 @@ export function ReferenceStats({ className = '' }: { className?: string }) {
     () => {
       const root = rootRef.current;
       if (prefersReducedMotion || !root) return;
-      revealFromMask(Array.from(root.querySelectorAll('[data-stat]')), root, { delay: getPageIntroDelay() + 0.6 });
+      if (introDelay === null) {
+        gsap.set(root, { autoAlpha: 0 });
+        return;
+      }
+      revealFromMask(Array.from(root.querySelectorAll('[data-stat]')), root, {
+        delay: (introDelay ?? getPageIntroDelay()) + 0.6,
+      });
     },
-    { scope: rootRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [prefersReducedMotion, introDelay], revertOnUpdate: true },
   );
 
   return (

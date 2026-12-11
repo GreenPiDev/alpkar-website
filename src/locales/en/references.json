@@ -20,6 +20,10 @@
     "projects_one": "{{count}} Project",
     "projects_other": "{{count}} Projects"
   },
+  "rotateHint": {
+    "title": "Turn your phone sideways",
+    "action": "Got it"
+  },
   "regions": {
     "ankara": "Ankara",
     "istanbul": "Istanbul",
