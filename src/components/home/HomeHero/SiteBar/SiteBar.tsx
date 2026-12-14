@@ -26,8 +26,9 @@ type SiteBarProps = {
 };
 
 /**
- * Şantiyedeki ürün gruplarının butonları (Ergü'deki lokasyon şeridinin karşılığı): sahnenin alt kenarında, sağa yaslı
- * tek satır. Fareyle üstüne gelince grup sahnede vurgulanır, tıklayınca seçilir (pencere açılır), seçiliye yeniden
+ * Şantiyedeki ürün gruplarının butonları: sahnenin alt kenarında, sağa yaslı tek satır. Tek hat şeması gibi
+ * çizilir (hizmet sayfalarının dili, Ergü'deki kutulu butonlardan ayrışsın diye; kullanıcı isteği, 14 Aralık 2026):
+ * boydan boya bir bara, her grup üstünde bir fider düğümü, düğümün üstünde sıra kodu, altında adı. Fareyle üstüne gelince grup sahnede vurgulanır, tıklayınca seçilir (pencere açılır), seçiliye yeniden
  * basınca kapanır. Dar ekranda satır yatay kayar; telefonda butonlar bant gibi sürekli sola akar, parmak basılıyken
  * durur (hareket azaltmada kayan satır kalır).
  */
@@ -104,7 +105,7 @@ export function SiteBar({ entries, selected, panelId, onSelect, onPreview, tourK
   };
 
   const renderItems = (copy: boolean) =>
-    entries.map(({ key, group }) => {
+    entries.map(({ key, group }, index) => {
       // Butonda kısa ad (tek satıra sığsın), ekran okuyucuya ve pencereye tam ad.
       const name = tCommon(group.labelKey);
       const short = t(`hero.site.bar.${key}`);
@@ -128,7 +129,13 @@ export function SiteBar({ entries, selected, panelId, onSelect, onPreview, tourK
             onBlur={() => onPreview(null)}
           >
             {/* Kısa ad büyük harfle görünür, ekran okuyucuya `aria-label` tam adı olağan yazımıyla okur. */}
-            <span aria-hidden="true">{short.toLocaleUpperCase(i18n.language)}</span>
+            <span className={styles.code} aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span className={styles.node} aria-hidden="true" />
+            <span className={styles.name} aria-hidden="true">
+              {short.toLocaleUpperCase(i18n.language)}
+            </span>
           </button>
         </li>
       );

@@ -3,7 +3,8 @@
  * tutar. Bant ve satırın boş kısmı sahneyi örtmez (altındaki gruplar fareyle seçilebilir), yalnızca butonlar tıklanır.
  */
 .root {
-  --bar-gap: clamp(0.25rem, 0.35vw, 0.625rem);
+  /* Fiderler arası pay. */
+  --bar-space: clamp(0.875rem, 1.6vw, 2rem);
 
   position: absolute;
   inset-inline: 0;
@@ -22,7 +23,6 @@
   flex: 1 1 auto;
   /* safe: satır sığmazsa sağa yaslama soldaki butonları ekran dışına itmez, satır kayar. */
   justify-content: safe flex-end;
-  gap: var(--bar-gap);
   min-inline-size: 0;
   margin: 0;
   padding: 0;
@@ -43,46 +43,131 @@
   flex: none;
 }
 
-/* Köşesiz ince çerçeve; seçili ve turun vurguladığı buton vurgu renginde. */
+/* Satırın son fideri: bara sağ kenara kadar sürer, sağ payı yok. */
+.list > li:last-child {
+  padding-inline-end: 0;
+}
+
+/*
+ * Fider: üstte sıra kodu, ortada baranın üstünde halka düğüm, altta ad. Bara her satır öğesinin (li) boyunca çizilir,
+ * öğeler arasında boşluk yoktur, böylece hat kesintisizdir; aralığı öğenin sağ payı verir. Üstüne gelince, seçilince
+ * ve telefondaki tur vurgulayınca düğüm vurgu rengiyle dolar, düğümden adın altına doğru akım çizgisi uzar
+ * (yalnızca ölçek). --node-y: düğümün merkezinin öğenin tepesine uzaklığı.
+ */
+.root {
+  --node-size: 0.625rem;
+  --code-size: calc(var(--text-site-bar) * 0.85);
+  --node-y: calc(0.25rem + var(--code-size) * 1.2 + 0.3rem + var(--node-size) / 2);
+}
+
+.list > li,
+.group > li {
+  position: relative;
+  padding-inline-end: var(--bar-space);
+}
+
+.list > li::before,
+.group > li::before {
+  position: absolute;
+  inset-block-start: var(--node-y);
+  inset-inline: 0;
+  block-size: 1px;
+  content: '';
+  background: rgb(255 255 255 / 0.28);
+}
+
 .button {
-  display: inline-flex;
-  align-items: center;
+  position: relative;
+  display: grid;
+  justify-items: start;
+  row-gap: 0.3rem;
   min-block-size: var(--touch-target);
-  padding-inline: clamp(0.5rem, 0.65vw, 1rem);
+  padding: 0.25rem 0 0.25rem;
   font-size: var(--text-site-bar);
   font-weight: var(--weight-medium);
   line-height: 1;
-  letter-spacing: 0.04em;
-  color: rgb(255 255 255 / 0.82);
+  color: rgb(255 255 255 / 0.72);
+  text-align: start;
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
-  background: color-mix(in srgb, var(--color-carbon) 40%, transparent);
-  border: 1px solid rgb(255 255 255 / 0.26);
-  border-radius: 0;
-  transition:
-    color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard),
-    background-color var(--duration-base) var(--ease-standard);
+  background: none;
+  border: 0;
+  transition: color var(--duration-base) var(--ease-standard);
   -webkit-tap-highlight-color: transparent;
+}
+
+.code {
+  font-size: var(--code-size);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+}
+
+.node {
+  position: relative;
+  z-index: 1;
+  inline-size: var(--node-size);
+  block-size: var(--node-size);
+  background: var(--color-carbon);
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+.name {
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0.75rem rgb(11 12 13 / 0.6);
+}
+
+/* Akım: düğümden adın sonuna kadar baranın üstünde vurgu renkli çizgi. */
+.button::after {
+  position: absolute;
+  inset-block-start: calc(var(--node-y) - var(--bus-width) / 2);
+  inset-inline: calc(var(--node-size) / 2) 0;
+  block-size: var(--bus-width);
+  content: '';
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-slow) var(--ease-out);
 }
 
 .button[aria-expanded='true'],
 .button[data-tour='true'] {
   color: var(--color-white);
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.button[aria-expanded='true'] .node,
+.button[data-tour='true'] .node {
+  background: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+.button[aria-expanded='true']::after,
+.button[data-tour='true']::after {
+  transform: scaleX(1);
 }
 
 .button:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
     color: var(--color-white);
+  }
+
+  .button:hover .node {
     border-color: var(--color-accent);
+  }
+
+  .button:hover::after {
+    transform: scaleX(1);
   }
 }
 
@@ -98,7 +183,7 @@
 
 /*
  * Geniş ekranda tek satır (kullanıcı isteği, 14 Aralık 2026): kısa adlar ve ekranla küçülen yazı, boşluklar sayesinde
- * 1280 px'e kadar sığar (Geist ölçümüyle TR 1280'de ≈1150 / 1160, 1440'ta ≈1230 / 1320 px). Daha dar pencerede
+ * 1280 px'e kadar sığar (Geist ölçümüyle TR 1280'de ≈1080 / 1160, 1440'ta ≈1160 / 1320 px). Daha dar pencerede
  * satır sağa yaslı kırılır. Sol altta hızlı
  * iletişim düğmeleri durduğu için (QuickActions) şerit onların sağından başlar.
  */
@@ -110,6 +195,7 @@
   .list {
     flex-wrap: wrap;
     justify-content: flex-end;
+    row-gap: var(--space-sm);
     overflow: visible;
   }
 }
@@ -151,15 +237,16 @@
 
 .group {
   display: flex;
-  gap: var(--bar-gap);
   margin: 0;
-  padding: 0 var(--bar-gap) 0 0;
+  padding: 0;
   white-space: nowrap;
   list-style: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button {
+  .button,
+  .node,
+  .button::after {
     transition: none;
   }
 }
