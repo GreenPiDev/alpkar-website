@@ -44,27 +44,22 @@
   pointer-events: auto;
 }
 
-/* Geniş ekranda logo ortada, menü hemen altında durur. Mobil ve tablette logo solda, hamburger sağdadır. */
-.header[data-layout='stacked'] {
+/* Geniş ekranda tek satır: logo ortada, menünün yarısı solda yarısı sağda. Mobil ve tablette logo solda, hamburger sağdadır. */
+.header[data-layout='split'] {
   --logo-offset: 0px;
   --nav-offset: 0px;
+  --logo-height: var(--logo-height-compact);
 }
 
-.header[data-layout='stacked'] .bar {
+.header[data-layout='split'] .bar {
   display: grid;
-  /* Menünün iki yarısı farklı genişlikte olabilir, bu yüzden satır bir bütün olarak ortalanır. */
-  grid-template-columns: auto auto;
-  grid-template-areas:
-    'logo logo'
-    'start end';
-  align-content: center;
-  justify-content: center;
-  justify-items: center;
-  row-gap: calc(var(--space-sm) / 2);
-  column-gap: var(--nav-gap);
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'start logo end';
+  align-items: center;
+  column-gap: calc(var(--nav-gap) * 1.5);
 }
 
-.header[data-layout='stacked'] .logo {
+.header[data-layout='split'] .logo {
   grid-area: logo;
 }
 
@@ -76,20 +71,6 @@
 .navEnd {
   grid-area: end;
   justify-self: start;
-}
-
-/* Kaydırılınca: tek satır, logo ortada, menünün yarısı solda yarısı sağda. */
-.header[data-compact='true'] {
-  --logo-height: var(--logo-height-compact);
-}
-
-.header[data-compact='true'] .bar {
-  grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: 'start logo end';
-  align-items: center;
-  align-content: normal;
-  column-gap: calc(var(--nav-gap) * 1.5);
-  block-size: var(--header-height-compact);
 }
 
 .logo {

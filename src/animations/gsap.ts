@@ -25,8 +25,6 @@ export const MOTION = {
   stagger: 0.05,
   // Ürün dizininde önizleme görselinin fareyi izleme gecikmesi.
   previewFollow: 0.6,
-  // Header'ın sayfa tepesindeki ve kaydırılmış düzeni arasındaki geçiş.
-  headerCompact: 0.6,
   // Marka bandının akış hızı (px/sn) ve fare üzerine gelince durup yeniden hızlanma süresi.
   brandMarqueeSpeed: 45,
   brandMarqueeSettle: 0.8,

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router';
-import { Flip, MOTION, useGSAP } from '../../../animations/gsap';
+import { useGSAP } from '../../../animations/gsap';
 import { playHeaderIntro } from '../../../animations/headerIntro';
 import { LOGO_FOR_DARK, LOGO_FOR_LIGHT, LOGO_HEIGHT, LOGO_WIDTH } from '../../../content/brand';
 import { CORPORATE_BASE_PATH, CORPORATE_MENU } from '../../../content/corporate';
@@ -19,11 +19,8 @@ import { NavDropdown } from './NavDropdown';
 
 const MOBILE_MENU_ID = 'mobile-menu';
 
-// Geniş ekranda menü logonun iki yanına bölünür: ilk yarı solda, kalanı ve dil seçici sağda.
+// Geniş ekranda menü her zaman logonun iki yanına bölünür: ilk yarı solda, kalanı ve dil seçici sağda.
 const NAV_START_COUNT = Math.ceil(NAV_ITEMS.length / 2);
-// Sayfa bu kadar kaydırılınca header tek satıra iner, tepeye yaklaşınca eski düzenine döner.
-const COMPACT_ENTER_Y = 80;
-const COMPACT_LEAVE_Y = 24;
 // Dar ekranda header aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir. Tepeye bu kadar yakınken hep görünür,
 // küçük titreşimler yön sayılmasın diye en az bu kadar kaydırma beklenir.
 const AUTO_HIDE_MIN_Y = 80;
@@ -38,11 +35,7 @@ export function Header() {
 
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const [isCompact, setIsCompact] = useState(() => window.scrollY > COMPACT_ENTER_Y);
-  const isHeaderCompact = isCompact && !isNavCollapsed;
-  const sectionSurface = useHeaderSurface(headerRef, String(isHeaderCompact));
-  const compactRef = useRef(isCompact);
-  const flipStateRef = useRef<Flip.FlipState | null>(null);
+  const sectionSurface = useHeaderSurface(headerRef, String(isNavCollapsed));
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMenuCovering, setIsMenuCovering] = useState(false);
@@ -65,30 +58,10 @@ export function Header() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (isNavCollapsed) delete root.dataset.headerLayout;
-    else root.dataset.headerLayout = 'stacked';
+    else root.dataset.headerLayout = 'split';
     return () => {
       delete root.dataset.headerLayout;
     };
-  }, [isNavCollapsed]);
-
-  // Kaydırma konumuna göre kompakt düzene geçilir. Geçişten önce konumlar Flip için kaydedilir.
-  useEffect(() => {
-    if (isNavCollapsed) return;
-
-    const update = () => {
-      const y = window.scrollY;
-      const next = compactRef.current ? y > COMPACT_LEAVE_Y : y > COMPACT_ENTER_Y;
-      if (next === compactRef.current) return;
-      compactRef.current = next;
-      if (headerRef.current && !window.matchMedia(REDUCED_MOTION_QUERY).matches) {
-        flipStateRef.current = Flip.getState(headerRef.current.querySelectorAll('[data-flip]'));
-      }
-      setIsCompact(next);
-    };
-
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
   }, [isNavCollapsed]);
 
   // Dar ekranda kaydırma yönü izlenir: aşağı inerken header yukarı çekilir, yukarı çıkarken geri gelir.
@@ -113,13 +86,6 @@ export function Header() {
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, [isNavCollapsed]);
-
-  useLayoutEffect(() => {
-    const state = flipStateRef.current;
-    flipStateRef.current = null;
-    if (!state) return;
-    Flip.from(state, { duration: MOTION.headerCompact, ease: MOTION.ease, scale: true, overwrite: true });
-  }, [isHeaderCompact]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -208,8 +174,7 @@ export function Header() {
       className={styles.header}
       data-surface={isMenuOpen || isMenuCovering ? 'dark' : sectionSurface}
       data-device={device}
-      data-layout={isNavCollapsed ? 'inline' : 'stacked'}
-      data-compact={isHeaderCompact}
+      data-layout={isNavCollapsed ? 'inline' : 'split'}
       data-hidden={isHeaderHidden}
       // Klavyeyle header'a gelindiğinde gizliyse geri gelir.
       onFocus={() => setIsScrolledAway(false)}
@@ -218,7 +183,6 @@ export function Header() {
         <Link
           className={styles.logo}
           data-header-intro={isNavCollapsed ? 'start' : 'top'}
-          data-flip="logo"
           to={localizePath('/', locale)}
           aria-label={t('a11y.homeLink')}
           onClick={closeMenu}
@@ -244,10 +208,10 @@ export function Header() {
           </button>
         ) : (
           <nav className={styles.nav} aria-label={t('nav.label')}>
-            <div className={`${styles.navGroup} ${styles.navStart}`} data-header-intro="start" data-flip="start">
+            <div className={`${styles.navGroup} ${styles.navStart}`} data-header-intro="start">
               <ul className={styles.navList}>{NAV_ITEMS.slice(0, NAV_START_COUNT).map(renderNavItem)}</ul>
             </div>
-            <div className={`${styles.navGroup} ${styles.navEnd}`} data-header-intro="end" data-flip="end">
+            <div className={`${styles.navGroup} ${styles.navEnd}`} data-header-intro="end">
               <ul className={styles.navList}>{NAV_ITEMS.slice(NAV_START_COUNT).map(renderNavItem)}</ul>
               <LanguageSwitch />
             </div>
