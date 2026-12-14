@@ -112,6 +112,15 @@
   border: 0;
 }
 
+/*
+ * Ana sayfa şantiyesinde ürün penceresi dik telefonda alttan açıkken (HomeHero, `data-site-panel`) butonlar pencerenin
+ * üstüne binmesin diye çekilir.
+ */
+:global(html[data-site-panel='sheet']) .root {
+  visibility: hidden;
+  opacity: 0;
+}
+
 /* Masaüstünde bölüm rayı sağda durur: butonlar köşeye iner ve biraz büyür. */
 @media (min-width: 64rem) {
   .root {

@@ -99,6 +99,8 @@ export class Builder {
   private grains: number[] = [];
   private readonly stack: THREE.Matrix4[] = [new THREE.Matrix4()];
   readonly casters: Caster[] = [];
+  /** Seçim kutuları (dünya koordinatında): ürün grubunun üstüne gelme ve tıklama bunlarla sınanır. */
+  readonly hits: THREE.Box3[] = [];
   private readonly baker: Baker;
   private readonly bakeMatrix: THREE.Matrix4;
   // Her üçgen için tekrar kullanılan geçici değerler.
@@ -300,6 +302,18 @@ export class Builder {
       max.max(corner);
     }
     this.casters.push({ min, max: max.setY(Math.max(max.y, 0.05)), shadow, ao });
+  }
+
+  /**
+   * Seçim kutusu (yerel koordinatta merkez ve boyut). İnce parçalardan kurulu modellerde (kafes, izolatör) de
+   * imlecin tutunacağı dolu bir hacim verir.
+   */
+  hitBox(size: V3, position: V3) {
+    const s = vec(size).multiplyScalar(0.5);
+    const p = vec(position);
+    const box = new THREE.Box3();
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) box.expandByPoint(this.world([p.x + s.x * x, p.y + s.y * y, p.z + s.z * z]));
+    this.hits.push(box);
   }
 
   build() {

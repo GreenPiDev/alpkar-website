@@ -147,7 +147,7 @@ export function paintGround(frame: GroundFrame) {
   // Toprağın içinde koyu-açık lekeler ve ezilmiş ot kalıntıları.
   context.save();
   context.clip();
-  for (let index = 0; index < 260; index++) {
+  for (let index = 0; index < 620; index++) {
     const color = [G.earthDark, G.spoil, G.wet, G.earth][Math.floor(rand() * 4)];
     blot(x(x0 + rand() * (x1 - x0)), z(z0 + rand() * (z1 - z0)), px(1.5 + rand() * 7), color, 0.3 + rand() * 0.35);
   }
@@ -172,27 +172,40 @@ export function paintGround(frame: GroundFrame) {
   };
   const gateX = (LAYOUT.fence.gate[0] + LAYOUT.fence.gate[1]) / 2;
   stroke([[gateX, z1], [gateX, extent]], 7.5, G.asphalt, 1.5);
+  // Ana yol kapıdan trafo merkezinin önüne, oradan şalt sahasına; vinç yolu köşk sahasına ve vincin dibine; kamp
+  // yolu; makara ve pano sahalarına kol.
   const haulRoad: [number, number][] = [
     [gateX, z1 + 1],
-    [gateX, 18],
-    [-3, 2],
-    [-6, -1],
-    [-20, -1.5],
+    [gateX, 20],
+    [-1, 0],
+    [-8, -4],
+    [-22, -7],
+    [-34, -8],
   ];
   const craneRoad: [number, number][] = [
-    [-3, 2],
-    [10, -9],
-    [16, -12.5],
-    [30, -14],
-    [33, -22],
+    [-1, 0],
+    [12, -3],
+    [22, -6],
+    [36, -7],
+    [46, -8.5],
+    [48, -24],
+    [30, -35],
+    [14, -38],
   ];
-  stroke(haulRoad, 6, G.track, 2.5);
-  stroke(craneRoad, 5.5, G.track, 2.5);
-  stroke([[-6, -1], [-22, 4], [-25, 8]], 4.5, G.track, 2);
+  const yardRoad: [number, number][] = [
+    [gateX, 22],
+    [14, 19.5],
+    [38, 19.5],
+    [44, 12],
+  ];
+  stroke(haulRoad, 6.5, G.track, 2.5);
+  stroke(craneRoad, 6, G.track, 2.5);
+  stroke(yardRoad, 5.5, G.track, 2.5);
+  stroke([[-8, -4], [-26, 0], [-40, 6]], 5, G.track, 2);
 
   // Tekerlek izleri: yolların üstünde ince, hafif kıvrımlı çiftler.
   context.globalAlpha = 0.5;
-  for (const road of [haulRoad, craneRoad]) {
+  for (const road of [haulRoad, craneRoad, yardRoad]) {
     for (const offset of [-1.7, -1.5, -0.95, 0.95, 1.5, 1.7]) {
       context.strokeStyle = rand() > 0.4 ? G.earthDark : G.wet;
       context.lineWidth = px(0.25 + rand() * 0.25);
@@ -236,11 +249,22 @@ export function paintGround(frame: GroundFrame) {
   context.fillStyle = G.concrete;
   const slab = (cx: number, cz: number, width: number, depth: number) =>
     context.fillRect(x(cx - width / 2), z(cz - depth / 2), px(width), px(depth));
-  slab(LAYOUT.switchgear[0], LAYOUT.switchgear[2], 8, 5);
+  const { center, width: buildingWidth, depth: buildingDepth } = LAYOUT.substation;
+  slab(center[0], center[2], buildingWidth + 2, buildingDepth + 7);
   slab(LAYOUT.crane[0], LAYOUT.crane[2], 7, 7);
   slab(LAYOUT.containers[0], LAYOUT.containers[2], 7, 3.4);
-  // Henüz boş ikinci trafo temeli.
-  slab(LAYOUT.transformer[0] + 9.5, LAYOUT.transformer[2] - 3, 6.4, 5.4);
+  slab(LAYOUT.distribution[0] - 2, LAYOUT.distribution[2], 18, 5);
+  slab(LAYOUT.safety[0], LAYOUT.safety[2] + 0.6, 7, 4);
+  slab(LAYOUT.panels[0] + 2.3, LAYOUT.panels[2] + 0.6, 7, 3.6);
+  // Köşk sahası: çakıl serilmiş şerit.
+  const kioskY = LAYOUT.kiosks.monoblock[2];
+  context.fillStyle = G.gravel;
+  context.fillRect(x(LAYOUT.kiosks.plinth[0] - 4), z(kioskY - 3.2), px(LAYOUT.kiosks.sheetMetal[0] - LAYOUT.kiosks.plinth[0] + 7.5), px(6.4));
+  // Makara sahası: sıkıştırılmış çakıl.
+  const [drumX, , drumZ] = LAYOUT.drumYard;
+  context.fillStyle = `${G.gravel}aa`;
+  context.fillRect(x(drumX - 1), z(drumZ - 1.4), px(19), px(15));
+  context.fillStyle = G.concrete;
   context.beginPath();
   context.arc(x(LAYOUT.turbine[0]), z(LAYOUT.turbine[2]), px(6), 0, Math.PI * 2);
   context.fill();
@@ -257,12 +281,14 @@ export function paintGround(frame: GroundFrame) {
 
   // Su birikintileri: üst üste binen elipslerden düzensiz biçim, çevresinde ıslak koyu toprak.
   for (const [px0, pz0, rx, rz] of [
-    [-4, 4, 2.2, 1.1],
-    [12, -7, 1.6, 0.9],
-    [-16, 0, 2.8, 1.2],
-    [-1.5, 19, 1.8, 0.8],
-    [9, 15.5, 1.3, 0.7],
-    [-21, 2.5, 1.6, 0.8],
+    [-6, 9, 2.2, 1.1],
+    [14, -1, 1.6, 0.9],
+    [-28, -6, 2.8, 1.2],
+    [-1.5, 22, 1.8, 0.8],
+    [24, 23, 1.3, 0.7],
+    [-38, 10, 1.6, 0.8],
+    [40, -3, 2, 1],
+    [-14, -40, 1.8, 0.9],
   ] as const) {
     const lobes = Array.from({ length: 4 }, () => [
       px0 + (rand() - 0.5) * rx,

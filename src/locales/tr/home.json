@@ -1,7 +1,32 @@
 {
   "hero": {
     "company": "Alpkar Enerji",
-    "tagline": "Güçlü ve Yenilikçi Enerji Çözümleri"
+    "tagline": "Güçlü ve Yenilikçi Enerji Çözümleri",
+    "site": {
+      "products": "Şantiyedeki ürün gruplarımız",
+      "panel": {
+        "label": "Ürün grubu",
+        "counter": "{{current}} / {{total}}",
+        "close": "Pencereyi kapat",
+        "previous": "Önceki ürün grubu",
+        "next": "Sonraki ürün grubu",
+        "explore": "Ürün grubunu incele",
+        "products": "Bu gruptaki ürünler",
+        "loading": "Yükleniyor…",
+        "image": "{{name}}, üretici görseli"
+      },
+      "bar": {
+        "transformers": "Transformatörler",
+        "modularCells": "OG Hücreleri",
+        "kiosks": "OG Dağıtım Merkezleri",
+        "cables": "Kablolar",
+        "cableAccessories": "Kablo Ekipmanları",
+        "panels": "Panolar",
+        "mvEquipment": "OG Ekipmanları",
+        "electricalSafety": "Elektriksel Güvenlik",
+        "batteryRectifier": "Akü Redresör"
+      }
+    }
   },
   "about": {
     "label": "Hakkımızda",

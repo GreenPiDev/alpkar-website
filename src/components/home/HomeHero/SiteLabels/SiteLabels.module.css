@@ -1,0 +1,58 @@
+/* Sahnenin üstünde, işaretçiyi almayan katman. Her ad, grubun ad noktasında (konum `transform` ile tuvalden gelir). */
+.labels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.anchor {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+/* Ad, noktanın üstünde ortalı: önde vurgu renginde kısa hat, büyük harf, koyu sahnede okunsun diye gölge. */
+.label {
+  position: absolute;
+  inset-block-end: 0.25rem;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: var(--text-cursor-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-white);
+  white-space: nowrap;
+  text-shadow: 0 1px 0.75rem rgb(11 12 13 / 0.7);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.label::before {
+  content: '';
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: var(--bus-width);
+  background: var(--color-accent);
+}
+
+.anchor[data-active='true']:not([data-offscreen]) .label {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .labels {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition: none;
+  }
+}

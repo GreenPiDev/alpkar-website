@@ -1,7 +1,32 @@
 {
   "hero": {
     "company": "Alpkar Enerji",
-    "tagline": "Strong and Innovative Energy Solutions"
+    "tagline": "Strong and Innovative Energy Solutions",
+    "site": {
+      "products": "Our product groups on the site",
+      "panel": {
+        "label": "Product group",
+        "counter": "{{current}} / {{total}}",
+        "close": "Close panel",
+        "previous": "Previous product group",
+        "next": "Next product group",
+        "explore": "Explore the product group",
+        "products": "Products in this group",
+        "loading": "Loading…",
+        "image": "{{name}}, manufacturer image"
+      },
+      "bar": {
+        "transformers": "Transformers",
+        "modularCells": "MV Switchgear",
+        "kiosks": "MV Substations",
+        "cables": "Cables",
+        "cableAccessories": "Cable Accessories",
+        "panels": "Panels",
+        "mvEquipment": "MV Equipment",
+        "electricalSafety": "Electrical Safety",
+        "batteryRectifier": "Battery & Rectifier"
+      }
+    }
   },
   "about": {
     "label": "About us",

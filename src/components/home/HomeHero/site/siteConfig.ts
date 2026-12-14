@@ -43,6 +43,31 @@ export const PALETTE = {
   glass: '#1a2230',
   dirt: '#5d4b3a',
   gravel: '#8a867e',
+  /** Pano ve hücre gövdesi (açık gri), kapak ve kaide tonları. */
+  cabinet: '#d4d3cc',
+  cabinetDoor: '#c2c1b9',
+  cabinetDark: '#5f656b',
+  copper: '#b8733a',
+  /** Kuru tip trafonun döküm reçine sargıları. */
+  resin: '#5b6770',
+  plaster: '#c9c4b8',
+  brick: '#9c5e45',
+  kiosk: '#bab5a9',
+  kioskDoor: '#5d656d',
+  sheetMetal: '#7f8c86',
+  canopy: '#d6a12e',
+  signYellow: '#f2c21b',
+  cardboard: '#a9875a',
+  battery: '#3b3f44',
+  terminalRed: '#a8392a',
+  /** Yalıtkan eldiven, mat ve fiberglas istaka. */
+  glove: '#e2a91d',
+  gloveOrange: '#d66a1f',
+  mat: '#2c2f33',
+  hotStick: '#e39a1c',
+  firstAid: '#2f8f5b',
+  roofPanel: '#9aa3a8',
+  forklift: '#e2b02e',
 } as const;
 
 /** Zemin dokusunun renkleri (sRGB). */
@@ -82,10 +107,10 @@ export const NATURE = {
  * başına), wavelength: tepelerin genişliği (m). corridor: enerji hattının altı düz kalır (yarım genişlik).
  */
 export const TERRAIN = {
-  flat: { x0: -52, x1: 48, z0: -64, z1: 40 },
-  rise: 80,
-  height: { base: 7, perMeter: 0.085 },
-  wavelength: 95,
+  flat: { x0: -86, x1: 80, z0: -98, z1: 54 },
+  rise: 90,
+  height: { base: 8, perMeter: 0.08 },
+  wavelength: 110,
   corridor: 16,
 };
 
@@ -113,8 +138,8 @@ export const AMBIENT = {
 /** Arka plan ve sis rengi: ufukta şehir ışıklarının pusu. */
 export const SKY = {
   fog: '#10141b',
-  fogNear: 95,
-  fogFar: 250,
+  fogNear: 200,
+  fogFar: 460,
   horizonGlow: '#3a2a22',
 };
 
@@ -135,75 +160,118 @@ export type BakedLight = {
 
 const FLOOD_COLOR = '#ffd6a0';
 const FLOOD_INTENSITY = 300;
-const FLOOD_RANGE = 34;
+const FLOOD_RANGE = 36;
 const FLOOD_HEIGHT = 9.2;
 
+/** Projektör kulesi: lambanın yeri (yükseklik ortak), baktığı nokta, koninin açıları ve şiddet çarpanı. */
+function flood(x: number, z: number, target: Vec3, scale = 1, outer = 52, inner = 22): BakedLight {
+  return { position: [x, FLOOD_HEIGHT, z], target, color: FLOOD_COLOR, intensity: FLOOD_INTENSITY * scale, range: FLOOD_RANGE, outer, inner, tower: true };
+}
+
 export const LIGHTS: readonly BakedLight[] = [
-  // Şalt sahası.
-  { position: [-21, FLOOD_HEIGHT, -1], target: [-9, 0, -9], color: FLOOD_COLOR, intensity: FLOOD_INTENSITY, range: FLOOD_RANGE, outer: 52, inner: 22, tower: true },
-  // Trafo ve şalt binası.
-  { position: [10, FLOOD_HEIGHT, 3], target: [2, 0, -6], color: FLOOD_COLOR, intensity: FLOOD_INTENSITY, range: FLOOD_RANGE, outer: 52, inner: 22, tower: true },
-  // Kablo kanalı ve ekskavatör.
-  { position: [-17, FLOOD_HEIGHT, 21], target: [-7, 0, 12], color: FLOOD_COLOR, intensity: FLOOD_INTENSITY, range: FLOOD_RANGE, outer: 50, inner: 20, tower: true },
+  // Şalt sahası (OG ekipmanları) ve güç trafosu.
+  flood(-47, -14, [-32, 0, -25]),
+  flood(-13, -10.2, [-18, 0, -22], 0.9),
+  // Dağıtım transformatörleri.
+  flood(-4, -21, [-4, 0, -29], 0.8, 50, 20),
+  // Trafo merkezi binasının önü (hücreler ve akü odası içeriden de aydınlanır).
+  flood(7, 3.2, [4, 0, -12], 0.9),
+  // Köşkler ve vincin indirdiği köşkün temeli.
+  flood(31, -2, [32, 0, -13], 0.9),
+  // Panolar.
+  flood(11, 12, [8, 0, 5], 0.85, 50, 20),
+  // Kablo makarası sahası.
+  flood(37, 25, [27, 0, 12], 0.9, 50, 20),
   // Güneş tarlası.
-  { position: [31, FLOOD_HEIGHT, 21], target: [20, 0, 8], color: FLOOD_COLOR, intensity: FLOOD_INTENSITY, range: FLOOD_RANGE, outer: 50, inner: 20, tower: true },
-  // Vinç tabanı ve kanat taşıyıcı.
-  { position: [24, FLOOD_HEIGHT, -14], target: [14, 0, -20], color: FLOOD_COLOR, intensity: FLOOD_INTENSITY * 0.85, range: FLOOD_RANGE, outer: 52, inner: 22, tower: true },
+  flood(45, 31, [54, 0, 10], 0.9, 50, 20),
+  // Kablo kanalı, ek çadırı ve ekskavatör.
+  flood(-15, 21, [-12, 0, 8], 1, 54, 24),
+  // Kamp ve güvenlik istasyonu.
+  flood(-30, 18, [-36, 0, 9], 0.85, 50, 20),
+  // Vinç tabanı.
+  flood(9, -35, [18, 0, -31], 0.7, 50, 20),
+  // Trafo merkezi binasının içi: tavan lambaları (sıcak beyaz, kısa menzilli).
+  { position: [0, 3.4, -12], color: '#ffe6c4', intensity: 34, range: 11 },
+  { position: [11, 3.4, -12], color: '#ffe6c4', intensity: 26, range: 8 },
   // Konteyner kapı lambaları (sıcak, kısa menzilli).
-  { position: [-25.65, 2.35, 5.6], color: '#ffb46a', intensity: 9, range: 10 },
-  { position: [-25.65, 4.95, 5.6], color: '#ffb46a', intensity: 6, range: 9 },
-  // Şalt binasının kapı lambası.
-  { position: [6, 2.8, -0.6], color: '#ffc98a', intensity: 8, range: 9 },
+  { position: [-43.65, 2.35, 3.6], color: '#ffb46a', intensity: 9, range: 10 },
+  { position: [-43.65, 4.95, 3.6], color: '#ffb46a', intensity: 6, range: 9 },
+  // Köşk kapı lambası.
+  { position: [33, 2.6, -11.4], color: '#ffc98a', intensity: 6, range: 8 },
   // Kamyonetin farları: kapıdan içeri bakar.
-  { position: [-2.6, 0.9, 25.2], target: [-2.6, 0, 12], color: '#fff2dc', intensity: 110, range: 22, outer: 26, inner: 10 },
+  { position: [-2.6, 0.9, 27.7], target: [-2.6, 0, 14], color: '#fff2dc', intensity: 110, range: 22, outer: 26, inner: 10 },
 ];
 
 /** Yerleşim. Değiştirirken kablo ve hat güzergâhları da bu değerlerden türer. */
 export const LAYOUT = {
   /** Çit: x ve z sınırları, ön kenardaki kapı aralığı (x). */
-  fence: { x0: -38, x1: 38, z0: -30, z1: 26, gate: [-7, 2] as const },
+  fence: { x0: -66, x1: 62, z0: -44, z1: 34, gate: [-7, 2] as const },
   /** Şalt sahasının çakıl zemini. */
-  yard: { x0: -18, x1: 10, z0: -16, z1: -3 },
+  yard: { x0: -44, x1: -9, z0: -36, z1: -12 },
   /** Enerji nakil direği (kafes kule) ve uzaktaki ikincisi. */
-  pylon: [-32, 0, -10] as Vec3,
+  pylon: [-58, 0, -27] as Vec3,
   /**
    * Uzak direk açılış kadrajında görünsün diye geride, türbinin solunda (kullanıcı isteği, Aralık 2026). Hat bu yüzden
    * çaprazlama geriye gider: direk hatta dik dursun diye döndürülür (derece), hat ondan sonra `lineOut` yönünde ufka uzar.
    */
-  farPylon: [-75, 0, -50] as Vec3,
+  farPylon: [-104, 0, -70] as Vec3,
   farPylonYaw: -43,
   lineOut: [-0.73, -0.68] as const,
   /** Hattın girdiği portal (iki kafes sütun ve kiriş, z boyunca). */
-  gantry: [-14, 0, -10] as Vec3,
+  gantry: [-40, 0, -27] as Vec3,
   /** Fazların z konumları (portal ve direk), teçhizat sırasındaki daralmış konumları. */
-  phaseZ: [-14.5, -10, -5.5] as const,
-  busZ: [-12.5, -10, -7.5] as const,
+  phaseZ: [-31.5, -27, -22.5] as const,
+  busZ: [-29.5, -27, -24.5] as const,
+  /** Kurulmakta olan ikinci fider: fazların z konumları (iletkenleri henüz çekilmedi). */
+  busZ2: [-19.5, -17, -14.5] as const,
   /** Teçhizat sırası (x): parafudr, ayırıcı, kesici. */
-  equipmentX: [-11, -8, -5] as const,
-  /** Güç trafosunun gövde merkezi (taban y=0). */
-  transformer: [1.2, 0, -10] as Vec3,
-  /** Şalt binası. */
-  switchgear: [6, 0, -3] as Vec3,
+  equipmentX: [-35, -31, -27] as const,
+  /** Güç trafosunun gövde merkezi (taban y=0); ikinci fiderin boş temeli bunun önünde. */
+  transformer: [-18, 0, -27] as Vec3,
+  secondPlinth: [-18, 0, -17] as Vec3,
+  /** Teslim alınmış dağıtım transformatörleri (kızaklarda): hermetik, genleşme depolu, kuru tip. */
+  distribution: [-4, 0, -29] as Vec3,
+  /** Trafo merkezi binası (çatısı henüz kapanmamış): merkez, iç ölçüler (x, z), OG odası ile kontrol odası arası (x). */
+  substation: { center: [4, 0, -12] as Vec3, width: 20, depth: 10, partition: 8 },
+  /** Köşk sahası: bitmiş beton köşk, sac köşk ve vincin indirdiği prefabrik köşkün temeli. */
+  kiosks: { monoblock: [33, 0, -13] as Vec3, sheetMetal: [41.5, 0, -13] as Vec3, plinth: [24.5, 0, -13] as Vec3 },
   /** Kule vinç. */
-  crane: [15, 0, -18] as Vec3,
+  crane: [18, 0, -31] as Vec3,
   /** Rüzgâr türbini (çitin dışında, arkada). */
-  turbine: [-40, 0, -48] as Vec3,
+  turbine: [-66, 0, -84] as Vec3,
   /** Güneş tarlası: tabla sıraları x boyunca, panel sayısı, sıraların z konumları; son sıra yarım kurulu. */
-  solar: { x0: 12, columns: 7, moduleWidth: 2.2, rows: [-1, 5, 11, 17] as const, installedInLastRow: 3 },
-  /** Kablo kanalı güzergâhı (şalt binasından ekskavatöre). */
+  solar: { x0: 47, columns: 6, moduleWidth: 2.2, rows: [-5, 2, 9, 16, 23] as const, installedInLastRow: 3 },
+  /** Kablo kanalı güzergâhı (trafo merkezinden ekskavatöre). */
   trench: [
-    [8.5, 0, 0.5],
-    [6, 0, 6],
-    [-1, 0, 10.5],
-    [-8, 0, 12.5],
+    [-4, 0, -6.5],
+    [-5, 0, 1],
+    [-9, 0, 7],
+    [-15, 0, 11.5],
+    [-22, 0, 13],
   ] as readonly Vec3[],
   /** Kanalda kablonun döşendiği kısım: güzergâhın bu oranına kadar. */
   cableLaid: 0.62,
-  excavator: [-12.2, 0, 13.4] as Vec3,
-  containers: [-28, 0, 4] as Vec3,
-  pickup: [-2.6, 0, 27.5] as Vec3,
-  bladeTruck: [22, 0, -25.5] as Vec3,
+  excavator: [-26.2, 0, 13.9] as Vec3,
+  /** Kablo ek çadırı (kanalın üstünde) ve kablo başlığı sehpası. */
+  jointTent: [-7.2, 0, 4.2] as Vec3,
+  terminationStand: [-14, 0, 3] as Vec3,
+  /** Kablo makarası sahası (sol ön köşe, makaralar x ve z boyunca dizilir). */
+  drumYard: [19, 0, 5] as Vec3,
+  /** Panolar: paletteki dizi (sol ucu) ve forkliftin yeri. */
+  panels: [4.5, 0, 6.5] as Vec3,
+  forklift: [15, 0, 8.5] as Vec3,
+  /** Elektriksel güvenlik istasyonu (kampın yanında). */
+  safety: [-36, 0, 12] as Vec3,
+  containers: [-46, 0, 2] as Vec3,
+  pickup: [-2.6, 0, 30] as Vec3,
+  bladeTruck: [28, 0, -38] as Vec3,
 } as const;
+
+/** Vincin kancasındaki prefabrik köşkün tabanı, kanca pivotunun altında (m). */
+export const KIOSK_LOAD_DROP = 5.8;
+
+/** Şantiyedeki ürün grupları: dilden bağımsız tek kaynak `content/siteProducts.ts`. */
+export { SITE_PRODUCTS, type SiteProduct } from '../../../../content/siteProducts';
 
 /**
  * Sahnedeki işler: tıklanmaz, kendiliğinden olur (kullanıcı isteği, Aralık 2026). Her iş kendi saatiyle, ötekilerden
@@ -227,21 +295,23 @@ export type SiteAction = keyof typeof ACTIONS.items;
 /** Kamera. Ekran oranına göre yatay ekrandaki değerlerle dik telefondaki değerler arasında karıştırılır. */
 export const CAMERA = {
   /** Bakılan nokta. Yüksekte: arkadaki enerji nakil direkleri tepeleriyle birlikte kadraja girer. */
-  target: [-1, 6, -5] as Vec3,
+  target: [-2, 6, -10] as Vec3,
   /** Sahnenin sağdan bakış açısı (y ekseni etrafında). */
-  yaw: 24,
+  yaw: 22,
   /**
    * Ufka göre aşağı bakış: [yatay ekran, dik ekran]. Açılış görüntüsü, fareyle yukarı sürüklenebilen en alçak
    * bakıştır (kullanıcı isteği, Aralık 2026: ufuk ve tepeler görünsün); sürükleme yalnızca daha dik bakışa açar.
+   * Şantiye büyüyünce (Aralık 2026) yükseltildi, ardından kullanıcı isteğiyle (14 Aralık 2026: "daha yukarıdan ve
+   * daha geniş") kuşbakışına yaklaştı: ön sıradaki yapılar arkadakileri örtmez, bölgeler ayrı ayrı okunur.
    */
-  pitch: [7.5, 16] as const,
+  pitch: [21, 27] as const,
   /** Dikey görüş açısı: [yatay ekran, dik ekran]. */
   fov: [30, 44] as const,
   /** Hedef noktasında ekrana sığması istenen yarım genişlik: [yatay ekran, dik ekran]. */
-  halfWidth: [37, 17] as const,
+  halfWidth: [66, 33] as const,
   /** Hedef noktasında ekrana sığması istenen yarım yükseklik (çok geniş ekranda direklerin tepesi kesilmesin). */
-  halfHeight: [19.5, 0] as const,
-  distance: { min: 48, max: 118 },
+  halfHeight: [33, 0] as const,
+  distance: { min: 70, max: 240 },
   /** Sürükleme: piksel başına dönüş, sınır (yumuşak), açılış bakışından aşağı doğru en çok ek eğim (yalnızca fare). */
   dragYaw: 0.22,
   yawLimit: 70,
@@ -259,6 +329,29 @@ export const CAMERA = {
   introDuration: 2.6,
 } as const;
 
+/**
+ * Ürün grubuna yaklaşma. pitch: yaklaşınca aşağı bakış (çatısız binanın içi görünsün), fill: grubun kapladığı
+ * çerçevenin ekranın boş kalan kısmına oranı, minDistance: en yakın mesafe (m), yawLimit: yaklaşırken açılış
+ * yönünden en çok sapma (grubun arkası değil önü görünsün), smoothing: kameranın hedefe süzülme hızı (1/sn; büyük
+ * olan hızlı), dim: seçim varken diğer her şeyin parlaklığı. Üstüne gelme vurgusu kullanıcı isteğiyle (14 Aralık 2026: "çok
+ * belli olmuyor") güçlendi: grup daha çok parlar, gerisi hafifçe kararır, köşe işaretleri kalınlaştı.
+ */
+export const FOCUS = {
+  pitch: 32,
+  fill: 0.62,
+  minDistance: 16,
+  yawLimit: 38,
+  smoothing: 2.6,
+  dim: 0.42,
+  /** Üstüne gelinen grup: parlaklık artışı ve bu sırada gerisinin parlaklığı (grup sahneden ayrışsın). */
+  hover: 0.85,
+  hoverDim: 0.6,
+  selected: 0.18,
+  /** Zemindeki köşe işaretlerinin kalınlığı ve en uzun kolu (m): kamera uzakta, ince çizgi kaybolur. */
+  bracketWidth: 0.5,
+  bracketLength: 4.5,
+} as const;
+
 /** Akım: hat boyunca darbelerin hızı (m/sn), aralığı (m), olağan ve trafo devreye girerken parlaklığı. */
 export const CURRENT = {
   speed: 9,
@@ -268,8 +361,11 @@ export const CURRENT = {
   radius: 0.16,
 };
 
-/** Ton eşleme pozlaması (ACES). Sahne genel olarak koyu ya da parlak bulunursa buradan ayarlanır. */
-export const EXPOSURE = 0.9;
+/**
+ * Ton eşleme pozlaması (ACES). Sahne genel olarak koyu ya da parlak bulunursa buradan ayarlanır. 0.9'du, kullanıcı
+ * isteğiyle (14 Aralık 2026: "genel aydınlık biraz artsın") 1.15.
+ */
+export const EXPOSURE = 1.15;
 
 /** Kare hızı: boşta (yalnızca küçük döngüler) ve etkileşimde. */
 export const FRAME_RATE = { idle: 30, active: 60 };

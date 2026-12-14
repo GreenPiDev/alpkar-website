@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gsap } from '../../../../animations/gsap';
 import { Builder, catenary, vec } from './siteBuilder';
-import { ACTIONS, CURRENT, LAYOUT, LIGHTS, PALETTE as P, type SiteAction, SKY } from './siteConfig';
+import { ACCENT, ACTIONS, CURRENT, FOCUS, LAYOUT, LIGHTS, PALETTE as P, SITE_PRODUCTS, type SiteAction, type SiteProduct, SKY } from './siteConfig';
 import {
   createCurrent,
   createDust,
@@ -37,7 +38,6 @@ import {
   buildSolarFrames,
   buildSolarPanel,
   buildStacks,
-  buildSwitchgear,
   buildTransformer,
   buildTurbine,
   buildWorker,
@@ -50,6 +50,19 @@ import {
   solarModules,
 } from './siteModels';
 import { buildNature } from './siteNature';
+import {
+  buildBatteryRoom,
+  buildCells,
+  buildDistributionTransformers,
+  buildDrumYard,
+  buildEquipmentBay,
+  buildJointing,
+  buildKiosks,
+  buildPanels,
+  buildSafetyStation,
+  buildSubstationShell,
+  focusBox,
+} from './siteProducts';
 import { applySurfaceDetail } from './siteSurface';
 
 /**
@@ -68,15 +81,65 @@ export type SiteOptions = {
   pause: () => Promise<void>;
 };
 
+/** Şantiyedeki bir ürün grubu: seçim kutuları, kameranın çerçevelediği bölge ve adının durduğu nokta. */
+export type SiteProductSpot = {
+  key: SiteProduct;
+  hits: readonly THREE.Box3[];
+  focus: THREE.Box3;
+  anchor: THREE.Vector3;
+};
+
 export type Site = {
   scene: THREE.Scene;
-  /** Kareyi ilerletir; sıradaki işi zamanı gelince başlatır. */
-  update: (time: number, delta: number) => void;
+  /** Kareyi ilerletir; sıradaki işi zamanı gelince başlatır. Vurgu geçişi sürüyorsa true döner. */
+  update: (time: number, delta: number) => boolean;
   setPointScale: (scale: number) => void;
+  products: readonly SiteProductSpot[];
+  /** Üstüne gelinen ve seçili ürün grubu: grup aydınlanır, zeminde köşe işaretleri belirir; seçimde gerisi kararır. */
+  setHighlight: (hovered: SiteProduct | null, selected: SiteProduct | null) => void;
   dispose: () => void;
 };
 
-const GROUND_EXTENT = 90;
+const GROUND_EXTENT = 100;
+/** Vurgunun (parlaklık, karartma, köşe işaretleri) hedefe süzülme hızı (1/sn). */
+const HIGHLIGHT_SPEED = 7;
+
+/**
+ * Zemindeki köşe işaretleri: grubun çerçevesinin dört köşesinde, yere yatık iki ince şerit (teknik çizimdeki
+ * köşe imi). Işıksız, ton eşlemesiz; rengi ve görünürlüğü vurguyla değişir.
+ */
+function createBrackets(box: THREE.Box3, elevation: number) {
+  const margin = 1.1;
+  const x0 = box.min.x - margin;
+  const x1 = box.max.x + margin;
+  const z0 = box.min.z - margin;
+  const z1 = box.max.z + margin;
+  const length = Math.min(FOCUS.bracketLength, (x1 - x0) * 0.3, (z1 - z0) * 0.35);
+  const width = FOCUS.bracketWidth;
+  const parts: THREE.BufferGeometry[] = [];
+  for (const [x, z, sx, sz] of [
+    [x0, z0, 1, 1],
+    [x1, z0, -1, 1],
+    [x1, z1, -1, -1],
+    [x0, z1, 1, -1],
+  ] as const) {
+    const along = new THREE.PlaneGeometry(length, width);
+    along.rotateX(-Math.PI / 2);
+    along.translate(x + (sx * length) / 2, 0, z + (sz * width) / 2);
+    const across = new THREE.PlaneGeometry(width, length);
+    across.rotateX(-Math.PI / 2);
+    across.translate(x + (sx * width) / 2, 0, z + (sz * length) / 2);
+    parts.push(along, across);
+  }
+  const geometry = mergeGeometries(parts) ?? new THREE.BufferGeometry();
+  parts.forEach((part) => part.dispose());
+  geometry.translate(0, elevation, 0);
+  const material = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.renderOrder = 4;
+  mesh.visible = false;
+  return mesh;
+}
 /** Trafo devreye girerken gövdesinin en çok aydınlanması (renk çarpanına eklenir). */
 const ENERGIZE_GLOW = 0.12;
 
@@ -145,17 +208,16 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   const b = scenery.builder;
   buildPylon(b, LAYOUT.farPylon, LAYOUT.farPylonYaw);
   buildGantry(b);
-  const terminals = buildEquipment(b);
-  buildSwitchgear(b);
+  buildSubstationShell(b);
   buildCamp(b);
   const pickup = buildPickup(b);
   const truckBeacon = buildBladeTruck(b);
   buildStacks(b);
   const fenceWires = buildFence(b);
   buildNature(b);
-  // Henüz boş ikinci trafo temeli.
-  b.box([6.4, 0.35, 5.4], [LAYOUT.transformer[0] + 9.5, 0.175, LAYOUT.transformer[2] - 3], P.concrete);
-  b.shadowBox([6.4, 0.35, 5.4], [LAYOUT.transformer[0] + 9.5, 0.175, LAYOUT.transformer[2] - 3], 0, 0.4);
+  // İkinci fiderin henüz boş trafo temeli.
+  b.box([6.4, 0.35, 5.4], [LAYOUT.secondPlinth[0], 0.175, LAYOUT.secondPlinth[2]], P.concrete);
+  b.shadowBox([6.4, 0.35, 5.4], [LAYOUT.secondPlinth[0], 0.175, LAYOUT.secondPlinth[2]], 0, 0.4);
 
   const towerLamps: THREE.Vector3[][] = [];
   const beams: { from: THREE.Vector3; to: THREE.Vector3; angle: number }[] = [];
@@ -170,15 +232,9 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     beams.push({ from: headlight, to: headlight.clone().add(new THREE.Vector3(0, -0.86, -11)), angle: 12 });
   }
 
-  // Kablo kanalı: döşenmiş kablo, kenarında toprak yığınları, kanalın ucunda bariyerler.
+  // Kablo kanalı: kenarında toprak yığınları, kanalın ucunda bariyerler. Döşenen kablo "Kablolar" grubundadır.
   const trench = LAYOUT.trench.map((point) => vec(point));
   const laid = polylineUntil(trench, LAYOUT.cableLaid).map((point) => point.setY(0.1));
-  for (let index = 0; index < laid.length - 1; index++) b.rod(laid[index], laid[index + 1], 0.07, P.cable, { segments: 5 });
-  const laidEnd = laid[laid.length - 1];
-  buildDrum(b, laidEnd.clone().add(new THREE.Vector3(1.4, 0, 2.4)), 25, true);
-  b.rod(laidEnd.clone().add(new THREE.Vector3(1.4, 0.55, 2.4)), laidEnd, 0.06, P.cable);
-  buildDrum(b, [-4.2, 0, 18], 90);
-  buildDrum(b, [-1.4, 0, 18.4], 80);
   for (let index = 0; index < trench.length - 1; index++) {
     const from = trench[index];
     const to = trench[index + 1];
@@ -189,45 +245,84 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
       buildPile(b, point, 0.95 + ((step * 37) % 5) * 0.08, 0.55 + ((step * 13) % 3) * 0.08, P.dirt);
     }
   }
+  const trenchEnd = trench[trench.length - 1];
   [
-    [-9.6, 10.3, 20],
-    [-8.4, 10.7, 20],
-    [-7.2, 11.1, 20],
-  ].forEach(([x, z, yaw], index) => buildBarrier(b, [x, 0, z], yaw, index % 2 === 1));
+    [-1.6, -2.2, 20],
+    [-0.4, -1.8, 20],
+    [0.8, -1.4, 20],
+  ].forEach(([dx, dz, yaw], index) => buildBarrier(b, [trenchEnd.x + dx, 0, trenchEnd.z + dz], yaw, index % 2 === 1));
   for (const [x, z] of [
-    [-4.6, 6.2],
-    [-6.8, 8.3],
-    [3.6, 12.6],
-    [8.8, 7.6],
-    [10.6, 3.2],
-    [-6.2, 23.6],
-    [1.2, 23.6],
-    [-3, 9.4],
+    [-3, 3.5],
+    [-7.6, 9.8],
+    [-12.4, 13.6],
+    [-1.2, 6.6],
+    [-6.2, 26],
+    [1.2, 26],
+    [20.6, -9.4],
+    [28.6, -9.6],
+    [-17.6, -10],
+    [-16, -11.4],
   ] as const) {
     buildCone(b, [x, 0, z]);
   }
-  buildPile(b, [-24, 0, -22], 3.2, 2.3, P.gravel);
-  buildPile(b, [-18.5, 0, -25], 2.4, 1.6, '#a08a63');
+  // Ana yolun kanalı geçtiği yerde çelik plaka.
+  b.box([2.6, 0.05, 3.2], [-4.5, 0.03, -2.2], P.steelDark, { rotation: [0, 30, 0] });
+  buildPile(b, [-54, 0, -38], 3.2, 2.3, P.gravel);
+  buildPile(b, [-48.5, 0, -40.5], 2.4, 1.6, '#a08a63');
 
   // İşçiler.
-  const weldOrigin = new THREE.Vector3(-14.45, 0.75, -4.95);
-  buildWorker(b, [-15.2, 0, -5.45], -37, 'weld');
-  buildWorker(b, [1.6, 0, 11.6], 160, 'work');
-  buildWorker(b, [3.6, 0, 9.7], 205, 'stand');
-  buildWorker(b, [5.2, 0, -14.6], 150, 'point');
-  buildWorker(b, [19.6, 0, 18.9], 90, 'work');
-  buildWorker(b, [-24.4, 0, 7.6], -30, 'stand');
-  buildWorker(b, [-23.5, 0, 6.5], 150, 'stand');
-  buildWorker(b, [-0.6, 0, 25.6], 200, 'stand');
-  buildWorker(b, [-9, 0, 15.7], 125, 'point');
+  const weldOrigin = new THREE.Vector3(-27.15, 0.75, -13.1);
+  buildWorker(b, [-27.9, 0, -13.6], -37, 'weld');
+  buildWorker(b, [-2.4, 0.3, -14.2], 90, 'work');
+  buildWorker(b, [11.6, 0.3, -12.5], 0, 'work');
+  buildWorker(b, [21.6, 0, -10.6], -40, 'point');
+  buildWorker(b, [27.6, 0, -10.4], 200, 'stand');
+  buildWorker(b, [-1, 0, -26.2], 160, 'point');
+  buildWorker(b, [-6.3, 0, 5.1], 210, 'weld');
+  buildWorker(b, [-12.6, 0, 4.6], 110, 'stand');
+  buildWorker(b, [9.8, 0, 8.6], 180, 'point');
+  buildWorker(b, [30, 0, 20.5], 150, 'stand');
+  buildWorker(b, [26.5, 0, 18.4], 220, 'work');
+  buildWorker(b, [-35.6, 0, 14.6], 90, 'work');
+  buildWorker(b, [-42.4, 0, 5.6], -30, 'stand');
+  buildWorker(b, [-41.5, 0, 4.5], 150, 'stand');
+  buildWorker(b, [-0.6, 0, 31.6], 200, 'stand');
+  buildWorker(b, [-23, 0, 15.7], 125, 'point');
+  buildWorker(b, [52, 0, 26.8], 90, 'work');
+  await pause();
+
+  // --- Ürün grupları: her biri kendi kurucusunda, kendi malzemesiyle (vurgu ve karartma gruba göre) ---------------
+  const products = new Map<SiteProduct, Kit>(SITE_PRODUCTS.map((key) => [key, new Kit(baker)]));
+  const kitOf = (key: SiteProduct) => products.get(key) as Kit;
+
+  // Transformatörler: teslim alınmış dağıtım trafoları (asıl çerçeve) ve şalt sahasındaki güç trafosu.
+  buildDistributionTransformers(kitOf('transformers').builder);
+  const bushings = buildTransformer(kitOf('transformers').builder);
+  // OG ekipmanları: birinci fiderin teçhizatı (iletken uçlarını döndürür) ve kurulmakta olan ikinci fider.
+  const terminals = buildEquipment(kitOf('mvEquipment').builder);
+  buildEquipmentBay(kitOf('mvEquipment').builder);
+  buildCells(kitOf('modularCells').builder);
+  buildBatteryRoom(kitOf('batteryRectifier').builder);
+  buildKiosks(kitOf('kiosks').builder);
+  // Kablolar: makara sahası (asıl çerçeve) ve kanalda döşenen kablo ile makarası.
+  {
+    const cables = kitOf('cables').builder;
+    buildDrumYard(cables);
+    for (let index = 0; index < laid.length - 1; index++) cables.rod(laid[index], laid[index + 1], 0.07, P.cable, { segments: 5 });
+    const laidEnd = laid[laid.length - 1];
+    const drum = laidEnd.clone().add(new THREE.Vector3(1.4, 0, 2.4));
+    buildDrum(cables, drum, 25, true);
+    cables.rod(drum.clone().setY(0.55 + 1.4), laidEnd, 0.06, P.cable);
+    cables.hitBox([3.2, 2.8, 2.6], [drum.x, 1.4, drum.z]);
+  }
+  const jointLamp = buildJointing(kitOf('cableAccessories').builder);
+  const forkliftBeacon = buildPanels(kitOf('panels').builder);
+  buildSafetyStation(kitOf('electricalSafety').builder);
   await pause();
 
   // --- Hareketli ya da canlanan öğeler -----------------------------------------------------------------------
   const crane = new Kit(baker);
   const craneRig = buildCrane(crane);
-
-  const transformer = new Kit(baker);
-  const bushings = buildTransformer(transformer.builder);
 
   const pylon = new Kit(baker);
   buildPylon(pylon.builder, LAYOUT.pylon);
@@ -248,12 +343,13 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   await pause();
 
   // --- Pişirme ------------------------------------------------------------------------------------------------
-  const kits = { crane, transformer, pylon, solar, turbine, excavator } as const;
+  const kits = { crane, pylon, solar, turbine, excavator } as const;
   const casters: Caster[] = [
     ...scenery.builder.casters,
     ...Object.values(kits).flatMap((kit) => kit.builder.casters),
+    ...[...products.values()].flatMap((kit) => kit.builder.casters),
   ];
-  const frame = { size: quality === 'high' ? 1024 : 640, extent: GROUND_EXTENT };
+  const frame = { size: quality === 'high' ? 1280 : 768, extent: GROUND_EXTENT };
   const lightMap = track(bakeGroundLight(baker, casters, frame));
   await pause();
   const albedo = track(paintGround({ size: quality === 'high' ? 2048 : 1024, extent: GROUND_EXTENT }));
@@ -265,20 +361,44 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
 
   // --- Ağlar ----------------------------------------------------------------------------------------------------
   const staticMaterial = track(applySurfaceDetail(new THREE.MeshBasicMaterial({ vertexColors: true })));
+  const productMaterials = new Map<SiteProduct, THREE.MeshBasicMaterial>(
+    SITE_PRODUCTS.map((key) => [key, track(applySurfaceDetail(new THREE.MeshBasicMaterial({ vertexColors: true })))]),
+  );
+  const materialFor = (tag: string | undefined, fallback: THREE.Material) =>
+    (tag && productMaterials.get(tag as SiteProduct)) || fallback;
   const addKit = (kit: Kit, material: THREE.Material) => {
     const geometry = kit.builder.build();
     if (geometry) kit.root.add(new THREE.Mesh(track(geometry), material));
-    for (const { pivot, builder } of kit.parts) {
+    for (const { pivot, builder, tag } of kit.parts) {
       const partGeometry = builder.build();
-      if (partGeometry) pivot.add(new THREE.Mesh(track(partGeometry), material));
+      if (partGeometry) pivot.add(new THREE.Mesh(track(partGeometry), materialFor(tag, material)));
     }
     scene.add(kit.root);
   };
   addKit(scenery, staticMaterial);
+  for (const kit of Object.values(kits)) addKit(kit, staticMaterial);
+  for (const [key, kit] of products) addKit(kit, productMaterials.get(key) as THREE.Material);
 
-  // Trafonun kendi malzemesi var: devreye girerken gövdesi hafifçe aydınlanır.
-  const transformerMaterial = track(applySurfaceDetail(new THREE.MeshBasicMaterial({ vertexColors: true })));
-  for (const [id, kit] of Object.entries(kits)) addKit(kit, id === 'transformer' ? transformerMaterial : staticMaterial);
+  // Ürün gruplarının seçim kutuları, çerçeveleri, ad noktaları ve zemindeki köşe işaretleri.
+  const spots: SiteProductSpot[] = SITE_PRODUCTS.map((key) => {
+    const hits = kitOf(key).builder.hits;
+    const focus = focusBox(hits);
+    const anchor = new THREE.Vector3((focus.min.x + focus.max.x) / 2, focus.max.y + 1.2, (focus.min.z + focus.max.z) / 2);
+    return { key, hits, focus, anchor };
+  });
+  const brackets = new Map(
+    spots.map(({ key, focus }) => {
+      // Trafo merkezi binasının içindekiler döşemenin (0,3 m) üstünde işaretlenir.
+      const indoors = key === 'modularCells' || key === 'batteryRectifier';
+      const mesh = createBrackets(focus, indoors ? 0.34 : 0.07);
+      track(mesh.geometry);
+      track(mesh.material);
+      scene.add(mesh);
+      return [key, mesh] as const;
+    }),
+  );
+  const accentColor = new THREE.Color(ACCENT);
+  const hoverColor = new THREE.Color('#ffffff');
 
   // Güneş panelleri: tek InstancedMesh. Panel geometrisi yalnızca ortam ışığıyla pişer, her panelin yerel ışığı
   // örnek rengine yazılır (yukarı bakan yüzeyin ışınımı / ortam ışınımı).
@@ -403,6 +523,8 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     glows.push({ position: beacon, color: '#ffae2a', size: 1.2, strength: 3, kind: GLOW.flash, period: 0.8, phase: index * 0.5 }),
   );
   glows.push({ position: truckBeacon, color: '#ffae2a', size: 1.2, strength: 3, kind: GLOW.flash, period: 1.1, phase: 0.3 });
+  glows.push({ position: forkliftBeacon, color: '#ffae2a', size: 1, strength: 2.6, kind: GLOW.flash, period: 0.9, phase: 0.6 });
+  glows.push({ position: jointLamp, color: '#fff0d4', size: 1.3, strength: 2.2, kind: GLOW.constant });
   for (const lamp of LIGHTS.filter((spec) => !spec.tower && !spec.target)) {
     glows.push({ position: vec(lamp.position), color: '#ffc98a', size: 1.1, strength: 1.8, kind: GLOW.constant });
   }
@@ -519,6 +641,57 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     }
   };
 
+  // Vurgu: hedefler setHighlight'ta yazılır, değerler her karede hedefe süzülür.
+  const highlight = {
+    hovered: null as SiteProduct | null,
+    selected: null as SiteProduct | null,
+    scene: 1,
+    products: new Map<SiteProduct, number>(SITE_PRODUCTS.map((key) => [key, 1])),
+    brackets: new Map<SiteProduct, number>(SITE_PRODUCTS.map((key) => [key, 0])),
+  };
+  const groundMaterial = ground.material as THREE.MeshBasicMaterial;
+  const lineMaterials = [conductors.material, fence.material] as THREE.LineBasicMaterial[];
+  const coneIntensity = coneUniforms.uIntensity.value as number;
+
+  /** Vurgu değerlerini hedefe yaklaştırır, malzemelere yazar. Geçiş sürüyorsa true. */
+  const updateHighlight = (delta: number) => {
+    const { hovered, selected } = highlight;
+    const step = 1 - Math.exp(-delta * HIGHLIGHT_SPEED);
+    let moving = false;
+    const approach = (value: number, goal: number) => {
+      const next = value + (goal - value) * step;
+      if (Math.abs(goal - next) < 0.002) return goal;
+      moving = true;
+      return next;
+    };
+    // Seçimde gerisi belirgin, yalnızca üstüne gelmede hafif kararır.
+    const rest = selected ? FOCUS.dim : hovered ? FOCUS.hoverDim : 1;
+    highlight.scene = approach(highlight.scene, rest);
+    const sceneLevel = highlight.scene;
+    staticMaterial.color.setScalar(sceneLevel);
+    groundMaterial.color.setScalar(sceneLevel);
+    for (const material of lineMaterials) material.color.setScalar(sceneLevel);
+    coneUniforms.uIntensity.value = coneIntensity * (0.45 + 0.55 * sceneLevel);
+    for (const key of SITE_PRODUCTS) {
+      const goal = key === selected ? 1 + FOCUS.selected : key === hovered ? 1 + FOCUS.hover : rest;
+      const level = approach(highlight.products.get(key) ?? 1, goal);
+      highlight.products.set(key, level);
+      const energize = key === 'transformers' ? 1 + surgeState.flash * ENERGIZE_GLOW : 1;
+      productMaterials.get(key)?.color.setScalar(level * energize);
+      const marked = key === selected || key === hovered ? 1 : 0;
+      const mark = approach(highlight.brackets.get(key) ?? 0, marked);
+      highlight.brackets.set(key, mark);
+      const bracket = brackets.get(key);
+      if (bracket) {
+        const material = bracket.material as THREE.MeshBasicMaterial;
+        material.opacity = mark;
+        material.color.copy(key === selected ? accentColor : hoverColor);
+        bracket.visible = mark > 0.01;
+      }
+    }
+    return moving;
+  };
+
   const update = (time: number, delta: number) => {
     const ambient = ambientMotion ? 1 : 0;
     glowUniforms.uTime.value = time;
@@ -574,7 +747,7 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     glowUniforms.uWeld.value += (weldTarget - glowUniforms.uWeld.value) * Math.min(1, delta * 20);
     sparks.update(delta, ambientMotion && weld.on);
 
-    transformerMaterial.color.setScalar(1 + surgeState.flash * ENERGIZE_GLOW);
+    return updateHighlight(delta);
   };
 
   return {
@@ -583,6 +756,11 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     setPointScale: (scale) => {
       glowUniforms.uScale.value = scale;
       dustUniforms.uScale.value = scale;
+    },
+    products: spots,
+    setHighlight: (hovered, selected) => {
+      highlight.hovered = hovered;
+      highlight.selected = selected;
     },
     dispose: () => {
       timelines.forEach((timeline) => timeline.kill());

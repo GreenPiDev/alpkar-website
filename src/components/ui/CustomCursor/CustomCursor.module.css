@@ -51,3 +51,41 @@
 .boost {
   mix-blend-mode: color-dodge;
 }
+
+/*
+ * İmlecin yanındaki etiket (3D şantiyede üstüne gelinen ürün grubunun adı): önde vurgu renginde kısa bir hat
+ * ("Akım"), ardından büyük harfli ad. Koyu sahnede okunsun diye hafif gölge; karışım yok. Sağ kenarda etiket
+ * imlecin soluna geçer, hat da yazının sağına.
+ */
+.label {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-cursor);
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  max-inline-size: min(22rem, 60vw);
+  font-size: var(--text-cursor-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-white);
+  text-shadow: 0 1px 0.75rem rgb(11 12 13 / 0.7);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.label::before {
+  content: '';
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: var(--bus-width);
+  background: var(--color-accent);
+}
+
+.labelFlipped {
+  flex-direction: row-reverse;
+}

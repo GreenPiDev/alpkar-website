@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { gsap, useGSAP } from '../../../animations/gsap';
 import { REDUCED_MOTION_QUERY, useHasFinePointer } from '../../../hooks/useDevice';
+import { CURSOR_INTERACTIVE_EVENT, CURSOR_LABEL_EVENT } from './cursorEvents';
 import styles from './CustomCursor.module.css';
 
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], label, summary';
@@ -16,6 +17,9 @@ const PLAIN_SURFACE_SELECTOR = '[data-cursor-blend="off"]';
 const HIDE_NATIVE_CURSOR_CLASS = 'has-custom-cursor';
 // Halkalar büyük halleriyle çizilir, normalde küçültülür. Tersi olursa büyürken bulanıklaşır.
 const RING_REST_SCALE = 0.72;
+// Etiketin imleçten uzaklığı (büyümüş halkanın dışında) ve ekran kenarında bırakılan pay (px).
+const LABEL_OFFSET = 34;
+const LABEL_EDGE_MARGIN = 16;
 
 /** `var(--color-accent)` değerini hesaplanmış `rgb(...)` biçimine çevirir, `backgroundColor` ile karşılaştırılabilsin. */
 function resolveAccentColor() {
@@ -64,6 +68,7 @@ function CursorElements() {
   const accentRingRef = useRef<HTMLDivElement>(null);
   const dotBoostRef = useRef<HTMLDivElement>(null);
   const ringBoostRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
     const dot = dotRef.current;
@@ -71,7 +76,8 @@ function CursorElements() {
     const accentRing = accentRingRef.current;
     const dotBoost = dotBoostRef.current;
     const ringBoost = ringBoostRef.current;
-    if (!dot || !ring || !accentRing || !dotBoost || !ringBoost) return;
+    const label = labelRef.current;
+    if (!dot || !ring || !accentRing || !dotBoost || !ringBoost || !label) return;
 
     const isReduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     const dotDuration = isReduced ? 0.001 : 0.1;
@@ -101,9 +107,33 @@ function CursorElements() {
       scale: quickScale(element, 0.35, ease),
     }));
 
+    // Etiket noktayı biraz gecikmeyle izler; sağ kenarda imlecin soluna geçer.
+    gsap.set(label, { yPercent: -50 });
+    const labelX = gsap.quickTo(label, 'x', { duration: dotDuration * 2, ease });
+    const labelY = gsap.quickTo(label, 'y', { duration: dotDuration * 2, ease });
+    const labelOpacity = gsap.quickTo(label, 'opacity', { duration: isReduced ? 0.001 : 0.2, ease: 'none' });
+    let hasLabel = false;
+    let labelWidth = 0;
+
+    const placeLabel = (jump: boolean) => {
+      const fitsRight = lastX + LABEL_OFFSET + labelWidth + LABEL_EDGE_MARGIN <= window.innerWidth;
+      const x = fitsRight ? lastX + LABEL_OFFSET : lastX - LABEL_OFFSET - labelWidth;
+      label.classList.toggle(styles.labelFlipped, !fitsRight);
+      if (jump) {
+        labelX(x, x);
+        labelY(lastY, lastY);
+      } else {
+        labelX(x);
+        labelY(lastY);
+      }
+    };
+
     const accentColor = resolveAccentColor();
     let isVisible = false;
     let isInteractive = false;
+    // Altındaki öğe tıklanabilir mi, ve tuval gibi bir yüzey "tıklanabilir nesne üstündeyim" dedi mi.
+    let isTargetInteractive = false;
+    let isForcedInteractive = false;
     let isPressed = false;
     let isOnAccent = false;
     let lastX = -1;
@@ -127,6 +157,7 @@ function CursorElements() {
       set(dotBoostOpacity, isVisible && isOnAccent ? 1 : 0);
       set(ringBoostOpacity, showRing && isOnAccent ? 1 : 0);
       ringTrackers.forEach((tracker) => tracker.scale(ringScale));
+      labelOpacity(isVisible && hasLabel ? 1 : 0);
     };
 
     const updateSurface = (target: Element | null) => {
@@ -172,16 +203,37 @@ function CursorElements() {
         tracker.x(x);
         tracker.y(y);
       });
+      if (hasLabel) placeLabel(false);
+    };
+
+    const syncInteractive = () => {
+      const interactive = isTargetInteractive || isForcedInteractive;
+      if (interactive === isInteractive) return;
+      isInteractive = interactive;
+      updateAppearance();
     };
 
     const handlePointerOver = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      const interactive = target !== null && target.closest(INTERACTIVE_SELECTOR) !== null;
+      isTargetInteractive = target !== null && target.closest(INTERACTIVE_SELECTOR) !== null;
 
       updateSurface(target);
+      syncInteractive();
+    };
 
-      if (interactive === isInteractive) return;
-      isInteractive = interactive;
+    const handleForcedInteractive = (event: Event) => {
+      isForcedInteractive = event instanceof CustomEvent && event.detail === true;
+      syncInteractive();
+    };
+
+    const handleLabel = (event: Event) => {
+      const text = event instanceof CustomEvent && typeof event.detail === 'string' ? event.detail : null;
+      if (text) {
+        label.textContent = text;
+        labelWidth = label.offsetWidth;
+        placeLabel(!hasLabel);
+      }
+      hasLabel = text !== null;
       updateAppearance();
     };
 
@@ -210,8 +262,12 @@ function CursorElements() {
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     root.addEventListener('mouseleave', handleLeave);
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener(CURSOR_INTERACTIVE_EVENT, handleForcedInteractive);
+    window.addEventListener(CURSOR_LABEL_EVENT, handleLabel);
 
     return () => {
+      window.removeEventListener(CURSOR_INTERACTIVE_EVENT, handleForcedInteractive);
+      window.removeEventListener(CURSOR_LABEL_EVENT, handleLabel);
       cancelAnimationFrame(scrollFrame);
       window.removeEventListener('scroll', handleScroll);
       root.classList.remove(HIDE_NATIVE_CURSOR_CLASS);
@@ -231,6 +287,8 @@ function CursorElements() {
       <div ref={accentRingRef} className={styles.accentRing} aria-hidden="true" />
       <div ref={dotRef} className={styles.dot} aria-hidden="true" />
       <div ref={dotBoostRef} className={`${styles.dot} ${styles.boost}`} aria-hidden="true" />
+      {/* Süs: etiketin metni (ürün grubunun adı) tuvalin işaretçi düğmelerinde ekran okuyucuya zaten okunur. */}
+      <div ref={labelRef} className={styles.label} aria-hidden="true" />
     </>
   );
 }

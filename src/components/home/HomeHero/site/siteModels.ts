@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Builder, type Paint, type V3, vec } from './siteBuilder';
-import { EMISSIVE, LAYOUT, PALETTE as P } from './siteConfig';
+import { EMISSIVE, KIOSK_LOAD_DROP, LAYOUT, PALETTE as P } from './siteConfig';
 import type { Baker } from './siteLighting';
+import { buildKioskLoad } from './siteProducts';
 
 /**
  * Şantiyenin modelleri. Hepsi kodda, ilkel parçalardan (kutu, silindir, kiriş) kurulur; doku dosyası yoktur, rengi,
@@ -13,7 +14,8 @@ import type { Baker } from './siteLighting';
 export class Kit {
   readonly root = new THREE.Group();
   readonly builder: Builder;
-  readonly parts: { pivot: THREE.Object3D; builder: Builder }[] = [];
+  /** Hareketli parçalar. tag: parçanın kendi malzemesi (ör. vinçteki köşk, köşk grubunun malzemesiyle çizilir). */
+  readonly parts: { pivot: THREE.Object3D; builder: Builder; tag?: string }[] = [];
   private readonly baker: Baker;
 
   constructor(baker: Baker) {
@@ -22,14 +24,14 @@ export class Kit {
   }
 
   /** Hareketli parça: pivot `parent` içinde verilen konum ve dönüşte; ışık bu duruşa göre pişer. */
-  part(parent: THREE.Object3D, position: V3, rotation: readonly [number, number, number] = [0, 0, 0]) {
+  part(parent: THREE.Object3D, position: V3, rotation: readonly [number, number, number] = [0, 0, 0], tag?: string) {
     const pivot = new THREE.Object3D();
     pivot.position.copy(vec(position));
     pivot.rotation.set(...(rotation.map((value) => THREE.MathUtils.degToRad(value)) as [number, number, number]));
     parent.add(pivot);
     pivot.updateWorldMatrix(true, false);
     const builder = new Builder(this.baker, pivot.matrixWorld.clone());
-    this.parts.push({ pivot, builder });
+    this.parts.push({ pivot, builder, tag });
     return { pivot, builder };
   }
 
@@ -44,7 +46,7 @@ export class Kit {
   }
 }
 
-const CORNERS = [
+export const CORNERS = [
   [-1, -1],
   [1, -1],
   [1, 1],
@@ -83,7 +85,7 @@ export function latticeTower(
 }
 
 /** Yatay kafes kiriş (iki alt, bir ya da iki üst başlık), x boyunca. */
-function truss(b: Builder, from: number, to: number, y: number, height: number, width: number, panel: number, paint: Paint, chord = 0.12, web = 0.06, singleTop = false) {
+export function truss(b: Builder, from: number, to: number, y: number, height: number, width: number, panel: number, paint: Paint, chord = 0.12, web = 0.06, singleTop = false) {
   const count = Math.max(1, Math.round((to - from) / panel));
   const step = (to - from) / count;
   const tops = singleTop ? [0] : [-width, width];
@@ -165,6 +167,8 @@ export function buildGantry(b: Builder) {
 /** Teçhizat sırası (her faz için parafudr, ayırıcı, kesici) ve aralarındaki baralar. Uç noktaları döndürür. */
 export function buildEquipment(b: Builder) {
   const [arresterX, disconnectorX, breakerX] = LAYOUT.equipmentX;
+  const zs = LAYOUT.busZ;
+  b.hitBox([10, 5.4, zs[2] - zs[0] + 2.4], [(arresterX + breakerX) / 2, 2.7, (zs[0] + zs[2]) / 2]);
   const terminals: { arrester: THREE.Vector3; disconnector: [THREE.Vector3, THREE.Vector3]; breaker: THREE.Vector3 }[] = [];
   for (const z of LAYOUT.busZ) {
     // Parafudr.
@@ -227,25 +231,9 @@ export function buildTransformer(b: Builder) {
     b.box([0.04, 0.42, 0.42], [-2.22, 2.35, -0.6], '#f2c21b', { rotation: [45, 0, 0] });
     b.shadowBox([4.6, 3.5, 4.8], [0, 1.75, 0]);
     b.shadowBox([0.9, 1, 2.4], [1.65, 4.2, 0], 1, 0);
+    b.hitBox([6.4, 5.8, 5.4], [0, 2.9, 0]);
   });
   return bushings;
-}
-
-/** Prefabrik şalt binası: kapılar, panjurlar ve kapı lambası. */
-export function buildSwitchgear(b: Builder) {
-  b.place(LAYOUT.switchgear, 0, () => {
-    b.box([7.1, 0.3, 4.1], [0, 0.15, 0], P.concreteDark);
-    b.box([7, 2.8, 4], [0, 1.7, 0], '#c7c2b6');
-    b.box([7.4, 0.25, 4.4], [0, 3.22, 0], P.concreteDark);
-    for (const x of [-1.3, 1.3]) {
-      b.box([1.2, 2.2, 0.06], [x, 1.4, 2.02], P.steelDark);
-      for (let index = 0; index < 4; index++) b.box([0.9, 0.05, 0.03], [x, 0.6 + index * 0.12, 2.06], P.dark);
-    }
-    b.box([0.34, 0.14, 0.2], [0, 2.8, 2.1], EMISSIVE.window.color, { emissive: 7 });
-    b.box([0.6, 0.42, 0.03], [2.85, 2, 2.02], '#f2c21b');
-    for (let index = 0; index < 3; index++) b.box([0.04, 0.5, 0.9], [3.52, 2.2, -1.2 + index * 1.2], P.dark);
-    b.shadowBox([7, 3.3, 4], [0, 1.65, 0]);
-  });
 }
 
 /** Kule vinç. Döner kısım, araba ve kanca ayrı pivotlarda; uyarı lambalarının yerlerini döndürür. */
@@ -287,10 +275,9 @@ export function buildCrane(kit: Kit) {
   const h = hook.builder;
   h.box([0.6, 0.8, 0.45], [0, 0, 0], P.craneYellow);
   h.box([0.12, 0.35, 0.12], [0, -0.55, 0], P.steelDark);
-  // Askıdaki yük: sapanlarla I profil demeti.
-  for (const x of [-2.6, 2.6]) h.beam([0, -0.7, 0], [x, -2.4, 0], 0.04, P.steelDark);
-  for (const z of [-0.36, 0, 0.36]) h.box([6.2, 0.38, 0.3], [0, -2.6, z], '#4d5a66');
-
+  // Askıdaki prefabrik köşk (sapanlarıyla): köşk grubunun parçası, onunla birlikte vurgulanır.
+  const load = kit.part(hook.pivot, [0, 0, 0], [0, 0, 0], 'kiosks');
+  buildKioskLoad(load.builder);
 
   return {
     slew: slew.pivot,
@@ -304,23 +291,24 @@ export function buildCrane(kit: Kit) {
   };
 }
 
-/** Vincin dinlenme hâli: kol yönü (derece), arabanın kola göre yeri ve halat boyu. */
-export const CRANE_REST_YAW = 198;
-export const CRANE_REST = { trolley: 19, rope: 14 };
-
 /**
- * Yükün indirildiği boş trafo temeli (siteScene: trafonun 9,5 m doğusu, 3 m kuzeyi): vincin oraya dönüşü (dinlenme
- * yönüne göre derece), arabanın uzaklığı ve yükün tabanı temelin üstüne değene kadar halat boyu.
+ * Prefabrik köşkün indirildiği temel (`LAYOUT.kiosks.plinth`): vincin oraya dönüşü (kol yönü, derece), arabanın
+ * uzaklığı ve köşkün tabanı temelin üstüne değene kadar halat boyu. Kanca bloğu arabadan 0,55 + halat kadar aşağıda,
+ * köşkün tabanı kancanın `KIOSK_LOAD_DROP` altında; temelin üstü 0,3 m.
  */
-export const CRANE_PLINTH = (() => {
-  const plinthX = LAYOUT.transformer[0] + 9.5 - LAYOUT.crane[0];
-  const plinthZ = LAYOUT.transformer[2] - 3 - LAYOUT.crane[2];
+const CRANE_TARGET = (() => {
+  const plinthX = LAYOUT.kiosks.plinth[0] - LAYOUT.crane[0];
+  const plinthZ = LAYOUT.kiosks.plinth[2] - LAYOUT.crane[2];
   // Kolun yerel +x'i y dönüşüyle (cos θ, -sin θ) yönüne bakar.
-  const yaw = THREE.MathUtils.radToDeg(Math.atan2(-plinthZ, plinthX));
-  const slew = ((yaw - CRANE_REST_YAW + 540) % 360) - 180;
-  // Kanca bloğu arabadan 0,55 + halat kadar aşağıda, yükün tabanı kancanın 2,8 m altında; temelin üstü 0,35 m.
-  return { slew, trolley: Math.hypot(plinthX, plinthZ), rope: 27 + 0.55 - 2.8 - 0.4 };
+  return { yaw: THREE.MathUtils.radToDeg(Math.atan2(-plinthZ, plinthX)), trolley: Math.hypot(plinthX, plinthZ) };
 })();
+
+/** Vincin dinlenme hâli: kol temelin 35° yanında, köşk yüksekte asılı. Kol yönü (derece), araba ve halat boyu. */
+export const CRANE_REST_YAW = CRANE_TARGET.yaw + 35;
+export const CRANE_REST = { trolley: CRANE_TARGET.trolley, rope: 9 };
+
+/** Temelin üstü: dinlenme yönüne göre dönüş, araba ve halat boyu. */
+export const CRANE_PLINTH = { slew: -35, trolley: CRANE_TARGET.trolley, rope: 27 + 0.55 - KIOSK_LOAD_DROP - 0.32 };
 
 /** Ekskavatör: yürüyen aksam sabit; üst yapı, bom, arm ve kova ayrı pivotlarda. */
 export function buildExcavator(kit: Kit) {
@@ -376,9 +364,10 @@ export function buildSolarFrames(b: Builder) {
     b.box([0.35, 0.35, 0.35], [x0 + length / 2, 1.35, z + 0.25], P.steelDark);
   }
   // Son sıranın kurulmayı bekleyen panelleri: paletlerde.
+  const last = rows[rows.length - 1];
   for (const [x, z] of [
-    [x0 + length + 2.2, 19.4],
-    [x0 + length + 2.2, 21.8],
+    [x0 + length * 0.72, last + 3.6],
+    [x0 + length * 0.72 + 2.6, last + 3.6],
   ] as const) {
     b.box([2.3, 0.14, 1.3], [x, 0.07, z], P.wood);
     b.box([2.15, 0.85, 1.15], [x, 0.57, z], P.solarCell, { grain: 0.5 });
@@ -513,12 +502,13 @@ export function buildCamp(b: Builder) {
     b.shadowBox([6, 5.2, 2.4], [0, 2.6, 0]);
     b.shadowBox([3.4, 2.7, 1.2], [0.2, 1.35, 1.9], 0.4, 0.2);
   });
-  b.place([-21.4, 0, 2.6], -10, () => {
+  const [campX, , campZ] = LAYOUT.containers;
+  b.place([campX + 6.6, 0, campZ - 1.4], -10, () => {
     b.box([1.15, 2.25, 1.15], [0, 1.13, 0], P.toilet);
     b.box([1.25, 0.12, 1.25], [0, 2.31, 0], P.white);
     b.shadowBox([1.15, 2.3, 1.15], [0, 1.15, 0]);
   });
-  b.place([-21.5, 0, 9], 6, () => {
+  b.place([campX + 6.5, 0, campZ + 5], 6, () => {
     b.box([3.2, 1.6, 1.3], [0, 0.95, 0], '#3e4a43');
     b.box([3.3, 0.15, 1.4], [0, 0.08, 0], P.dark);
     b.box([3.22, 0.12, 1.32], [0, 1.2, 0], '#e2b02e');
@@ -609,21 +599,36 @@ export function buildWorker(b: Builder, position: V3, yaw: number, pose: 'stand'
   });
 }
 
-/** Kablo makarası. axis: makaranın ekseni (derece, y dönüşü). */
-export function buildDrum(b: Builder, position: V3, yaw: number, raised = false) {
-  b.place(position, yaw, () => {
-    const y = raised ? 1.4 : 1.05;
-    for (const z of [-0.58, 0.58]) b.cylinder(1.05, 0.1, [0, y, z], P.wood, { rotation: [90, 0, 0], segments: 14 });
-    b.cylinder(0.88, 1.06, [0, y, 0], P.cable, { rotation: [90, 0, 0], segments: 14 });
-    if (raised) {
-      for (const z of [-0.8, 0.8]) {
-        b.beam([-0.7, 0, z], [0, y, z], 0.1, P.steelDark);
-        b.beam([0.7, 0, z], [0, y, z], 0.1, P.steelDark);
+/** Kablo makarası. yaw: y dönüşü (derece), raised: döşeme sehpasında, scale: büyüklük, lagged: kalasla kapatılmış. */
+export function buildDrum(b: Builder, position: V3, yaw: number, raised = false, scale = 1, lagged = false) {
+  b.place(
+    position,
+    yaw,
+    () => {
+      const y = raised ? 1.4 : 1.05;
+      for (const z of [-0.58, 0.58]) b.cylinder(1.05, 0.1, [0, y, z], P.wood, { rotation: [90, 0, 0], segments: 14 });
+      if (lagged) {
+        // Kalaslar: makaranın çevresinde, aralarında koyu derz.
+        b.cylinder(0.97, 1.06, [0, y, 0], P.wood, { rotation: [90, 0, 0], segments: 14 });
+        for (let index = 0; index < 14; index++) {
+          const angle = (index / 14) * Math.PI * 2;
+          b.box([0.04, 0.04, 1.07], [Math.cos(angle) * 0.975, y + Math.sin(angle) * 0.975, 0], P.woodDark);
+        }
+      } else {
+        b.cylinder(0.88, 1.06, [0, y, 0], P.cable, { rotation: [90, 0, 0], segments: 14 });
       }
-      b.rod([0, y, -1], [0, y, 1], 0.05, P.galvanized);
-    }
-    b.shadowBox([2.1, y + 1.05, 1.3], [0, (y + 1.05) / 2, 0]);
-  });
+      b.cylinder(0.16, 1.3, [0, y, 0], P.steelDark, { rotation: [90, 0, 0], segments: 8 });
+      if (raised) {
+        for (const z of [-0.8, 0.8]) {
+          b.beam([-0.7, 0, z], [0, y, z], 0.1, P.steelDark);
+          b.beam([0.7, 0, z], [0, y, z], 0.1, P.steelDark);
+        }
+        b.rod([0, y, -1], [0, y, 1], 0.05, P.galvanized);
+      }
+      b.shadowBox([2.1, y + 1.05, 1.3], [0, (y + 1.05) / 2, 0]);
+    },
+    scale,
+  );
 }
 
 /** Trafik konisi. */
@@ -662,12 +667,12 @@ export function buildPile(b: Builder, position: V3, radius: number, height: numb
 
 /** Çelik profil ve boru istifleri. */
 export function buildStacks(b: Builder) {
-  b.place([8.5, 0, -22.5], 8, () => {
+  b.place([2, 0, -40], 8, () => {
     for (const x of [-2.6, 0, 2.6]) b.box([0.3, 0.2, 2.4], [x, 0.1, 0], P.wood);
     for (let layer = 0; layer < 2; layer++) for (let index = 0; index < 4; index++) b.box([7, 0.34, 0.3], [0, 0.37 + layer * 0.36, -0.75 + index * 0.5], '#4d5a66');
     b.shadowBox([7, 0.9, 2.4], [0, 0.45, 0]);
   });
-  b.place([31.5, 0, -6], -15, () => {
+  b.place([50, 0, -33], -15, () => {
     const rows = [3, 2, 1];
     rows.forEach((count, layer) => {
       for (let index = 0; index < count; index++) {

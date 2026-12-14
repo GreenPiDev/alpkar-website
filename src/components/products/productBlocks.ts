@@ -9,3 +9,8 @@ export type ProductBlock = { hidden?: boolean } & (
   | { type: 'image'; src: string; alt: string; align: 'left' | 'right' | 'none' }
   | { type: 'divider' }
 );
+
+/** Çeviri kaynağından okunan sayfa gövdesi: gizli bloklar çıkarılır. */
+export function readBlocks(value: unknown): ProductBlock[] {
+  return Array.isArray(value) ? (value as ProductBlock[]).filter((block) => !block.hidden) : [];
+}

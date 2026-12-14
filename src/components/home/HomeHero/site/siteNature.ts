@@ -37,7 +37,7 @@ function fenceDistance(x: number, z: number) {
 function treeBlocked(x: number, z: number) {
   if (z > LAYOUT.fence.z1 - 2) return true;
   const [tx, , tz] = LAYOUT.turbine;
-  if (Math.hypot(x - tx, z - tz) < 16) return true;
+  if (Math.hypot(x - tx, z - tz) < 18) return true;
   if (lineDistance(x, z) < 14) return true;
   return false;
 }
@@ -124,19 +124,19 @@ export function buildNature(b: Builder) {
   const rand = random(11);
 
   // Korular: çevrede küme merkezleri, her kümede birkaç ağaç. Uzaktakiler daha büyük ve sık.
-  const groves = 22;
+  const groves = 28;
   for (let grove = 0; grove < groves; grove++) {
     const angle = (grove / groves) * Math.PI * 2 + rand() * 0.3;
-    const distance = 70 + rand() * 90;
+    const distance = 100 + rand() * 100;
     const cx = Math.cos(angle) * distance * 1.1;
-    const cz = Math.sin(angle) * distance - 10;
+    const cz = Math.sin(angle) * distance - 14;
     const count = 3 + Math.floor(rand() * 6);
     const coniferous = rand() > 0.45;
     for (let tree = 0; tree < count; tree++) {
       const x = cx + (rand() - 0.5) * 22;
       const z = cz + (rand() - 0.5) * 16;
       if (fenceDistance(x, z) < 6 || treeBlocked(x, z)) continue;
-      const height = 7 + rand() * 6 + Math.max(0, fenceDistance(x, z) - 30) * 0.04;
+      const height = 8 + rand() * 7 + Math.max(0, fenceDistance(x, z) - 30) * 0.04;
       if (coniferous || rand() > 0.75) conifer(b, x, z, height, rand);
       else broadleaf(b, x, z, height * 0.85, rand);
       if (fenceDistance(x, z) < 70) b.shadowBox([height * 0.5, height, height * 0.5], [x, height / 2, z], 0.5, 0.3);
@@ -157,7 +157,7 @@ export function buildNature(b: Builder) {
     d -= x1 - x0;
     return [x0, z1 - d, -1, 0];
   };
-  for (let index = 0; index < 120; index++) {
+  for (let index = 0; index < 200; index++) {
     const [fx, fz, nx, nz] = pointOnFence(rand());
     if (nz === 1 && fx > gate[0] - 3 && fx < gate[1] + 3) continue;
     const out = rand() * rand() * 9 + 0.6;
@@ -168,15 +168,15 @@ export function buildNature(b: Builder) {
     else tuft(b, x, z, 0.5 + rand() * 0.4, rand);
   }
   // Çitin içinde, dibinde ot öbekleri (biçilmemiş şerit).
-  for (let index = 0; index < 60; index++) {
+  for (let index = 0; index < 100; index++) {
     const [fx, fz, nx, nz] = pointOnFence(rand());
     if (nz === 1 && fx > gate[0] - 3 && fx < gate[1] + 3) continue;
     tuft(b, fx - nx * (0.4 + rand() * 1.2), fz - nz * (0.4 + rand() * 1.2), 0.35 + rand() * 0.3, rand);
   }
   // Önde, kamerayla çit arasında yalnızca alçak bitkiler.
-  for (let index = 0; index < 50; index++) {
-    const x = -60 + rand() * 120;
-    const z = z1 + 3 + rand() * 30;
+  for (let index = 0; index < 80; index++) {
+    const x = -95 + rand() * 190;
+    const z = z1 + 3 + rand() * 34;
     if (Math.abs(x - (gate[0] + gate[1]) / 2) < 8) continue;
     if (rand() > 0.5) bush(b, x, z, 0.8 + rand() * 1.2, rand);
     else tuft(b, x, z, 0.5 + rand() * 0.4, rand);
@@ -184,14 +184,16 @@ export function buildNature(b: Builder) {
 
   // Taşlar: yığınların, kanalın ve çitin çevresinde birkaç küme.
   const rockSpots: [number, number, number][] = [
-    [-24, -22, 4],
-    [-18.5, -25, 3],
-    [-9, 15.5, 3],
-    [4, 13, 2.5],
-    [33, -26, 4],
-    [-35, 20, 4],
-    [34, 22, 3],
-    [-30, -27, 3],
+    [-50, -38, 4],
+    [-46, -6, 3],
+    [-20, 16, 3],
+    [-1, 12, 2.5],
+    [46, -30, 4],
+    [-60, 26, 4],
+    [58, 30, 3],
+    [-60, -40, 3],
+    [10, -40, 3],
+    [38, 28, 3],
   ];
   for (const [cx, cz, spread] of rockSpots) {
     const count = 3 + Math.floor(rand() * 4);
@@ -200,9 +202,9 @@ export function buildNature(b: Builder) {
     }
   }
   // Çevrede daha iri kayalar.
-  for (let index = 0; index < 26; index++) {
+  for (let index = 0; index < 36; index++) {
     const angle = rand() * Math.PI * 2;
-    const distance = 50 + rand() * 60;
+    const distance = 75 + rand() * 70;
     const x = Math.cos(angle) * distance;
     const z = Math.sin(angle) * distance * 0.8 - 6;
     if (fenceDistance(x, z) < 4) continue;

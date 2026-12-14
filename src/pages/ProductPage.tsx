@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { PageHero } from '../components/layout/PageHero/PageHero';
-import type { ProductBlock } from '../components/products/productBlocks';
+import { readBlocks } from '../components/products/productBlocks';
 import { ProductIntro } from '../components/products/ProductIntro';
 import { buildProductLayout, getFigureNumbers, toPlainText } from '../components/products/productLayout';
 import { ProductOutro } from '../components/products/ProductOutro';
@@ -16,11 +16,6 @@ import styles from './ProductPage.module.css';
 
 // Bu sayıdan az bölümü olan sayfada bölüm rayı gereksizdir.
 const RAIL_MIN_SECTIONS = 3;
-
-/** Sayfa gövdesi: gizli bloklar çıkarılır. */
-function readBlocks(value: unknown): ProductBlock[] {
-  return Array.isArray(value) ? (value as ProductBlock[]).filter((block) => !block.hidden) : [];
-}
 
 type ProductViewProps = {
   group: ProductGroup;

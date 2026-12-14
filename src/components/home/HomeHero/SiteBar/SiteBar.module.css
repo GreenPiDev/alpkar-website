@@ -1,0 +1,171 @@
+/*
+ * Ürün gruplarının butonları: sahnenin alt kenarında tek satır, sağa yaslı. Altta koyulaşan bant yazıyı okunaklı
+ * tutar. Bant ve satırın boş kısmı sahneyi örtmez (altındaki gruplar fareyle seçilebilir), yalnızca butonlar tıklanır.
+ */
+.root {
+  --bar-gap: clamp(0.25rem, 0.35vw, 0.625rem);
+
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-lg) calc(var(--space-md) + env(safe-area-inset-bottom));
+  padding-inline: calc(var(--gutter) + env(safe-area-inset-left)) calc(var(--gutter) + env(safe-area-inset-right));
+  pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-carbon) 72%, transparent) 0%, transparent 100%);
+}
+
+.list {
+  display: flex;
+  flex: 1 1 auto;
+  /* safe: satır sığmazsa sağa yaslama soldaki butonları ekran dışına itmez, satır kayar. */
+  justify-content: safe flex-end;
+  gap: var(--bar-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  white-space: nowrap;
+  list-style: none;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.list > li,
+.group > li {
+  flex: none;
+}
+
+/* Köşesiz ince çerçeve; seçili ve turun vurguladığı buton vurgu renginde. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  padding-inline: clamp(0.5rem, 0.65vw, 1rem);
+  font-size: var(--text-site-bar);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.82);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--color-carbon) 40%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.26);
+  border-radius: 0;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button[aria-expanded='true'],
+.button[data-tour='true'] {
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  border-color: var(--color-accent);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    color: var(--color-white);
+    border-color: var(--color-accent);
+  }
+}
+
+/* Dar ekranda satır kayar: soldan başlar, kenarlar soluklaşır, parmakla sürüklenebilir. */
+@media (max-width: 63.98rem) {
+  .list {
+    justify-content: flex-start;
+    padding-inline: var(--space-sm);
+    pointer-events: auto;
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--space-md), #000 calc(100% - var(--space-md)), transparent 100%);
+  }
+}
+
+/*
+ * Geniş ekranda tek satır (kullanıcı isteği, 14 Aralık 2026): kısa adlar ve ekranla küçülen yazı, boşluklar sayesinde
+ * 1280 px'e kadar sığar (Geist ölçümüyle TR 1280'de ≈1150 / 1160, 1440'ta ≈1230 / 1320 px). Daha dar pencerede
+ * satır sağa yaslı kırılır. Sol altta hızlı
+ * iletişim düğmeleri durduğu için (QuickActions) şerit onların sağından başlar.
+ */
+@media (min-width: 64rem) {
+  .root {
+    padding-inline-start: calc(var(--space-md) + 3.25rem + var(--space-sm));
+  }
+
+  .list {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    overflow: visible;
+  }
+}
+
+/* Tablet ve telefon: hızlı iletişim düğmeleri bölüm şeridi payı kadar yukarıda; şerit onların altında kalsın diye
+   alt payı daralır. */
+@media (max-width: 63.98rem) {
+  .root {
+    padding-block-end: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Telefon: bant sağ kenara kadar uzanır, iki ucu soluklaşır. */
+@media (max-width: 599.98px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+
+  .list {
+    margin-inline-end: calc(-1 * (var(--gutter) + env(safe-area-inset-right)));
+    padding-inline: 0 var(--gutter);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--space-lg)), transparent 100%);
+  }
+}
+
+/* Telefonda bant: iki kopya yan yana, GSAP iz öğesini sola kaydırır. Kopyaların sonundaki boşluk dikişte de aynı aralığı verir. */
+.marquee {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin-inline-end: calc(-1 * (var(--gutter) + env(safe-area-inset-right)));
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: pan-y;
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--space-md), #000 calc(100% - var(--space-md)), transparent 100%);
+}
+
+.track {
+  display: flex;
+  inline-size: max-content;
+  will-change: transform;
+}
+
+.group {
+  display: flex;
+  gap: var(--bar-gap);
+  margin: 0;
+  padding: 0 var(--bar-gap) 0 0;
+  white-space: nowrap;
+  list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+@media print {
+  .root {
+    display: none;
+  }
+}
