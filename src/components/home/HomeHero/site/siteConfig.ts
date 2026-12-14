@@ -267,6 +267,12 @@ export const LAYOUT = {
   bladeTruck: [28, 0, -38] as Vec3,
 } as const;
 
+/**
+ * Çitin dışında şantiyeyi dolaşan toprak yol (kullanıcı isteği, 14 Aralık 2026: "yaşayan bir ortam"): çitten bu
+ * uzaklıkta (m), köşeleri yuvarlatılmış kapalı halka; genişliği. Üstünde arazi araçları gezer (`siteVehicles.ts`).
+ */
+export const PERIMETER_ROAD = { margin: 11, radius: 10, width: 6 };
+
 /** Vincin kancasındaki prefabrik köşkün tabanı, kanca pivotunun altında (m). */
 export const KIOSK_LOAD_DROP = 5.8;
 

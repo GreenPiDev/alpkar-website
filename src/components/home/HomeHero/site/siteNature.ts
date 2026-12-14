@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Builder, type Paint, type V3, vec } from './siteBuilder';
 import { LAYOUT, NATURE } from './siteConfig';
-import { lineDistance, terrainHeight } from './siteGround';
+import { lineDistance, perimeterRoadDistance, terrainHeight } from './siteGround';
 
 /**
  * Doğa: şantiyenin çevresindeki korular, çalılar, ot öbekleri ve içerideki dağınık taşlar. Hepsi gürültüyle
@@ -39,7 +39,13 @@ function treeBlocked(x: number, z: number) {
   const [tx, , tz] = LAYOUT.turbine;
   if (Math.hypot(x - tx, z - tz) < 18) return true;
   if (lineDistance(x, z) < 14) return true;
+  if (perimeterRoadDistance(x, z) < 7) return true;
   return false;
+}
+
+/** Çevre yolunun üstüne alçak bitki ve taş da konmaz (yol kenarında biraz pay). */
+function onRoad(x: number, z: number) {
+  return perimeterRoadDistance(x, z) < 4.5;
 }
 
 function conifer(b: Builder, x: number, z: number, height: number, rand: Rand) {
@@ -164,6 +170,7 @@ export function buildNature(b: Builder) {
     const along = (rand() - 0.5) * 2;
     const x = fx + nx * out + nz * along;
     const z = fz + nz * out + nx * along;
+    if (onRoad(x, z)) continue;
     if (rand() > 0.55) bush(b, x, z, 0.7 + rand() * 0.9, rand);
     else tuft(b, x, z, 0.5 + rand() * 0.4, rand);
   }
@@ -177,7 +184,7 @@ export function buildNature(b: Builder) {
   for (let index = 0; index < 80; index++) {
     const x = -95 + rand() * 190;
     const z = z1 + 3 + rand() * 34;
-    if (Math.abs(x - (gate[0] + gate[1]) / 2) < 8) continue;
+    if (Math.abs(x - (gate[0] + gate[1]) / 2) < 8 || onRoad(x, z)) continue;
     if (rand() > 0.5) bush(b, x, z, 0.8 + rand() * 1.2, rand);
     else tuft(b, x, z, 0.5 + rand() * 0.4, rand);
   }
@@ -207,7 +214,7 @@ export function buildNature(b: Builder) {
     const distance = 75 + rand() * 70;
     const x = Math.cos(angle) * distance;
     const z = Math.sin(angle) * distance * 0.8 - 6;
-    if (fenceDistance(x, z) < 4) continue;
+    if (fenceDistance(x, z) < 4 || onRoad(x, z)) continue;
     rock(b, [x, 0, z], 0.5 + rand() * 1.3, rand);
   }
 }

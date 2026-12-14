@@ -64,6 +64,8 @@ import {
   focusBox,
 } from './siteProducts';
 import { applySurfaceDetail } from './siteSurface';
+import { createVehicles } from './siteVehicles';
+import { createWalkers } from './siteWalkers';
 
 /**
  * Şantiye sahnesinin kurulumu ve canlı kısmı. Kurulum ağırdır (model + ışık pişirme), ana iş parçacığını uzun süre
@@ -255,7 +257,7 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     [-3, 3.5],
     [-7.6, 9.8],
     [-12.4, 13.6],
-    [-1.2, 6.6],
+    [-3.4, 8.2],
     [-6.2, 26],
     [1.2, 26],
     [20.6, -9.4],
@@ -563,6 +565,15 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   const sparks = track(new Sparks(weldOrigin));
   scene.add(sparks.points);
 
+  // Yürüyen işçiler.
+  const walkers = createWalkers(baker);
+  track(walkers);
+  scene.add(walkers.group);
+  // Çevre yolunda arazi araçları.
+  const vehicles = createVehicles(baker, glowMaterial);
+  track(vehicles);
+  scene.add(vehicles.group);
+
   scene.updateMatrixWorld(true);
 
   // --- Canlı kısım ---------------------------------------------------------------------------------------------
@@ -747,7 +758,10 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     glowUniforms.uWeld.value += (weldTarget - glowUniforms.uWeld.value) * Math.min(1, delta * 20);
     sparks.update(delta, ambientMotion && weld.on);
 
-    return updateHighlight(delta);
+    const highlightMoving = updateHighlight(delta);
+    walkers.update(delta, ambientMotion, highlight.scene);
+    vehicles.update(time, delta, ambientMotion, highlight.scene);
+    return highlightMoving;
   };
 
   return {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { noise3 } from './siteBuilder';
-import { GROUND_COLORS as G, LAYOUT, TERRAIN } from './siteConfig';
+import { GROUND_COLORS as G, LAYOUT, PERIMETER_ROAD, TERRAIN } from './siteConfig';
 import { type Baker, type GroundFrame, LIGHTMAP_SCALE } from './siteLighting';
 import { applyGroundDetail } from './siteSurface';
 
@@ -55,6 +55,42 @@ export function terrainHeight(x: number, z: number) {
   // Üç katlı gürültü; karesi alınınca tepeler ayrışır, aralarında düzlükler kalır.
   const n = noise3(u, 0.5, v) * 0.6 + noise3(u * 2.3 + 4, 1.5, v * 2.3) * 0.28 + noise3(u * 5.1, 2.5, v * 5.1 - 3) * 0.12;
   return smoothstep(0, rise, outside) * smoothstep(corridor * 0.4, corridor, line) * n * n * (height.base + outside * height.perMeter) * 2.2;
+}
+
+/** Çevre yolunun dikdörtgeni: merkez, yarı ölçüler ve köşe yarıçapı (çitin `margin` kadar dışı). */
+function perimeterFrame() {
+  const { x0, x1, z0, z1 } = LAYOUT.fence;
+  const { margin, radius } = PERIMETER_ROAD;
+  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2 + margin, hz: (z1 - z0) / 2 + margin, radius };
+}
+
+/** Bir noktanın çevre yolunun orta çizgisine yatay uzaklığı (yuvarlatılmış dikdörtgen). Ağaçlar ve kayalar yoldan kaçar. */
+export function perimeterRoadDistance(x: number, z: number) {
+  const { cx, cz, hx, hz, radius } = perimeterFrame();
+  const qx = Math.abs(x - cx) - (hx - radius);
+  const qz = Math.abs(z - cz) - (hz - radius);
+  const outside = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - radius;
+  return Math.abs(outside);
+}
+
+/** Çevre yolunun orta çizgisi: saat yönünün tersine kapalı halka (ilk nokta sonda tekrarlanmaz). */
+export function perimeterRoadPoints(): [number, number][] {
+  const { cx, cz, hx, hz, radius } = perimeterFrame();
+  const points: [number, number][] = [];
+  const corners = [
+    [cx + hx - radius, cz + hz - radius, 0],
+    [cx + hx - radius, cz - hz + radius, -Math.PI / 2],
+    [cx - hx + radius, cz - hz + radius, -Math.PI],
+    [cx - hx + radius, cz + hz - radius, -Math.PI * 1.5],
+  ] as const;
+  const steps = 8;
+  for (const [x, z, start] of corners) {
+    for (let step = 0; step <= steps; step++) {
+      const angle = start + Math.PI / 2 - (step / steps) * (Math.PI / 2);
+      points.push([x + Math.cos(angle) * radius, z + Math.sin(angle) * radius]);
+    }
+  }
+  return points;
 }
 
 /** Tekrarlanabilir rastgele sayı (her açılışta aynı zemin). */
@@ -198,6 +234,29 @@ export function paintGround(frame: GroundFrame) {
     [38, 19.5],
     [44, 12],
   ];
+  // Çitin dışında toprak çevre yolu (kapalı halka) ve üstünde tekerlek izleri.
+  const perimeter = perimeterRoadPoints();
+  const loop = [...perimeter, perimeter[0]];
+  stroke(loop, PERIMETER_ROAD.width, G.track, 3);
+  context.globalAlpha = 0.45;
+  for (const offset of [-1.6, -1.1, 1.1, 1.6]) {
+    context.strokeStyle = G.earthDark;
+    context.lineWidth = px(0.3);
+    context.beginPath();
+    loop.forEach(([lx, lz], index) => {
+      const next = loop[(index + 1) % loop.length];
+      const previous = loop[(index - 1 + loop.length) % loop.length];
+      const dx = next[0] - previous[0];
+      const dz = next[1] - previous[1];
+      const length = Math.hypot(dx, dz) || 1;
+      const ox = (-dz / length) * offset;
+      const oz = (dx / length) * offset;
+      if (index === 0) context.moveTo(x(lx + ox), z(lz + oz));
+      else context.lineTo(x(lx + ox), z(lz + oz));
+    });
+    context.stroke();
+  }
+  context.globalAlpha = 1;
   stroke(haulRoad, 6.5, G.track, 2.5);
   stroke(craneRoad, 6, G.track, 2.5);
   stroke(yardRoad, 5.5, G.track, 2.5);
