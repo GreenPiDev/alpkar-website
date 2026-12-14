@@ -32,7 +32,7 @@ export function RotateHint({ onDone }: RotateHintProps) {
 
   useScrollLock(true);
 
-  // Zemin hemen belirir (perdeyle gelindiyse kapılar onun üstünde açılır), içerik perde kalkınca sırayla yükselir.
+  // Zemin hemen belirir, içerik ardından sırayla yükselir.
   // Ardından ikondaki telefon tekrar tekrar yan çevrilir.
   useGSAP(
     () => {

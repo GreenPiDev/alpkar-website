@@ -7,7 +7,7 @@ import { SmoothScrollProvider } from '../../providers/SmoothScrollProvider';
 import { CustomCursor } from '../ui/CustomCursor/CustomCursor';
 import { Footer } from './Footer/Footer';
 import { Header } from './Header/Header';
-import { PageTransition } from './PageTransition/PageTransition';
+import { QuickActions } from './QuickActions/QuickActions';
 import styles from './RootLayout.module.css';
 
 export function RootLayout() {
@@ -36,8 +36,8 @@ export function RootLayout() {
       </main>
       {/* Her sayfada ve dil değişiminde baştan kurulur: giriş hareketi yeni sayfanın sonunda yeniden oynar. */}
       <Footer key={pathname} />
+      <QuickActions />
       <CustomCursor />
-      <PageTransition />
     </SmoothScrollProvider>
   );
 }

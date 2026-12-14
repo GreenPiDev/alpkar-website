@@ -1,20 +1,24 @@
 {
   "pages": {
     "about": {
-      "lead": "ALPKAR ENERJİ is an engineering and industrial company delivering <strong>high-quality, reliable and innovative</strong> solutions in the energy and electrical sector.",
-      "text": "We operate across a broad range of activities, including the manufacture of electrical materials, the installation of energy systems and maintenance services.",
+      "lead": "ALPKAR ENERJİ is a <strong>dynamic and innovative</strong> company with deep-rooted experience in the energy sector.",
+      "text": "It acts as distributor for leading global and national companies with broad, high-quality product ranges in the world energy sector, and continues to collaborate on large-scale projects.",
       "story": {
-        "title": "Foundation and Growth",
-        "statement": "ALPKAR ENERJİ was founded <strong>to make a difference</strong> in the energy sector through innovative approaches and engineering solutions.",
-        "text": "Over the years, its commitment to quality service and customer satisfaction has made it a trusted name in the sector. Keeping pace with ever-evolving technology, our company delivers projects that improve energy efficiency and offer environmentally friendly solutions."
+        "title": "Our Approach",
+        "statement": "Our goal is to become a sustainable brand in the energy sector by offering our customers <strong>the most suitable, reliable and innovative solutions</strong> for their needs.",
+        "paragraphs": [
+          "With an expert team that draws its strength from experience in the sector, we anticipate the wishes and needs of our customers, who are at the centre of everything we do, and meet their expectations to the highest standard.",
+          "We are committed to building strong, long-term relationships with our customers, founded on reliability, partnership and creating value.",
+          "We aim to make a difference in the sector by putting quality and customer satisfaction first in our services. We also aim to increase energy efficiency and reduce environmental impact by adopting innovative technologies and methods. As ALPKAR ENERJİ, our core principle is to provide our customers with continuous and reliable solutions to their energy needs through long-term partnerships."
+        ]
       },
       "fields": {
         "title": "Our Fields of Activity",
         "text": "As ALPKAR ENERJİ, we offer a broad range of services in the electrical and energy sector.",
         "items": [
           {
-            "title": "Electrical Material Manufacturing and Supply",
-            "text": "Manufacture and sale of materials critical to energy transmission and distribution, such as electrical panels, cables, transformer systems and medium-voltage cells."
+            "title": "Electrical Material Supply and Distribution",
+            "text": "Supply and sale, as a distributor for leading manufacturers, of materials critical to energy transmission and distribution, such as transformers, medium-voltage cells, cables and panels."
           },
           {
             "title": "Energy Generation and Distribution Solutions",
@@ -43,7 +47,7 @@
           },
           {
             "title": "High Quality Standards",
-            "text": "From production to installation, we deliver solutions that meet international quality standards at every stage."
+            "text": "From supply to installation, we deliver solutions that meet international quality standards at every stage."
           },
           {
             "title": "Technology and Innovation",
@@ -77,7 +81,7 @@
           "items": [
             "To reduce our carbon footprint <strong>by making effective use of renewable energy sources</strong>",
             "To develop next-generation energy technologies <strong>by investing in R&D</strong>",
-            "To become a competitive company in the global market <strong>by producing and serving to international standards</strong>",
+            "To become a competitive company in the global market <strong>by providing products and services to international standards</strong>",
             "To improve energy efficiency <strong>through environmentally and socially conscious projects</strong>",
             "To achieve sustainable growth with our business partners <strong>by creating customer-focused solutions</strong>"
           ]
@@ -98,8 +102,8 @@
         },
         {
           "name": "Quality",
-          "motto": "From production to installation, from the field to testing, we put quality first at every stage.",
-          "text": "As ALPKAR ENERJİ, we base our products and services on high quality standards and design long-lasting, efficient and safe energy systems. Thanks to our production processes that comply with international standards, our carefully selected materials and our detailed quality control procedures, we provide our customers with energy solutions that deliver the highest performance."
+          "motto": "From supply to installation, from the field to testing, we put quality first at every stage.",
+          "text": "As ALPKAR ENERJİ, we base our products and services on high quality standards and design long-lasting, efficient and safe energy systems. Thanks to products manufactured to international standards, our carefully selected materials and our detailed quality control procedures, we provide our customers with energy solutions that deliver the highest performance."
         },
         {
           "name": "Innovation",
@@ -114,7 +118,7 @@
         {
           "name": "Sustainability",
           "motto": "We invest in the future with our environmentally friendly energy solutions.",
-          "text": "We work for a sustainable world with renewable energy systems that reduce the carbon footprint, solutions that deliver energy efficiency and environmentally friendly production processes. As ALPKAR ENERJİ, we act with not only today but also future generations in mind."
+          "text": "We work for a sustainable world with renewable energy systems that reduce the carbon footprint, solutions that deliver energy efficiency and environmentally conscious product choices. As ALPKAR ENERJİ, we act with not only today but also future generations in mind."
         },
         {
           "name": "Teamwork",

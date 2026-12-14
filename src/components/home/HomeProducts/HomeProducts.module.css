@@ -134,18 +134,20 @@
   inline-size: var(--home-preview-width);
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  padding: var(--space-md);
   pointer-events: none;
   visibility: hidden;
-  background: var(--color-black);
+  background: var(--plate-bg);
 }
 
+/* Üretici ürün görselleri beyaz levhada kırpılmadan sığar (ürün sayfalarındaki levhayla aynı dil). */
 .previewImage {
   grid-area: 1 / 1;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
+  min-block-size: 0;
+  object-fit: contain;
   opacity: 0;
-  filter: saturate(0.82) contrast(1.04);
 }
 
 @media (hover: hover) and (pointer: fine) {

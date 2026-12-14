@@ -23,19 +23,6 @@ export const MOTION = {
   base: 0.45,
   slow: 0.8,
   stagger: 0.05,
-  // Sayfa geçişi ("Akım"): hattın çekilmesi, yarıların kapanıp açılması ve sayfa adı harfleri.
-  curtainLine: 0.3,
-  curtain: 0.6,
-  curtainLabel: 0.5,
-  curtainLabelDelay: 0.1,
-  curtainLabelStagger: 0.03,
-  // Ortadaki harften en dıştakine kadar geçen gecikmenin tavanı: uzun sayfa adlarında harf aralığı sıklaşır, perde uzamaz.
-  curtainLabelSpread: 0.15,
-  curtainHold: 0.15,
-  // Yarılar, son harf maskesinden çıkmadan bu kadar önce ayrılmaya başlar (eğrinin yavaş başlangıcı payı).
-  curtainOpenOverlap: 0.1,
-  // Yarılar ayrılmaya başladıktan sonra yeni sayfanın giriş animasyonu bu kadar bekler.
-  curtainReveal: 0.25,
   // Ürün dizininde önizleme görselinin fareyi izleme gecikmesi.
   previewFollow: 0.6,
   // Header'ın sayfa tepesindeki ve kaydırılmış düzeni arasındaki geçiş.

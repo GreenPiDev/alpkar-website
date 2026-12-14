@@ -20,18 +20,18 @@ function formatNumber(number: number) {
 }
 
 /**
- * Ürün görseli: her yerde bulunduğu bloğu kırpılarak kaplar ve tıklanınca tam ekran açılır.
- * Ürün görselleri ayrıca standartlaştırılacak (ölçek ve oran), kaplama düzeni buna göre kuruldu.
+ * Ürün görseli: tıklanınca tam ekran açılır. Üretici görseli (`cutout`) beyaz levhada kırpılmadan sığar,
+ * ortam fotoğrafı (`scene`) bulunduğu bloğu kırpılarak kaplar.
  */
 export function ProductPlate({ src, number, product, variant, className = '' }: ProductPlateProps) {
   const { t } = useTranslation('productPage');
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const meta = PRODUCT_IMAGES[src];
   const alt = t('figure.alt', { product, number: formatNumber(number) });
-  const sceneClass = meta?.kind === 'scene' ? styles.scene : '';
+  const kindClass = meta ? styles[meta.kind] : '';
 
   return (
-    <figure className={`${styles.plate} ${styles[variant]} ${sceneClass} ${className}`} data-plate>
+    <figure className={`${styles.plate} ${styles[variant]} ${kindClass} ${className}`} data-plate>
       <div className={styles.stage}>
         {/* Erişilebilir ad düğmede, görselin kendi `alt`ı boştur. */}
         <button

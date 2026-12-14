@@ -4,7 +4,12 @@ import type { NavMenuEntry } from './navigation';
 /**
  * Ürün kataloğunun dilden bağımsız yapısı. Slug'lar her iki dilde de İngilizcedir.
  * Etiketler `labelKey` çevirisinden, sayfa gövdesi `products` çeviri dosyasından gelir (anahtar: `key`).
- * Görseller `public/products/` altındadır. Kaynak: https://alpkarenerji.com.tr/ (2026-12-08 tarihinde alındı).
+ * Görseller `public/products/` altındadır. Ürün gamı firmanın kararıyla katalogdaki ürünler ve panolardır
+ * (Alpkar Katalog 2.pdf, Aralık 2026). Eski siteden gelen, katalogda olmayan ürünler (iletkenler, akım ve gerilim
+ * transformatörleri, topraklama) ve tek alt ürünü kalan Güvenlik & Koruma grubu silinmedi, `hidden` ile gizlendi: firma
+ * isterse işaret kaldırılınca geri gelir.
+ * Gizli ürün menüde, ana sayfada, ürün dizisinde görünmez ve adresi açılmaz; metinleri çeviri dosyalarında durur.
+ * Grup kapağı alt ürünlerinden birinin görseli olabilir; görseli olmayan üründe kapak null'dır (saha fotoğrafı kullanılmaz).
  *
  * Adresler: `/products/:slug` ve alt ürünü olanlarda `/products/:slug/:childSlug`.
  * `/products` adresinin kendisi bir sayfa değildir, yalnızca ürün adreslerinin kökü olarak kullanılır.
@@ -15,15 +20,18 @@ export type ProductChild = {
   key: string;
   slug: string;
   labelKey: ParseKeys;
-  /** Kaynak sitede görseli olmayan ürünlerde null. */
+  /** Üretici görseli olmayan ürünlerde null. */
   cover: string | null;
+  /** Gizli ürün: sitede hiçbir yerde görünmez, verisi saklanır. */
+  hidden?: boolean;
 };
 
 export type ProductGroup = ProductChild & {
   children: readonly ProductChild[];
 };
 
-export const PRODUCT_GROUPS: readonly ProductGroup[] = [
+/** Gizliler dahil tüm ürünler. Site yalnızca `PRODUCT_GROUPS` kullanır. */
+const ALL_PRODUCT_GROUPS: readonly ProductGroup[] = [
   {
     key: 'transformers',
     slug: 'transformers',
@@ -32,23 +40,26 @@ export const PRODUCT_GROUPS: readonly ProductGroup[] = [
     children: [
       { key: 'distributionTransformers', slug: 'distribution-transformers', labelKey: 'nav.productsMenu.items.distributionTransformers', cover: '/products/transformers/distribution-transformers/cover.webp' },
       { key: 'castResinTransformers', slug: 'cast-resin-dry-type-transformers', labelKey: 'nav.productsMenu.items.castResinTransformers', cover: '/products/transformers/cast-resin-dry-type-transformers/cover.webp' },
+      { key: 'hermeticTransformers', slug: 'hermetic-transformers', labelKey: 'nav.productsMenu.items.hermeticTransformers', cover: '/products/transformers/hermetic-transformers/cover.webp' },
+      { key: 'conservatorTransformers', slug: 'conservator-transformers', labelKey: 'nav.productsMenu.items.conservatorTransformers', cover: '/products/transformers/conservator-transformers/cover.webp' },
     ],
   },
   {
     key: 'modularCells',
     slug: 'modular-cells',
     labelKey: 'nav.productsMenu.groups.modularCells',
-    cover: '/products/modular-cells/cover.webp',
+    cover: '/products/modular-cells/air-insulated-modular-cells/cover.webp',
     children: [
-      { key: 'gasInsulatedCells', slug: 'gas-insulated-modular-cells', labelKey: 'nav.productsMenu.items.gasInsulatedCells', cover: '/products/modular-cells/gas-insulated-modular-cells/cover.webp' },
       { key: 'airInsulatedCells', slug: 'air-insulated-modular-cells', labelKey: 'nav.productsMenu.items.airInsulatedCells', cover: '/products/modular-cells/air-insulated-modular-cells/cover.webp' },
+      { key: 'gasInsulatedCells', slug: 'gas-insulated-modular-cells', labelKey: 'nav.productsMenu.items.gasInsulatedCells', cover: '/products/modular-cells/gas-insulated-modular-cells/cover.webp' },
+      { key: 'metalCladCells', slug: 'metal-clad-cells', labelKey: 'nav.productsMenu.items.metalCladCells', cover: '/products/modular-cells/metal-clad-cells/cover.webp' },
     ],
   },
   {
     key: 'kiosks',
     slug: 'kiosks',
     labelKey: 'nav.productsMenu.groups.kiosks',
-    cover: '/products/kiosks/cover.webp',
+    cover: '/products/kiosks/precast-concrete-kiosks/cover.webp',
     children: [
       { key: 'monoblockKiosks', slug: 'monoblock-concrete-kiosks', labelKey: 'nav.productsMenu.items.monoblockKiosks', cover: '/products/kiosks/monoblock-concrete-kiosks/cover.webp' },
       { key: 'precastKiosks', slug: 'precast-concrete-kiosks', labelKey: 'nav.productsMenu.items.precastKiosks', cover: '/products/kiosks/precast-concrete-kiosks/cover.webp' },
@@ -73,7 +84,7 @@ export const PRODUCT_GROUPS: readonly ProductGroup[] = [
     key: 'panels',
     slug: 'panels',
     labelKey: 'nav.productsMenu.groups.panels',
-    cover: '/products/panels/cover.webp',
+    cover: null,
     children: [],
   },
   {
@@ -83,28 +94,41 @@ export const PRODUCT_GROUPS: readonly ProductGroup[] = [
     cover: '/products/mv-equipment/cover.webp',
     children: [],
   },
+  // Katalogdaki gibi kendi başına grup. Görseller eski yapının klasöründe durur.
+  {
+    key: 'electricalSafety',
+    slug: 'electrical-safety-equipment',
+    labelKey: 'nav.productsMenu.items.electricalSafety',
+    cover: '/products/safety-and-protection/electrical-safety-equipment/cover.webp',
+    children: [],
+  },
+  // Gizli: topraklama gizlenince tek alt ürünü kalıyordu. Geri açılırsa yukarıdaki `electricalSafety` grubu gizlenmeli
+  // (aynı sayfa iki kez görünmesin).
   {
     key: 'safetyProtection',
     slug: 'safety-and-protection',
     labelKey: 'nav.productsMenu.groups.safetyProtection',
-    cover: '/products/safety-and-protection/cover.webp',
+    cover: '/products/safety-and-protection/electrical-safety-equipment/cover.webp',
+    hidden: true,
     children: [
-      { key: 'electricalSafety', slug: 'electrical-safety-equipment', labelKey: 'nav.productsMenu.items.electricalSafety', cover: null },
-      { key: 'earthingLightning', slug: 'earthing-and-lightning-protection', labelKey: 'nav.productsMenu.items.earthingLightning', cover: null },
+      { key: 'electricalSafety', slug: 'electrical-safety-equipment', labelKey: 'nav.productsMenu.items.electricalSafety', cover: '/products/safety-and-protection/electrical-safety-equipment/cover.webp' },
+      { key: 'earthingLightning', slug: 'earthing-and-lightning-protection', labelKey: 'nav.productsMenu.items.earthingLightning', cover: null, hidden: true },
     ],
   },
   {
     key: 'conductors',
     slug: 'conductors',
     labelKey: 'nav.productsMenu.groups.conductors',
-    cover: '/products/conductors/cover.webp',
+    cover: null,
+    hidden: true,
     children: [],
   },
   {
     key: 'instrumentTransformers',
     slug: 'current-and-voltage-transformers',
     labelKey: 'nav.productsMenu.groups.instrumentTransformers',
-    cover: '/products/current-and-voltage-transformers/cover.webp',
+    cover: null,
+    hidden: true,
     children: [],
   },
   {
@@ -115,6 +139,12 @@ export const PRODUCT_GROUPS: readonly ProductGroup[] = [
     children: [],
   },
 ];
+
+/** Sitede görünen ürünler: gizli gruplar ve gizli alt ürünler çıkarılmış hâli. */
+export const PRODUCT_GROUPS: readonly ProductGroup[] = ALL_PRODUCT_GROUPS.filter((group) => !group.hidden).map((group) => ({
+  ...group,
+  children: group.children.filter((child) => !child.hidden),
+}));
 
 export function getProductPath(group: ProductChild, child?: ProductChild): string {
   return child ? `${PRODUCTS_BASE_PATH}/${group.slug}/${child.slug}` : `${PRODUCTS_BASE_PATH}/${group.slug}`;
@@ -161,9 +191,3 @@ export function getNextProduct(entryKey: string): ProductEntry {
   return PRODUCT_SEQUENCE[(index + 1) % PRODUCT_SEQUENCE.length];
 }
 
-/** Dil önekinden arındırılmış bir yol ürün sayfasıysa onun menü etiketi anahtarı (sayfa geçişi perdesi için). */
-export function getProductLabelKey(route: string): ParseKeys | null {
-  const [, base, groupSlug, childSlug] = route.split('/');
-  if (`/${base}` !== PRODUCTS_BASE_PATH || !groupSlug) return null;
-  return findProduct(groupSlug, childSlug)?.entry.labelKey ?? null;
-}

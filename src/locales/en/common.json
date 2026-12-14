@@ -40,8 +40,8 @@
       "all": "All products",
       "groups": {
         "transformers": "Transformers",
-        "modularCells": "Modular Cells",
-        "kiosks": "Kiosks",
+        "modularCells": "MV Switchgear",
+        "kiosks": "MV Distribution Substations",
         "cables": "Cables",
         "cableAccessories": "Cable Accessories",
         "panels": "Panels",
@@ -54,8 +54,11 @@
       "items": {
         "distributionTransformers": "Distribution Transformers",
         "castResinTransformers": "Cast Resin Dry-Type Transformers",
-        "gasInsulatedCells": "Gas-Insulated Metal-Enclosed Modular Cells",
-        "airInsulatedCells": "Air-Insulated Metal-Enclosed Modular Cells",
+        "hermeticTransformers": "Hermetically Sealed Transformers",
+        "conservatorTransformers": "Conservator-Type Transformers",
+        "airInsulatedCells": "Air-Insulated Modular Cells",
+        "gasInsulatedCells": "Gas-Insulated Modular Cells",
+        "metalCladCells": "Metal-Clad Cells",
         "monoblockKiosks": "Monoblock Concrete Kiosks",
         "precastKiosks": "Precast Concrete Kiosks",
         "sheetMetalKiosks": "Sheet Metal Kiosks",
@@ -98,6 +101,14 @@
     "socialAction": "{{network}} account, opens in a new tab",
     "coordinates": "{{lat}}° N, {{lng}}° E",
     "copyright": "© {{year}} {{company}}. All rights reserved.",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "slogan": "High Power, <accent>Endless Energy</accent>"
+  },
+  "quickActions": {
+    "label": "Quick contact",
+    "catalog": "Catalogue (PDF, Turkish)",
+    "whatsapp": "WhatsApp",
+    "phone": "Call",
+    "newTab": "opens in a new tab"
   }
 }

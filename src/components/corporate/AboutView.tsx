@@ -17,7 +17,7 @@ import { CorporateSection } from './CorporateSection';
 import pageStyles from './CorporateView.module.css';
 
 /**
- * Hakkımızda: açılış beyanı, sayfa genişliğindeki fotoğrafın üzerinde kuruluş hikâyesi, faaliyet alanları (karşılığı olanlar hizmet sayfalarına bağlanır),
+ * Hakkımızda: açılış beyanı, sayfa genişliğindeki fotoğrafın üzerinde yaklaşımımız (katalogdaki tanıtım metni), faaliyet alanları (karşılığı olanlar hizmet sayfalarına bağlanır),
  * ve "Neden ALPKAR ENERJİ?". Vizyon ve misyon özeti (kendi sayfasıyla tekrar ediyordu) ve imzalı kapanış beyanı
  * kullanıcı kararıyla kaldırıldı (Aralık 2026).
  * Zeminler bölümden bölüme açık ve koyu arasında değişir.
@@ -53,7 +53,7 @@ export function AboutView({ content }: { content: AboutContent }) {
       </PageHero>
 
       <div ref={sequenceRef} className={pageStyles.sections}>
-        {/* Kuruluş hikâyesi sayfa genişliğindeki fotoğrafın üzerinde: beyandan firmanın sahasına geçiş. */}
+        {/* Yaklaşımımız sayfa genişliğindeki fotoğrafın üzerinde: beyandan firmanın sahasına geçiş. */}
         <CorporateSection
           surface="dark"
           title={content.story.title}
@@ -63,9 +63,13 @@ export function AboutView({ content }: { content: AboutContent }) {
           <p className={styles.storyStatement} data-rise>
             <RichText text={content.story.statement} />
           </p>
-          <p className={styles.storyText} data-rise>
-            <RichText text={content.story.text} />
-          </p>
+          <div className={styles.storyText} data-rise>
+            {content.story.paragraphs.map((paragraph) => (
+              <p key={paragraph}>
+                <RichText text={paragraph} />
+              </p>
+            ))}
+          </div>
         </CorporateSection>
 
         <CorporateSection surface="dark" title={content.fields.title} intro={content.fields.text} withRail>

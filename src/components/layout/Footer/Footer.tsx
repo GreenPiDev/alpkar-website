@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { approachPhoto, riseColumns } from '../../../animations/footer';
 import { useGSAP } from '../../../animations/gsap';
@@ -24,7 +24,7 @@ import { SocialIcon } from '../../ui/SocialIcon/SocialIcon';
 import styles from './Footer.module.css';
 
 /**
- * Her sayfanın sonu: gece trafo merkezi fotoğrafının önünde iletişim ve site dizini, en altta telif satırı,
+ * Her sayfanın sonu: gece trafo merkezi fotoğrafının önünde iletişim ve site dizini, büyük slogan satırı, en altta telif satırı,
  * koordinatlar, "Başa dön" ve sağ altta logo. Fotoğraf footer'a scroll ettikçe karanlıktan aydınlanıp izleyiciye yaklaşır.
  * Yalnızca `RootLayout` içinde durur, sayfalara eklenmez.
  */
@@ -187,6 +187,11 @@ export function Footer() {
           ))}
         </nav>
       </div>
+
+      {/* Firmanın katalogdaki imzası: logonun altındaki slogan, burada footer'ın kapanış satırı. */}
+      <p className={styles.slogan}>
+        <Trans t={t} i18nKey="footer.slogan" components={{ accent: <span className={styles.sloganAccent} /> }} />
+      </p>
 
       <div className={styles.bottom}>
         <p className={styles.copyright}>

@@ -17,8 +17,9 @@ import styles from './ProductPage.module.css';
 // Bu sayıdan az bölümü olan sayfada bölüm rayı gereksizdir.
 const RAIL_MIN_SECTIONS = 3;
 
+/** Sayfa gövdesi: gizli bloklar çıkarılır. */
 function readBlocks(value: unknown): ProductBlock[] {
-  return Array.isArray(value) ? (value as ProductBlock[]) : [];
+  return Array.isArray(value) ? (value as ProductBlock[]).filter((block) => !block.hidden) : [];
 }
 
 type ProductViewProps = {

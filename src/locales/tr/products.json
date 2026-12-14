@@ -4,11 +4,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak enerji dağıtım şebekeleri ve tesisler için transformatör çözümleri sunuyoruz. Transformatörler, elektrik enerjisinin gerilim seviyesini ihtiyaca göre yükselten veya düşüren, iletim ve dağıtımın temel bileşenleridir."
+          "text": "ALPKAR ENERJİ olarak, sektörün önde gelen üreticilerinin dağıtım transformatörlerini tedarik ediyoruz. Transformatörler, elektrik enerjisinin gerilim seviyesini ihtiyaca göre yükselten veya düşüren, iletim ve dağıtımın temel bileşenleridir."
         },
         {
           "type": "paragraph",
-          "text": "Ürün gruplarımızı aşağıdan inceleyebilir, projenize uygun çözüm için bizimle iletişime geçebilirsiniz."
+          "text": "Yağlı tip (hermetik ve genleşme depolu) ve dökme reçineli kuru tip ürün gruplarını aşağıdan inceleyebilir, projenize uygun transformatör için bizimle iletişime geçebilirsiniz."
         }
       ]
     },
@@ -16,27 +16,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>25 kVA – 5 MVA</strong> arasındaki güçlerde, <strong>üst gerilim 36 kV ve alt gerilim 400 V</strong> ve benzeri gerilim seviyelerinde <strong>dağıtım transformatörleri</strong> satışını yapmaktayız."
-        },
-        {
-          "type": "image",
-          "src": "/products/transformers/distribution-transformers/img67.webp",
-          "alt": "",
-          "align": "left"
+          "text": "ALPKAR ENERJİ olarak, <strong>25 kVA – 5 MVA</strong> arasındaki güçlerde, <strong>üst gerilim 36 kV ve alt gerilim 400 V</strong> ve benzeri gerilimlerde <strong>dağıtım transformatörleri</strong> satışını yapmaktayız."
         },
         {
           "type": "paragraph",
-          "text": "Dağıtım transformatörleri, <strong>dağıtım ve iletim şebekelerinin temel bileşenlerinden biri</strong> olup, <strong>endüstriyel tesisler, konutlar ve aydınlatma şebekeleri</strong> gibi birçok farklı alanda kullanılmaktadır. <strong>Enerji verimliliğini artıran, düşük kayıplı ve dayanıklı</strong> yapılarıyla, enerji iletiminde <strong>sürdürülebilir ve güvenilir çözümler</strong> sunar."
-        },
-        {
-          "type": "image",
-          "src": "/products/transformers/distribution-transformers/img64-1.webp",
-          "alt": "",
-          "align": "right"
+          "text": "Dağıtım transformatörleri, <strong>dağıtım ve iletim şebekelerinin temel parçasıdır</strong>. Çoğunlukla <strong>endüstriyel tesisler, konutlar, hastaneler, AVM’ler ve havalimanı projelerinde</strong> kullanılmaktadır."
         },
         {
           "type": "paragraph",
-          "text": "Ürün portföyümüzde <strong>yağlı tip ve kuru tip</strong> dağıtım transformatörleri yer almakta olup, <strong>ihtiyaca özel tasarımlar</strong> ve <strong>yüksek kalite standartları</strong> ile müşterilerimize en uygun çözümleri sunmaktayız. <strong>Güvenli, uzun ömürlü ve yüksek performanslı</strong> transformatörlerimizle enerji altyapılarınızı güçlendiriyoruz."
+          "text": "Portföyümüzde <strong>yağlı tip (hermetik ve genleşme depolu)</strong> ve <strong>dökme reçineli kuru tip</strong> dağıtım transformatörleri yer alır. Projenizin güç, gerilim ve kullanım koşullarına uygun transformatörün seçiminde yardımcı oluyor, tedarikini sağlıyoruz."
         }
       ]
     },
@@ -45,21 +33,15 @@
         {
           "type": "heading",
           "level": 3,
-          "text": "<strong>Dökme Reçineli Kuru Tip Transformatörler</strong>"
+          "text": "<strong>Dökme Reçineli Kuru Tip Dağıtım Transformatörleri</strong>"
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>dökme reçineli kuru tip transformatörlerimizi uluslararası ISO 9001 kalite standartlarına uygun olarak</strong> üretmekteyiz. <strong>Yüksek verimlilik, uzun ömür ve çevre dostu tasarım</strong> ile üretilen bu transformatörler, <strong>modern enerji altyapıları için güvenilir bir çözüm</strong> sunmaktadır."
-        },
-        {
-          "type": "image",
-          "src": "/products/transformers/cast-resin-dry-type-transformers/img78.webp",
-          "alt": "",
-          "align": "left"
+          "text": "Dökme reçineli kuru tip dağıtım transformatörleri, <strong>uluslararası ISO 9001 kalite standardına göre</strong> üretilmektedir. YG ve AG sargıları <strong>dökme epoksi reçine ile vakum altında</strong> kaplanır."
         },
         {
           "type": "paragraph",
-          "text": "<strong>250 kVA – 25 MVA</strong> güç aralığında, <strong>36 kV</strong> gerilim seviyesine kadar üretilebilen kuru tip transformatörlerimiz, <strong>hava doğal soğutmalı (AN) veya fan soğutmalı (AF) seçenekleriyle</strong> sunulmaktadır. <strong>Epoksi reçine vakum altında dökülerek izolasyon sağlanır</strong>, böylece yüksek dayanıklılık elde edilir."
+          "text": "<strong>250 kVA – 25 MVA</strong> güç aralığında, <strong>36 kV</strong> gerilim seviyesine kadar, <strong>hava doğal soğutmalı (AN) veya fan soğutmalı (AF)</strong> seçenekleriyle üretilir. Soğutma fanı kullanılarak <strong>%50’ye varan güç artışı</strong> sağlanır."
         },
         {
           "type": "heading",
@@ -70,16 +52,16 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "<strong>Nem ve kirlilikten etkilenmez</strong>: Tam izolasyon sayesinde <strong>yüksek nem oranına sahip veya ağır kirlilik içeren ortamlarda güvenle çalışır</strong>.",
-            "<strong>Yangın riski taşımaz</strong>: <strong>Dökme epoksi reçinenin yanmaz ve kendiliğinden sönebilme özelliği</strong> sayesinde <strong>yangın tehlikesine karşı yüksek güvenlik sağlar</strong>.",
-            "<strong>Sızıntı riski yoktur</strong>: Yağlı transformatörlerde olabilecek <strong>yağ sızıntısı riski bulunmaz</strong>, bu nedenle <strong>çevre dostu</strong> bir çözümdür.",
-            "<strong>Kısa devrelere karşı yüksek dayanım</strong>: <strong>Mekanik dayanıklılığı artırılmış yapısı</strong>, kısa devre gibi aşırı yük koşullarına karşı üstün performans sunar.",
-            "<strong>Düşük bakım maliyeti</strong>: <strong>Yağ değişimi veya periyodik bakım gerektirmez</strong>, böylece işletme maliyetlerini düşürerek uzun vadeli tasarruf sağlar."
+            "<strong>Yanıcı değildir</strong>: Dökme epoksi reçine <strong>kendi kendini söndürme özelliğine</strong> sahiptir.",
+            "<strong>Neme karşı dayanıklıdır</strong>: Tam izolasyon sayesinde <strong>nemli veya kirli ortamlarda güvenle çalışır</strong>.",
+            "<strong>Çevre kirliliğine sebep olmaz</strong>: Yağ içermediği için <strong>sızıntı riski bulunmaz</strong>.",
+            "<strong>Çevre dostu malzeme</strong>: İzolasyon malzemeleri <strong>halojen ve nitrojen içermez</strong>.",
+            "<strong>Düşük bakım maliyeti</strong>: <strong>Yağ değişimi gerektirmez</strong>, işletme maliyetlerini düşürür."
           ]
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>yüksek güvenlikli, dayanıklı ve verimli kuru tip transformatörlerimizle</strong>, <strong>endüstriyel tesislerden ticari binalara, hastanelerden veri merkezlerine kadar geniş bir kullanım alanında güvenilir enerji çözümleri sunuyoruz</strong>."
+          "text": "ALPKAR ENERJİ olarak, kuru tip transformatörlerin tedarikinde <strong>endüstriyel tesislerden ticari binalara, hastanelerden veri merkezlerine kadar</strong> geniş bir kullanım alanında projelerinize güvenilir çözümler sunuyoruz."
         }
       ]
     },
@@ -87,11 +69,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak orta gerilim dağıtım sistemleri için modüler hücre çözümleri sunuyoruz. Modüler hücreler; anahtarlama, ölçme ve koruma işlevlerini bir arada barındırarak enerji dağıtımının güvenli ve kontrollü yapılmasını sağlar."
+          "text": "ALPKAR ENERJİ olarak orta gerilim dağıtım sistemleri için hücre çözümleri sunuyoruz. OG hücreleri; anahtarlama, ölçme ve koruma işlevlerini bir arada barındırarak enerji dağıtımının güvenli ve kontrollü yapılmasını sağlar."
         },
         {
           "type": "paragraph",
-          "text": "Yalıtım ortamına göre ayrılan ürün gruplarımızı aşağıdan inceleyebilirsiniz."
+          "text": "Hava yalıtımlı, gaz yalıtımlı ve metal clad hücrelerden oluşan ürün gruplarını aşağıdan inceleyebilirsiniz."
         }
       ]
     },
@@ -100,17 +82,11 @@
         {
           "type": "heading",
           "level": 3,
-          "text": "<strong>Gaz Yalıtımlı Metal Mahfazalı Modüler Hücreler (36 kV SF6 Gaz Yalıtımlı Hücre - RMU)</strong>"
+          "text": "<strong>36 kV SF6 Gaz Yalıtımlı Hücre (RMU)</strong>"
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim elektrik dağıtım şebekeleri için kompakt ve modüler yapıda SF6 gaz yalıtımlı anahtarlama ve kumanda sistemleri sunmaktayız</strong>. <strong>36 kV seviyesine kadar kullanılabilen bu hücreler</strong>, yüksek güvenlik ve verimlilik sağlayarak modern enerji altyapılarında tercih edilmektedir."
-        },
-        {
-          "type": "image",
-          "src": "/products/modular-cells/gas-insulated-modular-cells/img201.webp",
-          "alt": "",
-          "align": "none"
+          "text": "Orta gerilim elektrik dağıtım şebekelerinde kullanılmak üzere tasarlanmış, <strong>kompakt ya da modüler yapıda SF6 gaz yalıtımlı anahtarlama ve kumanda düzenleridir</strong>. <strong>36 kV seviyesine kadar kullanılabilen bu hücreler</strong>, yüksek güvenlik ve verimlilik sağlar."
         },
         {
           "type": "paragraph",
@@ -126,7 +102,7 @@
         },
         {
           "type": "paragraph",
-          "text": "SF6 gaz yalıtımlı hücrelerimiz, <strong>yüksek güvenlikli ve dayanıklı trafo koruma sistemleri</strong> sunarak, elektrik dağıtım ağlarının <strong>kesintisiz ve verimli çalışmasını sağlar</strong>."
+          "text": "SF6 gaz yalıtımlı hücreler, <strong>yüksek güvenlikli ve dayanıklı trafo koruma sistemleri</strong> sunarak, elektrik dağıtım ağlarının <strong>kesintisiz ve verimli çalışmasını sağlar</strong>."
         },
         {
           "type": "heading",
@@ -182,13 +158,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim dağıtım sistemlerinde güvenilir, dayanıklı ve yüksek performanslı çözümler sunan hava yalıtımlı metal mahfazalı modüler hücreler</strong> üretmekteyiz. <strong>36 kV’a kadar olan sistemlerde kullanılan bu hücreler, TS EN 62271-200 standardına uygun olarak tasarlanmış ve akredite laboratuvarlarda tüm testlerden başarıyla geçmiştir.</strong>"
+          "text": "<strong>Hava yalıtımlı metal mahfazalı hücreler</strong>, 36 kV’a kadar olan orta gerilim dağıtım sistemlerinde kullanılmak üzere <strong>TS EN 62271-200 (IEC 62271-200)</strong> standardına göre tasarlanmış anahtarlama düzeni ve kontrol düzenleri grubudur. Standardın gerektirdiği tüm tip deneyler, <strong>yurt içi ve yurt dışındaki akredite laboratuvarlarda</strong> tamamlanmıştır."
         },
         {
-          "type": "image",
-          "src": "/products/modular-cells/air-insulated-modular-cells/img197.webp",
-          "alt": "",
-          "align": "left"
+          "type": "paragraph",
+          "text": "OG dağıtım sistemleri için ihtiyaç duyulan fonksiyonel özelliklere sahip, farklı tiplerde hücre tasarımları mevcuttur."
         },
         {
           "type": "heading",
@@ -240,12 +214,6 @@
           "text": "<strong>Akım ve Gerilim Trafoları</strong>"
         },
         {
-          "type": "image",
-          "src": "/products/modular-cells/air-insulated-modular-cells/img190.webp",
-          "alt": "",
-          "align": "left"
-        },
-        {
           "type": "paragraph",
           "text": "Hücrelerde <strong>toroid tip ve mesnet tip akım trafoları</strong> kullanılmaktadır. <strong>Müşteri ihtiyaçlarına göre farklı tiplerde akım ve gerilim trafoları entegre edilebilmektedir.</strong>"
         },
@@ -266,12 +234,6 @@
         {
           "type": "paragraph",
           "text": "Müşteri ve proje gereksinimlerine göre <strong>ampermetre, voltmetre, sayaç ve enerji analizörleri</strong> entegre edilebilmektedir."
-        },
-        {
-          "type": "image",
-          "src": "/products/modular-cells/air-insulated-modular-cells/img194.webp",
-          "alt": "",
-          "align": "left"
         },
         {
           "type": "heading",
@@ -301,12 +263,6 @@
           "text": "<strong>Standart olarak sunulan uzaktan kumanda sistemi</strong> sayesinde, hücre üzerindeki işlemler <strong>5 metre mesafeye kadar güvenle yapılabilir</strong>."
         },
         {
-          "type": "image",
-          "src": "/products/modular-cells/air-insulated-modular-cells/img192.webp",
-          "alt": "",
-          "align": "left"
-        },
-        {
           "type": "heading",
           "level": 4,
           "text": "<strong>Baralar</strong>"
@@ -325,7 +281,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak trafo ve dağıtım merkezleri için köşk çözümleri sunuyoruz. Köşkler; transformatör, orta gerilim hücreleri ve alçak gerilim panolarını dış etkenlerden koruyan, kurulumu ve işletmesi kolay kapalı yapılardır."
+          "text": "ALPKAR ENERJİ olarak orta gerilim dağıtım merkezleri için köşk çözümleri sunuyoruz. Köşkler; transformatör, orta gerilim hücreleri ve alçak gerilim panolarını dış etkenlerden koruyan, kurulumu ve işletmesi kolay kapalı yapılardır."
         },
         {
           "type": "paragraph",
@@ -342,17 +298,15 @@
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>OG/AG Beton Dağıtım ve Transformatör Merkezleri</strong> üretiminde <strong>yüksek kalite ve dayanıklılığı ön planda tutuyoruz</strong>. <strong>36 kV’a kadar olan sistem gerilimlerinde kullanılmak üzere tasarlanan bu merkezler</strong>, <strong>TS EN 62271-202 (IEC 62271-202) standardına ve TEDAŞ MYD şartnamelerine uygun olarak üretilmiştir</strong>."
+          "text": "Tek parça beton yapısıyla <strong>yüksek dayanıklılık</strong> sunan monoblok beton köşkler, <strong>dış mekân uygulamaları için</strong> ideal çözümler sağlar. Sağlam yapıları sayesinde darbelere ve zorlu hava koşullarına karşı uzun ömürlü performans gösterir. <strong>Şehir elektrik dağıtım sistemleri, endüstriyel tesisler ve geniş alanlı projelerde</strong> güvenle kullanılır."
         },
         {
           "type": "paragraph",
-          "text": "<strong>Tamamı beton mahfazalı, monoblok ve kompakt tip özelliklerine sahip olan trafo merkezlerimiz</strong>, <strong>yüksek güvenlik, uzun ömür ve hızlı montaj imkanı</strong> sunmaktadır. <strong>Yurt içi ve yurt dışındaki akredite laboratuvarlarda test edilmiş</strong> olup, <strong>güvenilir ve sürdürülebilir enerji çözümleri</strong> sağlamak için tasarlanmıştır."
+          "text": "<strong>OG/AG beton dağıtım ve transformatör merkezleri</strong>, 36 kV’a kadar olan sistem gerilimlerinde kullanılmak üzere <strong>TS EN 62271-202 (IEC 62271-202)</strong> standardına ve <strong>TEDAŞ MYD</strong> şartnamelerine uygun olarak üretilmektedir."
         },
         {
-          "type": "image",
-          "src": "/products/kiosks/monoblock-concrete-kiosks/img131-1.webp",
-          "alt": "",
-          "align": "none"
+          "type": "paragraph",
+          "text": "<strong>Tamamı beton mahfazalı, monoblok ve kompakt tip özelliklerine sahip olan trafo merkezleri</strong>, <strong>yüksek güvenlik, uzun ömür ve hızlı montaj imkanı</strong> sunmaktadır. <strong>Yurt içi ve yurt dışındaki akredite laboratuvarlarda test edilmiş</strong> olup, <strong>güvenilir ve sürdürülebilir enerji çözümleri</strong> sağlamak için tasarlanmıştır."
         },
         {
           "type": "divider"
@@ -517,13 +471,7 @@
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>dayanıklı, güvenli ve çevre dostu beton dağıtım ve transformatör merkezleri</strong> üretiyoruz. <strong>Hızlı montaj, modüler tasarım ve üstün performans sunan çözümlerimizle</strong>, enerji altyapılarınızı <strong>güçlü ve verimli hale getirmek için çalışıyoruz.</strong>"
-        },
-        {
-          "type": "image",
-          "src": "/products/kiosks/monoblock-concrete-kiosks/img133.webp",
-          "alt": "",
-          "align": "none"
+          "text": "ALPKAR ENERJİ olarak, <strong>dayanıklı, güvenli ve çevre dostu beton dağıtım ve transformatör merkezlerinin</strong> tedarikini sağlıyoruz. <strong>Hızlı montaj, modüler tasarım ve üstün performans sunan çözümlerle</strong> enerji altyapılarınızı <strong>güçlü ve verimli hale getirmek için çalışıyoruz.</strong>"
         }
       ]
     },
@@ -536,13 +484,11 @@
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>güvenilir, dayanıklı ve uzun ömürlü prefabrik beton köşk çözümleri</strong> sunuyoruz. <strong>Trafo merkezleri, dağıtım merkezleri, enerji santralleri ve jeneratör kabinleri</strong> gibi kritik enerji altyapılarında kullanılan beton köşklerimiz, <strong>yüksek mukavemetli ve modüler yapılarıyla</strong> projeleriniz için <strong>en iyi çözümleri</strong> sağlamaktadır."
+          "text": "Modüler yapıları sayesinde <strong>hızlı montaj ve kolay taşınabilirlik</strong> sunan prefabrik beton köşkler, esnek çözümler sağlar. İhtiyaçlara göre <strong>yeniden yapılandırılabilir</strong> ve farklı konumlara kolayca taşınabilir."
         },
         {
-          "type": "image",
-          "src": "/products/kiosks/precast-concrete-kiosks/kosk2.webp",
-          "alt": "",
-          "align": "none"
+          "type": "paragraph",
+          "text": "<strong>Monoblok beton köşk boyutlarının yetersiz kaldığı</strong> ya da gelecekte ilave elektriksel donanım kurulumunun öngörüldüğü durumlarda güvenli kullanım imkânı sunar."
         },
         {
           "type": "divider"
@@ -611,13 +557,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>modüler, güvenli ve uzun ömürlü sac köşk çözümleri</strong> sunmaktayız. <strong>Elektrik dağıtım merkezleri, trafo istasyonları ve enerji santralleri</strong> gibi kritik altyapılarda kullanılan <strong>sac köşklerimiz</strong>, <strong>yüksek mukavemet, hızlı kurulum ve güvenli işletme avantajları</strong> sağlayarak, projeleriniz için <strong>ideal bir çözüm</strong> sunmaktadır."
+          "text": "Dayanıklı çelik sac malzemeden üretilen sac köşkler, <strong>hafif ve taşınabilir yapılarıyla</strong> öne çıkar. Darbelere ve korozyona karşı dirençlidir, kolay kurulumu sayesinde hızlı devreye alınabilir. <strong>Geçici projeler, şantiyeler ve acil durumlar için</strong> pratik ve güvenilir çözümler sunar."
         },
         {
-          "type": "image",
-          "src": "/products/kiosks/sheet-metal-kiosks/sac-koskler3-1.webp",
-          "alt": "",
-          "align": "none"
+          "type": "paragraph",
+          "text": "<strong>Elektrik dağıtım merkezleri, trafo istasyonları ve enerji santralleri</strong> gibi kritik altyapılarda da kullanılan sac köşkler, <strong>yüksek mukavemet, hızlı kurulum ve güvenli işletme</strong> avantajları sağlar."
         },
         {
           "type": "divider"
@@ -657,10 +601,25 @@
           "text": "Projenizin gerilim seviyesine ve kullanım koşullarına uygun kablo seçimi için bizimle iletişime geçebilirsiniz."
         },
         {
-          "type": "image",
-          "src": "/products/cables/kablolar-gorseller2.webp",
-          "alt": "",
-          "align": "none"
+          "type": "divider"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "<strong>Kablo Çeşitleri</strong>"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Güç kabloları",
+            "Data kabloları",
+            "Tesisat kabloları",
+            "Solar kablolar",
+            "Fiber optik kablolar",
+            "Alüminyum kablolar",
+            "Bakır kablolar"
+          ]
         }
       ]
     },
@@ -673,6 +632,154 @@
         {
           "type": "paragraph",
           "text": "Kablo tipinize ve gerilim seviyenize uygun ekipman seçimi için bizimle iletişime geçebilirsiniz."
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "<strong>Isı Büzüşmeli Kablo Başlıkları</strong>"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "<strong>36 kV, bakır / alüminyum iletkenli kablolar için başlık (sıkmalı tip pabuçlu)</strong>"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "1×35 – 50 – 70 – 95 mm²",
+            "1×120 – 150 – 185 – 240 mm²",
+            "1×300 mm²",
+            "1×400 mm²"
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "<strong>36 kV, bakır / alüminyum iletkenler için mekanik vidalı tip pabuçlu (BLMT) kablo başlıkları</strong>"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "1×35 – 50 – 70 – 95 mm²",
+            "1×120 – 150 mm²",
+            "1×185 – 240 mm²",
+            "1×300 mm²",
+            "1×400 mm²"
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "<strong>36 kV, bakır iletkenli üç damarlı kablolar için başlık (sıkmalı tip pabuçlu)</strong>"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "3×35 – 50 – 70 – 95 mm²",
+            "3×120 – 150 – 185 – 240 mm²"
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "<strong>6 – 10 – 15 kV, bakır iletkenli kablolar için başlık (sıkmalı tip pabuçlu)</strong>"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "1×35 – 50 – 70 – 95 mm²",
+            "1×120 – 150 – 185 – 240 mm²",
+            "1×300 mm²",
+            "1×400 mm²"
+          ]
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "<strong>Kablo Ekleri</strong>"
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "<strong>36 kV, bakır / alüminyum iletkenli kablolar için ek (sıkmalı tip konnektörlü)</strong>"
+        },
+        {
+          "type": "image",
+          "src": "/products/cable-accessories/joint.webp",
+          "alt": "",
+          "align": "none"
+        },
+        {
+          "type": "paragraph",
+          "text": "1 kV bakır / alüminyum iletkenli kablolar için <strong>sıkmalı tip bakır / alüminyum konnektörlü</strong> ekler de mevcuttur. 36 kV ekler için kablo kesitleri:"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "1×35 – 50 – 70 – 95 – 120 – 150 mm²",
+            "1×185 – 240 – 300 mm²",
+            "1×400 mm²"
+          ]
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "<strong>OG / AG Bushing İzolasyon Malzemeleri</strong>"
+        },
+        {
+          "type": "image",
+          "src": "/products/cable-accessories/bushing-boots.webp",
+          "alt": "",
+          "align": "none"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "<strong>BCIC 4410</strong>: Dağıtım trafosu OG bushing",
+            "<strong>LVBC 250 A</strong>: 50 – 160 kVA dağıtım trafosu AG bushing izolasyon kapağı",
+            "<strong>LVBC 630 A</strong>: 200 – 400 kVA dağıtım trafosu AG bushing izolasyon kapağı",
+            "<strong>LVBC 1000 A</strong>: 500 – 630 kVA dağıtım trafosu AG bushing izolasyon kapağı",
+            "<strong>LVBC 2000 A</strong>: 800 – 1250 kVA dağıtım trafosu AG bushing izolasyon kapağı",
+            "<strong>LVBC 2000/3150 A</strong>: 1500 – 2000 kVA dağıtım trafosu AG bushing izolasyon kapağı",
+            "<strong>LVBC 3150 A</strong>: 2500 kVA dağıtım trafosu AG bushing izolasyon kapağı"
+          ]
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "<strong>Ekranlı Kablo Başlıkları</strong>"
+        },
+        {
+          "type": "paragraph",
+          "text": "<strong>36 kV – 400 A fişli (dirsek tipi)</strong>, Tip B bushinge uyumludur. Her sette <strong>3 adet ekranlı başlık kiti</strong> bulunur."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "<strong>RSES-6451-TR/01</strong>: 36 kV 1×35 – 50 – 70 – 95 mm² kablolar için 400 A, fiş tipi, ayrılabilir kablo başlığı",
+            "<strong>RSES-6452-TR/01</strong>: 36 kV 1×95 – 120 – 150 mm² kablolar için 400 A, fiş tipi, ayrılabilir kablo başlığı",
+            "<strong>RSES-6453-TR/01</strong>: 36 kV 1×120 – 150 – 185 – 240 mm² kablolar için 400 A, fiş tipi, ayrılabilir kablo başlığı",
+            "<strong>RSES-6455-TR/01</strong>: 36 kV 1×185 – 240 – 300 mm² kablolar için 400 A, fiş tipi, ayrılabilir kablo başlığı"
+          ]
         }
       ]
     },
@@ -685,7 +792,7 @@
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>enerji dağıtım sistemlerinde güvenli, verimli ve uzun ömürlü çözümler sunan alçak gerilim dağıtım ve kompanzasyon panoları</strong> üretmekteyiz. <strong>Endüstriyel tesisler, fabrikalar, atölyeler, enerji üretim tesisleri ve dağıtım merkezleri</strong> için tasarlanan panolarımız, <strong>yüksek güvenlik standartlarına</strong> uygun olarak üretilmektedir."
+          "text": "ALPKAR ENERJİ olarak, <strong>enerji dağıtım sistemlerinde güvenli, verimli ve uzun ömürlü çözümler sunan alçak gerilim dağıtım ve kompanzasyon panoları</strong> tedarik ediyoruz. <strong>Endüstriyel tesisler, fabrikalar, atölyeler, enerji üretim tesisleri ve dağıtım merkezleri</strong> için tasarlanan panolar, <strong>yüksek güvenlik standartlarına</strong> uygun olarak üretilmektedir."
         },
         {
           "type": "divider"
@@ -693,7 +800,7 @@
         {
           "type": "heading",
           "level": 3,
-          "text": "<strong>AG Dağıtım ve Kompanzasyon Pano Çeşitlerimiz</strong>"
+          "text": "<strong>AG Dağıtım ve Kompanzasyon Pano Çeşitleri</strong>"
         },
         {
           "type": "list",
@@ -759,7 +866,7 @@
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>enerji altyapınızı verimli, güvenli ve sürdürülebilir hale getiren AG dağıtım ve kompanzasyon panoları</strong> üretiyoruz. <strong>Projenize özel çözümlerle</strong>, tesisinizin enerji ihtiyacına en uygun sistemleri sunmaya devam ediyoruz."
+          "text": "ALPKAR ENERJİ olarak, <strong>enerji altyapınızı verimli, güvenli ve sürdürülebilir hale getiren AG dağıtım ve kompanzasyon panolarının</strong> tedarikini sağlıyoruz. <strong>Projenize özel çözümlerle</strong>, tesisinizin enerji ihtiyacına en uygun sistemleri sunmaya devam ediyoruz."
         }
       ]
     },
@@ -772,15 +879,22 @@
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim (OG) sistemlerinde güvenli, dayanıklı ve yüksek verimli çözümler</strong> sunmaktayız. <strong>36 kV’a kadar olan OG devrelerinde kullanılan kesiciler, sigortalar, seksiyonerler, izolatörler ve parafudrlar</strong>, enerji sistemlerinin güvenliğini ve sürekliliğini sağlamak için geliştirilmiştir. <strong>Yüksek kalite standartlarına uygun olarak üretilen bu ürünler</strong>, enerji iletim ve dağıtım süreçlerinde kritik bir rol oynamaktadır."
+          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim (OG) sistemlerinde güvenli, dayanıklı ve yüksek verimli çözümler</strong> sunmaktayız. <strong>36 kV’a kadar olan OG devrelerinde kullanılan kesiciler, sigortalar, seksiyonerler, izolatörler ve parafudrlar</strong>, enerji sistemlerinin güvenliğini ve sürekliliğini sağlamak için geliştirilmiştir. <strong>Yüksek kalite standartlarına uygun olarak üretilen bu ürünler</strong>, enerji iletim ve dağıtım süreçlerinde kritik bir rol oynamaktadır.",
+          "hidden": true
         },
         {
-          "type": "divider"
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim (OG) sistemlerinde güvenli, dayanıklı ve yüksek verimli çözümler</strong> sunmaktayız. <strong>36 kV’a kadar olan OG şebekelerinde kullanılan seksiyonerler, izolatörler ve parafudrlar</strong>, enerji sistemlerinin güvenliğini ve sürekliliğini sağlamak için geliştirilmiştir. <strong>Yüksek kalite standartlarına uygun olarak üretilen bu ürünler</strong>, enerji iletim ve dağıtım süreçlerinde kritik bir rol oynamaktadır."
+        },
+        {
+          "type": "divider",
+          "hidden": true
         },
         {
           "type": "heading",
           "level": 2,
-          "text": "<strong>OG Önden Mekanizmalı Devre Kesici</strong>"
+          "text": "<strong>OG Önden Mekanizmalı Devre Kesici</strong>",
+          "hidden": true
         },
         {
           "type": "list",
@@ -792,15 +906,18 @@
             "<strong>Açma-kapama işlemleri hem manuel butonlar hem de uzaktan bobinler ile yapılabilir.</strong>",
             "<strong>Önden veya yandan mekanizmalı seçenekleri mevcuttur.</strong>",
             "<strong>4NA + 4NK veya 6NA + 6NK yardımcı kontak opsiyonları sunulmaktadır.</strong>"
-          ]
+          ],
+          "hidden": true
         },
         {
-          "type": "divider"
+          "type": "divider",
+          "hidden": true
         },
         {
           "type": "heading",
           "level": 2,
-          "text": "<strong>OG Dahili / Harici Tip Sigortalar</strong>"
+          "text": "<strong>OG Dahili / Harici Tip Sigortalar</strong>",
+          "hidden": true
         },
         {
           "type": "list",
@@ -810,15 +927,18 @@
             "<strong>Akım sınırlayıcı tip sigortalar, güvenli ve ekonomik yapıları sayesinde dünya genelinde tercih edilmektedir.</strong>",
             "<strong>Kapalı sistemde sessiz çalışır ve fonksiyonunu yerine getirirken dışarıya alev veya gaz sızıntısı olmaz.</strong>",
             "<strong>Ek güvenlik cihazlarına ihtiyaç duymaz, bakım gerektirmeden uzun yıllar kullanılabilir.</strong>"
-          ]
+          ],
+          "hidden": true
         },
         {
-          "type": "divider"
+          "type": "divider",
+          "hidden": true
         },
         {
           "type": "heading",
           "level": 2,
-          "text": "<strong>Harici Tip Seksiyoner</strong>"
+          "text": "<strong>Harici Tip Seksiyoner</strong>",
+          "hidden": true
         },
         {
           "type": "list",
@@ -829,7 +949,8 @@
             "<strong>Dört farklı kategoriye ayrılır: Normal, Topraklı, Sigortalı ve Sigortalı Topraklı.</strong>",
             "<strong>Tüm kutupları ortak bir kumanda mekanizması ile çalışır ve duvara ya da dikey yüzeye monte edilebilir.</strong>",
             "<strong>TS EN 62271-102 standardına uygun olarak ISO 9001-2000 kalite güvencesiyle üretilmektedir.</strong>"
-          ]
+          ],
+          "hidden": true
         },
         {
           "type": "divider"
@@ -840,12 +961,16 @@
           "text": "<strong>Polimer Seksiyoner – Orta Gerilim Ayırıcısı</strong>"
         },
         {
+          "type": "paragraph",
+          "text": "<strong>Polimer (kompozit) seksiyoner</strong>, sigortalı orta gerilim ayırıcısı."
+        },
+        {
           "type": "list",
           "ordered": false,
           "items": [
             "<strong>Hat akımı kesildikten sonra yüksüz durumda devreyi açıp kapama işlevi görür.</strong>",
             "<strong>İletim hattında akım varken açma-kapama işlemi yapılamaz.</strong>",
-            "<strong>36 kV, 24 kV, 12 kV üretim seçenekleri mevcuttur.</strong>",
+            "<strong>12 kV, 24 kV ve 36 kV seçenekleri mevcuttur.</strong>",
             "<strong>Devreyi izole ederek bakım ve onarım çalışmalarının güvenli bir şekilde gerçekleştirilmesini sağlar.</strong>"
           ]
         },
@@ -856,6 +981,16 @@
           "type": "heading",
           "level": 2,
           "text": "<strong>Orta Gerilim Polimer Kompozit Zincir İzolatörler</strong>"
+        },
+        {
+          "type": "paragraph",
+          "text": "<strong>HC Serisi</strong> orta gerilim polimer kompozit zincir izolatörler."
+        },
+        {
+          "type": "image",
+          "src": "/products/mv-equipment/insulators.webp",
+          "alt": "",
+          "align": "none"
         },
         {
           "type": "list",
@@ -876,6 +1011,16 @@
           "type": "heading",
           "level": 2,
           "text": "<strong>Polimer Parafudrlar</strong>"
+        },
+        {
+          "type": "paragraph",
+          "text": "<strong>POLİPAR</strong> metal oksit parafudrlar."
+        },
+        {
+          "type": "image",
+          "src": "/products/mv-equipment/arresters.webp",
+          "alt": "",
+          "align": "none"
         },
         {
           "type": "list",
@@ -900,7 +1045,12 @@
         },
         {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim şalt ekipmanları, devre kesiciler, sigortalar, ayırıcılar, izolatörler ve parafudrlar</strong> konusunda <strong>en yeni teknolojileri ve yüksek kalite standartlarını</strong> sunuyoruz. <strong>Projeleriniz için en güvenli ve uzun ömürlü çözümleri sağlayarak, enerji altyapınızı daha güçlü hale getiriyoruz.</strong>"
+          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim şalt ekipmanları, devre kesiciler, sigortalar, ayırıcılar, izolatörler ve parafudrlar</strong> konusunda <strong>en yeni teknolojileri ve yüksek kalite standartlarını</strong> sunuyoruz. <strong>Projeleriniz için en güvenli ve uzun ömürlü çözümleri sağlayarak, enerji altyapınızı daha güçlü hale getiriyoruz.</strong>",
+          "hidden": true
+        },
+        {
+          "type": "paragraph",
+          "text": "ALPKAR ENERJİ olarak, <strong>orta gerilim ayırıcıları, izolatörler ve parafudrlar</strong> konusunda <strong>en yeni teknolojileri ve yüksek kalite standartlarını</strong> sunuyoruz. <strong>Projeleriniz için en güvenli ve uzun ömürlü çözümleri sağlayarak, enerji altyapınızı daha güçlü hale getiriyoruz.</strong>"
         }
       ]
     },
@@ -924,8 +1074,14 @@
           "text": "<strong>Elektriksel Güvenlik ve Koruma Ekipmanları</strong>"
         },
         {
+          "type": "image",
+          "src": "/products/safety-and-protection/electrical-safety-equipment/warning-tape.webp",
+          "alt": "",
+          "align": "none"
+        },
+        {
           "type": "paragraph",
-          "text": "ALPKAR ENERJİ olarak, <strong>orta ve yüksek gerilim sistemlerinde çalışan personelin güvenliğini en üst düzeye çıkarmak için yüksek kaliteli elektriksel izolasyon ürünleri ve kişisel koruyucu ekipmanlar sunuyoruz</strong>. <strong>TSE, TEDAŞ ve uluslararası kalite standartlarına uygun olarak üretilen ürünlerimiz</strong>, iş güvenliği yönetmeliklerine tamamen uyumludur."
+          "text": "ALPKAR ENERJİ olarak, <strong>orta ve yüksek gerilim sistemlerinde çalışan personelin güvenliğini en üst düzeye çıkarmak için yüksek kaliteli elektriksel izolasyon ürünleri ve kişisel koruyucu ekipmanlar sunuyoruz</strong>. <strong>TSE, TEDAŞ ve uluslararası kalite standartlarına uygun olarak üretilen ürünler</strong>, iş güvenliği yönetmeliklerine tamamen uyumludur."
         },
         {
           "type": "divider"
@@ -934,6 +1090,12 @@
           "type": "heading",
           "level": 2,
           "text": "<strong>36.000V İzole Halı</strong>"
+        },
+        {
+          "type": "image",
+          "src": "/products/safety-and-protection/electrical-safety-equipment/insulating-mat.webp",
+          "alt": "",
+          "align": "none"
         },
         {
           "type": "list",
@@ -1002,6 +1164,12 @@
           "text": "<strong>Standart İkaz Şeridi</strong>"
         },
         {
+          "type": "image",
+          "src": "/products/safety-and-protection/electrical-safety-equipment/underground-warning-tape.webp",
+          "alt": "",
+          "align": "none"
+        },
+        {
           "type": "list",
           "ordered": false,
           "items": [
@@ -1068,18 +1236,11 @@
         },
         {
           "type": "paragraph",
+          "text": "Sıcak Daldırma Galvanizli İletkenler, Elektrodlar, Dağıtım Klemensleri, Bakır Elektrodlar"
+        },
+        {
+          "type": "paragraph",
           "text": "Projenize uygun ürün seçimi için bizimle iletişime geçebilirsiniz."
-        },
-        {
-          "type": "heading",
-          "level": 5,
-          "text": "<strong>Sıcak Daldırma Galvanizli İletkenler, Elektrodlar, Dağıtım Klemensleri, Bakır Elektrodlar</strong>"
-        },
-        {
-          "type": "image",
-          "src": "/products/safety-and-protection/earthing-and-lightning-protection/topraklama-ve-yildirimdan-koruma-urunleri.webp",
-          "alt": "",
-          "align": "none"
         }
       ]
     },
@@ -1092,12 +1253,6 @@
         {
           "type": "paragraph",
           "text": "Projenizin gereksinimlerine uygun iletken seçimi için bizimle iletişime geçebilirsiniz."
-        },
-        {
-          "type": "image",
-          "src": "/products/conductors/iletkenler-gorseller-1.webp",
-          "alt": "",
-          "align": "none"
         }
       ]
     },
@@ -1110,12 +1265,6 @@
         {
           "type": "paragraph",
           "text": "Projenizin ölçü ve koruma gereksinimlerine uygun ürün seçimi için bizimle iletişime geçebilirsiniz."
-        },
-        {
-          "type": "image",
-          "src": "/products/current-and-voltage-transformers/akim-ve-gerilim-transformatorleri.webp",
-          "alt": "",
-          "align": "none"
         }
       ]
     },
@@ -1128,12 +1277,92 @@
         {
           "type": "paragraph",
           "text": "Projenizin gereksinimlerine uygun sistem seçimi için bizimle iletişime geçebilirsiniz."
+        }
+      ]
+    },
+    "hermeticTransformers": {
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "<strong>25 – 2500 kVA</strong> güç aralığında, <strong>36 kV</strong> yüksek gerilim seviyesine kadar; üç veya tek fazlı, <strong>yağlı, tabii soğutmalı (ONAN)</strong> hermetik transformatörler."
         },
         {
-          "type": "image",
-          "src": "/products/battery-rectifier-group/aku-redresor-grubu.webp",
-          "alt": "",
-          "align": "none"
+          "type": "paragraph",
+          "text": "<strong>Boşta kademe değiştiricili</strong> veya <strong>yük altında otomatik kademe değiştiricili</strong>, dahili ve harici ortamda kullanılabilecek şekilde üretilir."
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "<strong>Yapısı</strong>"
+        },
+        {
+          "type": "paragraph",
+          "text": "Hermetik transformatörler fabrika ortamında basıncı ayarlanarak <strong>atmosferle temas etmeyecek şekilde</strong> imal edilir."
+        },
+        {
+          "type": "paragraph",
+          "text": "Termik etkiler nedeniyle değişen yağ basıncı, <strong>kazan dalga duvarlarının genleşip büzülmesiyle</strong> kontrol altına alınır; kazan bu etkilere dayanacak şekilde tasarlanır."
+        },
+        {
+          "type": "paragraph",
+          "text": "Genleşme deposu olmadığı için kazana yağ doldurma işlemi <strong>özel vakum odalarında, hava boşluğu kalmayacak şekilde</strong> yapılır. Kazan içinde nem bulunmadığından <strong>oksitlenmeden kaynaklanan yağ bozulması sıfıra indirgenir</strong>."
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenizin güç ve gerilim değerlerine uygun hermetik transformatör için bizimle iletişime geçebilirsiniz."
+        }
+      ]
+    },
+    "conservatorTransformers": {
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Genleşme depolu transformatörler, <strong>çekirdek ve bobin yapısı bakımından hermetik tiplerle aynıdır</strong>; yağın sıcaklıkla genleşmesini karşılayacak bir <strong>genleşme deposuyla</strong> tasarlanır."
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "<strong>İşletme ve Bakım</strong>"
+        },
+        {
+          "type": "paragraph",
+          "text": "Atmosfere açık olduklarından <strong>basınç değişimleri silikajel ile dengelenir</strong>. Silikajel zamanla özelliğini kaybederek yağın nemlenmesine yol açar."
+        },
+        {
+          "type": "paragraph",
+          "text": "Bu nedenle belirli aralıklarla <strong>silikajel değişimi ve yağ testi</strong> gibi bakımlar gerekir."
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenizin güç ve gerilim değerlerine uygun genleşme depolu transformatör için bizimle iletişime geçebilirsiniz."
+        }
+      ]
+    },
+    "metalCladCells": {
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Metal muhafazalı yapıları sayesinde <strong>yüksek dayanıklılık ve koruma</strong> sağlayan Metal Clad hücreler, <strong>yüksek güvenlik standartlarına uygun olarak</strong> tasarlanmıştır."
+        },
+        {
+          "type": "paragraph",
+          "text": "Arıza durumlarında <strong>maksimum güvenlik sunarak operatörleri korur</strong> ve elektriksel riskleri en aza indirir. Dayanıklı yapısı ve güvenilirliği ile <strong>büyük endüstriyel tesisler ve enerji santralleri</strong> için ideal çözümler sunar."
+        },
+        {
+          "type": "paragraph",
+          "text": "Projenize uygun hücre yapılandırması için bizimle iletişime geçebilirsiniz."
         }
       ]
     }

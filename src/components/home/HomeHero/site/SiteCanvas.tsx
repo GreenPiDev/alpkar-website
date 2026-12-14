@@ -10,7 +10,7 @@ export type SiteCanvasProps = {
   /** Çözünürlük (piksel oranı) üst sınırı. */
   maxDpr: number;
   reducedMotion: boolean;
-  /** Açılış hareketinin beklemesi (sn): sayfaya perdeyle gelindiyse perde kalkana kadar. */
+  /** Açılış hareketinin beklemesi (sn). */
   introDelay: number;
   onReady: () => void;
   /** WebGL yok ya da bağlam kayboldu: hero yedek görünüme geçer. */
@@ -283,7 +283,7 @@ export default function SiteCanvas(props: SiteCanvasProps) {
 
       if (readyFrames < 3 && ++readyFrames === 3) {
         callbacks().onReady();
-        // Perdenin kalkmasına kalan süre: sahne kurulurken geçen süre düşülür.
+        // Açılışa kalan süre: sahne kurulurken geçen süre düşülür.
         const elapsed = (performance.now() - mountedAt) / 1000;
         introStart = clock + Math.max(0, callbacks().introDelay - elapsed);
       }

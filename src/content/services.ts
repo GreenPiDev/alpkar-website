@@ -68,9 +68,3 @@ export const SERVICE_MENU: readonly NavMenuEntry[] = SERVICES.map((service) => (
   children: [],
 }));
 
-/** Dil önekinden arındırılmış bir yol hizmet sayfasıysa onun menü etiketi anahtarı (sayfa geçişi perdesi için). */
-export function getServiceLabelKey(route: string): ParseKeys | null {
-  const [, base, slug] = route.split('/');
-  if (`/${base}` !== SERVICES_BASE_PATH || !slug) return null;
-  return findService(slug)?.labelKey ?? null;
-}

@@ -163,7 +163,10 @@ export function HomeProducts({ withRail = false, id }: { withRail?: boolean; id?
                 to={localizePath(getProductPath(group), locale)}
                 aria-label={t('products.action', { product: name })}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === 'mouse') previewApiRef.current?.show(index, event.clientX, event.clientY);
+                  if (event.pointerType !== 'mouse') return;
+                  // Görseli olmayan grupta boş levha gösterilmez.
+                  if (group.cover) previewApiRef.current?.show(index, event.clientX, event.clientY);
+                  else previewApiRef.current?.hide();
                 }}
               >
                 <span className={styles.mask}>

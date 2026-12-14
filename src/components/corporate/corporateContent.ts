@@ -10,7 +10,8 @@ export type CorporateClosing = { text: string };
 export type AboutContent = {
   lead: string;
   text: string;
-  story: { title: string; statement: string; text: string };
+  /** Hikâye bölümü: büyük beyan ve altında katalogdaki tanıtım paragrafları. */
+  story: { title: string; statement: string; paragraphs: string[] };
   fields: { title: string; text: string; items: CorporateItem[] };
   strengths: { title: string; items: CorporateItem[] };
 };
@@ -69,7 +70,8 @@ const isAbout: Guard<AboutContent> = (value): value is AboutContent => {
   if (!hasStrings(value, ['lead', 'text'])) return false;
   const { story, fields, strengths } = value;
   return (
-    hasStrings(story, ['title', 'statement', 'text']) &&
+    hasStrings(story, ['title', 'statement']) &&
+    isArrayOf(story.paragraphs, isString) &&
     hasStrings(fields, ['title', 'text']) &&
     isArrayOf(fields.items, isItem) &&
     hasStrings(strengths, ['title']) &&

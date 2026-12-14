@@ -27,7 +27,7 @@ Bu, yüksek bütçeli, ısmarlama bir kurumsal sitedir ve ödenen parayı her sa
 
 ## Teknoloji
 
-React, Vite, TypeScript (`strict`), GSAP + `@gsap/react`, Lenis, React Router, i18next + react-i18next, CSS Modules + CSS değişkenleri, Geist Variable, sayfa geçişi perdesindeki yazı için Playfair Display (`--font-curtain`), başlık yan yazıları için Big Shoulders Stencil (`--font-transition`). Formlar için `react-hook-form` + `zod` (`zod/mini`, şema tarayıcı ve sunucuda ortak: `src/forms/`). Sunucu tarafı Vercel fonksiyonlarıdır (`api/`), e-posta Resend REST API ile gönderilir. Harita, Google Haritalar'ın anahtarsız gömme iframe'idir (yalnızca görsel, CSS filtreyle renklendirilir), harita kütüphanesi eklenmez. 3D yalnızca gerçekten değer katan bir an için ve lazy load ile kullanılır.
+React, Vite, TypeScript (`strict`), GSAP + `@gsap/react`, Lenis, React Router, i18next + react-i18next, CSS Modules + CSS değişkenleri, Geist Variable, başlık yan yazıları için Big Shoulders Stencil (`--font-transition`). Formlar için `react-hook-form` + `zod` (`zod/mini`, şema tarayıcı ve sunucuda ortak: `src/forms/`). Sunucu tarafı Vercel fonksiyonlarıdır (`api/`), e-posta Resend REST API ile gönderilir. Harita, Google Haritalar'ın anahtarsız gömme iframe'idir (yalnızca görsel, CSS filtreyle renklendirilir), harita kütüphanesi eklenmez. 3D yalnızca gerçekten değer katan bir an için ve lazy load ile kullanılır.
 
 ## Kod Kuralları
 
@@ -57,11 +57,12 @@ React, Vite, TypeScript (`strict`), GSAP + `@gsap/react`, Lenis, React Router, i
 - Premium his tipografi ve hareket kalitesinden gelir: büyük ölçekli başlıklar, tek güçlü vurgu rengi, bölüm bazlı açık/koyu zeminler.
 - Örnek alınan sitelerin kodu, metinleri, görselleri ve renk paleti kopyalanmaz.
 - Şablon hissi veren kart ızgaraları, gradient bloblar, stok ikonlar ve jenerik sektör görselleri kullanılmaz. Fontlar Türkçe karakterleri tam desteklemeli, ücretli fontlar lisanssız kullanılmaz.
+- Firma üretici değil, distribütördür: metinlerde "üretiyoruz" gibi birinci ağızdan üretim iddiası olmaz. Ürün görselleri üreticinin beyaz zeminli ürün fotoğraflarıdır, saha fotoğrafı kullanılmaz (müşteri isteği).
 - GSAP, React içinde `useGSAP` ve `scope` ile yazılır, ortak hareketler `src/animations/` altındadır.
-- **Sayfa geçişi ("Akım"):** Ekranın ortasından vurgu renginde ince bir hat soldan sağa çekilir, üst ve alt yarı bu hattan büyüyüp ekranı kaplar. Ortada `--font-curtain` fontuyla, beyaz renkte gidilen sayfanın adı harf harf ortadan dışa doğru yükselir. Sonra harfler yukarı çıkar, iki yarı kapı gibi ayrılır ve yeni sayfa ortadan açılır. Ana sayfaya gidişte sayfa adı yerine tamamen beyaz logo görünür, dil değişiminde perde çalışmaz. Tek kaynak `RootLayout` içindeki `PageTransition` bileşenidir, sayfalara ayrı geçiş yazılmaz.
+- **Sayfa geçişi yoktur** (kullanıcı kararı, Aralık 2026): sayfalar arası perde, karartma veya benzeri geçiş animasyonu eklenmez; sayfa değişince yalnızca yeni sayfanın kendi giriş animasyonları oynar.
 - **Uzun sayfalarda bölüm rayı:** `SectionRail` (`src/components/ui/SectionRail/`) konumu, ilerlemeyi ve bölüme atlamayı sağlar. Bölümler tek kapsayıcının doğrudan alt öğeleridir (yatay dizide `data-rail-group` taşıyan şeridin alt öğeleri), masaüstünde sağlarında `--rail-width` kadar yer bırakılır. Ray rengini altındaki `data-surface` zemininden alır (açıkta koyu, koyuda açık), iki zeminin sınırında her parçası kendi zeminine göre renklenir.
 - Yalnızca `transform` ve `opacity` animasyonu yapılır. Her bölüme efekt yığılmaz.
-- SplitText fontlar yüklendikten sonra çalışır. Her sayfa geçişinde ScrollTrigger'lar temizlenir ve yenilenir.
+- SplitText fontlar yüklendikten sonra çalışır. Her sayfa değişiminde ScrollTrigger'lar temizlenir ve yenilenir.
 - `prefers-reduced-motion` desteklenir, hover efektleri yalnızca fare olan cihazlarda çalışır. Animasyon içeriğin okunmasını engellemez.
 
 ## Masaüstü, Tablet ve Mobil

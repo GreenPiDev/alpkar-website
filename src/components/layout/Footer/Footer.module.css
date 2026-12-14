@@ -266,12 +266,32 @@
   }
 }
 
+/*
+ * Slogan: katalogdaki logo imzası, sayfa başlıklarının fontuyla (Archivo) büyük ve tek vurgu renkli. Dar ekranda dengeli iki satıra
+ * kırılır. Büyük harf dönüşümü CSS'te yapılır; <html lang> doğru olduğu için i/İ dönüşümü dile uygundur.
+ */
+.slogan {
+  margin-block-start: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  font-family: var(--font-hero);
+  font-stretch: 105%;
+  font-size: var(--text-footer-slogan);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.sloganAccent {
+  color: var(--color-accent);
+}
+
 .bottom {
   display: grid;
   gap: 0.5rem var(--space-lg);
   align-items: center;
   padding-block-start: var(--space-sm);
-  margin-block-start: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  margin-block-start: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
   font-size: var(--text-home-meta);
   letter-spacing: var(--tracking-label);
   color: var(--muted);

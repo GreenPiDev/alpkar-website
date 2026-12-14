@@ -29,6 +29,27 @@
   filter: saturate(0.82) contrast(1.04);
 }
 
+/*
+ * Üretici ürün görselleri (beyaz zeminli): katalog föyü gibi beyaz levhada, kırpılmadan ve kenarlardan pay bırakılarak
+ * sığdırılır. Ürün levhanın ortasında durur, en-boy oranı ne olursa olsun kesilmez.
+ */
+.cutout .stage {
+  --plate-inset: var(--space-md);
+
+  background: var(--plate-bg);
+}
+
+.cutout .image {
+  inset: var(--plate-inset);
+  inline-size: calc(100% - 2 * var(--plate-inset));
+  block-size: calc(100% - 2 * var(--plate-inset));
+  object-fit: contain;
+}
+
+.hero.cutout .stage {
+  --plate-inset: var(--space-lg);
+}
+
 /* Giriş hareketinde örtü sağa doğru çekilir. Hareket yoksa hiç görünmez. */
 .curtain {
   position: absolute;

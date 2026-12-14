@@ -58,9 +58,3 @@ export const CORPORATE_MENU: readonly NavMenuEntry[] = CORPORATE_PAGES.map((page
   children: [],
 }));
 
-/** Dil önekinden arındırılmış bir yol kurumsal sayfaysa onun menü etiketi anahtarı (sayfa geçişi perdesi için). */
-export function getCorporateLabelKey(route: string): ParseKeys | null {
-  const [, base, slug] = route.split('/');
-  if (`/${base}` !== CORPORATE_BASE_PATH || !slug) return null;
-  return findCorporatePage(slug)?.labelKey ?? null;
-}

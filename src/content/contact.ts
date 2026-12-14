@@ -8,6 +8,12 @@ export const CONTACT_PHONE = {
   href: 'tel:+905065804089',
 } as const;
 
+/** WhatsApp sohbeti: firma telefonuyla aynı numara (kullanıcı verdi, Aralık 2026). */
+export const CONTACT_WHATSAPP_URL = `https://wa.me/${CONTACT_PHONE.href.replace(/\D/g, '')}`;
+
+/** Firmanın kataloğu (müşteri gönderdi, Aralık 2026). Yalnızca Türkçe sürümü var. */
+export const CATALOG_PDF_URL = '/catalog/alpkar-enerji-catalog.pdf';
+
 /** Firmanın genel iletişim e-postası (kullanıcı verdi, Aralık 2026). */
 export const CONTACT_EMAIL: string | null = 'info@alpkarenerji.com.tr';
 
