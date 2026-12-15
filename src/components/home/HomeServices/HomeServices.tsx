@@ -98,7 +98,7 @@ export function HomeServices({
                 </span>
               )}
 
-              <Link
+              <Link viewTransition
                 className={styles.link}
                 to={localizePath(getServicePath(service), locale)}
                 aria-label={t('services.action', { service: name })}

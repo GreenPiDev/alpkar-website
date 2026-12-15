@@ -3,6 +3,8 @@
   inset-block-start: 0;
   inset-inline: 0;
   z-index: var(--z-header);
+  /* Sayfa değişiminde sayfayla birlikte solmasın, kendi katmanında kalsın (base.css). */
+  view-transition-name: site-header;
   font-family: var(--font-hero);
   color: var(--surface-fg);
   background: transparent;

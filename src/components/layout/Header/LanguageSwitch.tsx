@@ -23,7 +23,7 @@ export function LanguageSwitch() {
   const targetLocale = getLocaleFromPathname(pathname) === 'tr' ? 'en' : 'tr';
 
   return (
-    <Link
+    <Link viewTransition
       className={styles.switch}
       to={{ pathname: localizePath(stripLocale(pathname), targetLocale), search, hash }}
       hrefLang={targetLocale}

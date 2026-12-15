@@ -168,6 +168,8 @@
   --duration-fast: 0.3s;
   --duration-base: 0.45s;
   --duration-slow: 0.8s;
+  /* Sayfa değişiminde yeni sayfanın eski sayfanın üstünde belirme süresi (View Transitions). */
+  --duration-page: 0.6s;
   --ease-out: cubic-bezier(0.7, 0, 0.15, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   /* Konum işaretinin nabız döngüsü. */

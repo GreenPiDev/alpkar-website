@@ -72,7 +72,7 @@ export function CorporateRows({ items, layout = 'rows', numbered = true }: Corpo
           <li key={index} className={styles.item}>
             <span className={styles.line} aria-hidden="true" data-line />
             {item.path ? (
-              <Link
+              <Link viewTransition
                 className={`${styles.row} ${styles.link}`}
                 to={localizePath(item.path, locale)}
                 aria-label={item.linkLabel}

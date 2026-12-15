@@ -158,7 +158,7 @@ export function HomeProducts({ withRail = false, id }: { withRail?: boolean; id?
               data-column-end={index === ROWS_PER_COLUMN - 1 || index === PRODUCT_GROUPS.length - 1 ? '' : undefined}
             >
               <span className={styles.line} aria-hidden="true" data-line />
-              <Link
+              <Link viewTransition
                 className={styles.link}
                 to={localizePath(getProductPath(group), locale)}
                 aria-label={t('products.action', { product: name })}

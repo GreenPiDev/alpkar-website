@@ -102,7 +102,7 @@ export function ProductRange({ group }: { group: ProductGroup }) {
             return (
               <li key={child.key} className={`${styles.item} ${activeIndex === index ? styles.active : ''}`}>
                 <span className={styles.line} aria-hidden="true" data-range-line />
-                <Link
+                <Link viewTransition
                   className={styles.link}
                   to={localizePath(getProductPath(group, child), locale)}
                   onPointerEnter={(event) => {

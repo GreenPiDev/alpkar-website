@@ -70,7 +70,7 @@ export function ProductOutro({ entryKey }: { entryKey: string }) {
             </p>
 
             <div className={styles.actions} data-outro-rise>
-              <Link className={styles.primary} to={localizePath('/contact', locale)}>
+              <Link viewTransition className={styles.primary} to={localizePath('/contact', locale)}>
                 <RollText text={t('cta.contact')} />
                 <span className={styles.primaryArrow}>
                   <RollArrow />
@@ -88,7 +88,7 @@ export function ProductOutro({ entryKey }: { entryKey: string }) {
 
       <section className={styles.nextSection} data-surface="dark">
         <div className={styles.next} data-outro-next>
-          <Link
+          <Link viewTransition
             className={styles.nextLink}
             to={localizePath(next.path, locale)}
             aria-label={t('next.action', { product: nextName })}

@@ -147,7 +147,7 @@ export function NavDropdown({ labelKey, menuLabelKey, basePath, entries }: NavDr
                 onPointerEnter={() => setActiveKey(hasChildren ? entry.key : null)}
                 onFocus={() => setActiveKey(hasChildren ? entry.key : null)}
               >
-                <NavLink className={styles.groupLink} to={localizePath(entry.path, locale)} data-active={isActive}>
+                <NavLink viewTransition className={styles.groupLink} to={localizePath(entry.path, locale)} data-active={isActive}>
                   <span className={styles.index} aria-hidden="true">
                     {pad(index + 1)}
                   </span>
@@ -163,7 +163,7 @@ export function NavDropdown({ labelKey, menuLabelKey, basePath, entries }: NavDr
                   <ul className={styles.flyout} data-open={isOpen && isActive} inert={!(isOpen && isActive)}>
                     {entry.children.map((child, childIndex) => (
                       <li key={child.key} style={{ '--index': childIndex } as CSSProperties}>
-                        <NavLink className={styles.childLink} to={localizePath(child.path, locale)}>
+                        <NavLink viewTransition className={styles.childLink} to={localizePath(child.path, locale)}>
                           {t(child.labelKey)}
                         </NavLink>
                       </li>

@@ -175,7 +175,7 @@ export function SiteProductPanel({ id, entries, selected, onClose, onNavigate, o
                 <ul className={styles.childList}>
                   {group.children.map((child) => (
                     <li key={child.key}>
-                      <Link className={styles.childLink} to={localizePath(getProductPath(group, child), locale)}>
+                      <Link viewTransition className={styles.childLink} to={localizePath(getProductPath(group, child), locale)}>
                         <span className={styles.childName}>{tCommon(child.labelKey)}</span>
                         <RollArrow />
                       </Link>
@@ -187,7 +187,7 @@ export function SiteProductPanel({ id, entries, selected, onClose, onNavigate, o
           </div>
 
           <footer className={styles.foot}>
-            <Link className={styles.cta} to={localizePath(getProductPath(group), locale)}>
+            <Link viewTransition className={styles.cta} to={localizePath(getProductPath(group), locale)}>
               <RollText text={t('hero.site.panel.explore').toLocaleUpperCase(i18n.language)} />
               <RollArrow />
             </Link>

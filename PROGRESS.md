@@ -92,6 +92,12 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa başlıklı her
 - Tip kontrolü, lint ve build temiz geçti. **Tarayıcıda kontrol edilmedi:** yeni logoların banttaki görsel dengesi, Europower'ın netliği, hover renkleri. Resmî tek renk logolar ve marka kullanım izinleri firmadan teyit edilmeli.
 - **3D şantiyede tıklanınca içe dalma:** yapıldı, bkz. "Ana sayfa şantiyesi büyüdü, ürün grupları tıklanır".
 
+### Sayfa geçişi: yumuşak belirme (15 Aralık 2026)
+
+- **Kullanıcı isteği:** perde olmasın ama sayfa değişimi küt diye de olmasın. Tarayıcının View Transitions API'si kullanıldı (yeni bağımlılık yok, React Router'ın `viewTransition` desteği): site içi bütün `Link`/`NavLink`'ler `viewTransition` taşıyor (dil seçici dahil). Yeni sayfa, eski sayfanın donmuş görüntüsünün üstünde 0,6 sn'de (`--duration-page`, `--ease-standard`) yalnızca opaklıkla belirir; eski görüntü solmaz, böylece araya zemin rengi ya da karartma girmez. Header (`site-header`) ve hızlı iletişim butonları (`quick-actions`) ayrı katmanda kalır, iki sayfada aynıysa kıpırdamaz, zemin değişirse rengi yumuşakça döner. Stiller `src/styles/base.css` sonunda. Hareket azaltmada anlık. Desteklemeyen tarayıcıda eskisi gibi anlık geçer.
+- Sınırlar: tarayıcının geri/ileri tuşlarında React Router geçiş yapmaz, sayfa anlık değişir. Geçiş süresince sayfa görüntüsü üzerinde tıklama ve özel imleç ~0,6 sn donar.
+- Tip kontrolü, lint ve build temiz geçti. **Tarayıcıda kontrol edilmedi:** belirmenin temposu, yeni sayfanın giriş animasyonlarıyla (0,1 sn gecikme) birlikte görünümü, koyu ↔ açık zeminli sayfalar arasında geçiş, 3D sahneli ana sayfaya dönüş, mobil menüden geçiş (açık menünün solması), dil değiştirme, hızlı art arda tıklama, Safari ve Firefox.
+
 ### Sayfa geçişi kaldırıldı (14 Aralık 2026)
 
 - Kullanıcı kararıyla sayfalar arası geçiş animasyonu tamamen kaldırıldı: tıklanınca sayfa beklemeden değişir. `PageTransition` bileşeni ve `RootLayout`'taki kullanımı, `MOTION.transitionCover/Line/Hold/Reveal/Intro`, `--curtain-line`, `--z-page-transition` ve `data-page-transition` silindi. `getPageIntroDelay` artık sabit 0,1 sn döner; sayfa giriş animasyonları (hero, başlıklar, header girişi) yerinde kalır. Sayfa değişiminde tepeye kaydırma `SmoothScrollProvider`'da olduğu gibi çalışır.

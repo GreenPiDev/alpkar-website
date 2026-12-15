@@ -44,7 +44,7 @@ export function CorporateOutro({ page }: { page: CorporatePage }) {
           return (
             <li key={other.key} className={styles.item}>
               <span className={styles.line} aria-hidden="true" data-line />
-              <Link
+              <Link viewTransition
                 className={styles.link}
                 to={localizePath(getCorporatePath(other), locale)}
                 aria-label={t('others.action', { page: name })}

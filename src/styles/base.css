@@ -101,3 +101,46 @@ html.has-custom-cursor * {
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 }
+
+/*
+ * Sayfa değişimi (View Transitions, site içi her `Link`/`NavLink` `viewTransition` taşır):
+ * perde ya da karartma yok; yeni sayfa eski sayfanın görüntüsünün üstünde yalnızca opaklıkla belirir,
+ * araya zemin rengi girmez. Header ve hızlı iletişim butonları kendi katmanında kalır, iki sayfada aynı
+ * göründükleri için titremezler; zemin değişirse renkleri yumuşakça döner.
+ */
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: page-enter var(--duration-page) var(--ease-standard) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(quick-actions) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-old(quick-actions),
+::view-transition-new(quick-actions) {
+  animation-duration: var(--duration-page);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

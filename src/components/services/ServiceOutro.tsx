@@ -66,7 +66,7 @@ export function ServiceOutro({ service }: { service: Service }) {
             </p>
 
             <div className={styles.actions} data-outro-rise>
-              <Link
+              <Link viewTransition
                 className={styles.primary}
                 to={`${localizePath('/contact', locale)}?topic=${service.contactTopic}`}
               >
@@ -96,7 +96,7 @@ export function ServiceOutro({ service }: { service: Service }) {
             return (
               <li key={other.key} className={styles.other}>
                 <span className={styles.line} aria-hidden="true" data-line />
-                <Link
+                <Link viewTransition
                   className={styles.otherLink}
                   to={localizePath(getServicePath(other), locale)}
                   aria-label={t('others.action', { service: name })}

@@ -86,7 +86,7 @@ export function MobileMenu({ id, isOpen, onNavigate, onCoverChange }: MobileMenu
               <MobileNavDropdown key={key} labelKey={labelKey} entries={entries} onNavigate={onNavigate} />
             ) : (
               <li key={key} className={styles.item}>
-                <NavLink
+                <NavLink viewTransition
                   className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
                   to={localizePath(path, locale)}
                   end={path === '/'}

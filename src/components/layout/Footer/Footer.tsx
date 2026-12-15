@@ -172,7 +172,7 @@ export function Footer() {
                   const current = isCurrent(entry.path);
                   return (
                     <li key={entry.key}>
-                      <Link
+                      <Link viewTransition
                         className={styles.link}
                         to={localizePath(entry.path, locale)}
                         aria-current={current ? 'page' : undefined}
@@ -210,7 +210,7 @@ export function Footer() {
           </span>
         </button>
         {/* Koyu zemin sürümü: yazısı beyaz. Header'daki gibi ana sayfaya götürür. */}
-        <Link className={styles.logo} to={localizePath('/', locale)} aria-label={t('a11y.homeLink')}>
+        <Link viewTransition className={styles.logo} to={localizePath('/', locale)} aria-label={t('a11y.homeLink')}>
           <img className={styles.logoImage} src={LOGO_FOR_DARK} width={LOGO_WIDTH} height={LOGO_HEIGHT} alt="" loading="lazy" decoding="async" />
         </Link>
       </div>

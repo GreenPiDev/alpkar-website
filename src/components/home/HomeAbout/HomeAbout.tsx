@@ -87,7 +87,7 @@ export function HomeAbout({ withRail = false, id }: { withRail?: boolean; id?: s
           </div>
 
           <div className={styles.actions} data-rise-block>
-            <Link
+            <Link viewTransition
               className={styles.primaryLink}
               to={localizePath(getCorporatePath(getCorporatePageByKey('about')), locale)}
             >
@@ -96,7 +96,7 @@ export function HomeAbout({ withRail = false, id }: { withRail?: boolean; id?: s
                 <RollArrow />
               </span>
             </Link>
-            <Link className={styles.secondaryLink} to={localizePath('/contact', locale)}>
+            <Link viewTransition className={styles.secondaryLink} to={localizePath('/contact', locale)}>
               <RollText text={t('about.contact')} />
             </Link>
           </div>

@@ -10,6 +10,8 @@
   inset-block-end: calc(env(safe-area-inset-bottom) + var(--touch-target) + var(--space-sm));
   inset-inline-start: max(var(--space-sm), env(safe-area-inset-left));
   z-index: var(--z-quick-actions);
+  /* Sayfa değişiminde sayfayla birlikte solmasın, kendi katmanında kalsın (base.css). */
+  view-transition-name: quick-actions;
 }
 
 .list {

@@ -67,7 +67,7 @@ export function MobileNavDropdown({ labelKey, entries, onNavigate }: MobileNavDr
               return (
                 <li key={key} className={styles.group} style={{ '--index': index } as CSSProperties}>
                   <div className={styles.groupRow}>
-                    <NavLink className={styles.groupLink} to={localizePath(entry.path, locale)} onClick={handleNavigate}>
+                    <NavLink viewTransition className={styles.groupLink} to={localizePath(entry.path, locale)} onClick={handleNavigate}>
                       <span className={styles.index} aria-hidden="true">
                         {pad(index + 1)}
                       </span>
@@ -93,7 +93,7 @@ export function MobileNavDropdown({ labelKey, entries, onNavigate }: MobileNavDr
                         <ul className={styles.children}>
                           {children.map((child) => (
                             <li key={child.key}>
-                              <NavLink className={styles.childLink} to={localizePath(child.path, locale)} onClick={handleNavigate}>
+                              <NavLink viewTransition className={styles.childLink} to={localizePath(child.path, locale)} onClick={handleNavigate}>
                                 {t(child.labelKey)}
                               </NavLink>
                             </li>

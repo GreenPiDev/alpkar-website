@@ -154,7 +154,7 @@ export function Header() {
     const label = t(labelKey);
     return (
       <li key={key}>
-        <NavLink
+        <NavLink viewTransition
           className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
           to={localizePath(path, locale)}
           end={path === '/'}
@@ -180,7 +180,7 @@ export function Header() {
       onFocus={() => setIsScrolledAway(false)}
     >
       <div className={styles.bar}>
-        <Link
+        <Link viewTransition
           className={styles.logo}
           data-header-intro={isNavCollapsed ? 'start' : 'top'}
           to={localizePath('/', locale)}

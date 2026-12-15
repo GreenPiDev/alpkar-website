@@ -68,7 +68,7 @@ export function ProductIntro({ group, child, product, layout, plateSrc }: Produc
         <span className={styles.metaLine} aria-hidden="true" data-intro-line />
         <span className={styles.mask}>
           {child ? (
-            <Link
+            <Link viewTransition
               className={`${styles.back} ${styles.maskInner}`}
               to={localizePath(getProductPath(group), locale)}
               aria-label={t('meta.backToGroup', { group: groupName })}
