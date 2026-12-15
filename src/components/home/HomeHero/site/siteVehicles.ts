@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { Builder } from './siteBuilder';
-import { EMISSIVE, PALETTE as P } from './siteConfig';
 import { createGlowPoints, GLOW, type GlowSpec } from './siteEffects';
 import { perimeterRoadPoints } from './siteGround';
 import { Baker } from './siteLighting';
 import { applySurfaceDetail } from './siteSurface';
+import { buildVehicleBody, type VehicleKind } from './siteVehicleBody';
 
 /** Şeridin yol orta çizgisinden sağa uzaklığı (m): karşılıklı gelen araçlar yan yana geçer. */
 const LANE_OFFSET = 1.4;
@@ -22,7 +22,7 @@ const FOLLOW_STOP = 10;
  */
 
 type VehicleSpec = {
-  kind: 'pickup' | 'suv';
+  kind: VehicleKind;
   body: string;
   /** Hız (m/sn), yön (1: yolun çizim yönü), başlangıç yeri (halkanın oranı). */
   speed: number;
@@ -35,41 +35,6 @@ const VEHICLES: readonly VehicleSpec[] = [
   { kind: 'suv', body: '#3f4a3f', speed: 6.2, direction: -1, start: 0.45 },
   { kind: 'pickup', body: '#59616a', speed: 8.4, direction: 1, start: 0.7 },
 ];
-
-/** Arazi aracı: yerel +x ileri, taban y=0. Far, stop ve projektör çubuğunun yerlerini (yerel) döndürür. */
-function buildVehicle(b: Builder, kind: VehicleSpec['kind'], paint: string) {
-  for (const x of [-1.45, 1.45]) {
-    for (const z of [-0.88, 0.88]) {
-      b.cylinder(0.44, 0.34, [x, 0.44, z], P.tire, { rotation: [90, 0, 0], segments: 12 });
-      b.cylinder(0.2, 0.36, [x, 0.44, z], P.steelDark, { rotation: [90, 0, 0], segments: 8 });
-    }
-  }
-  b.box([4.7, 0.62, 1.86], [0, 0.95, 0], paint);
-  b.box([4.6, 0.12, 1.9], [0, 0.6, 0], P.dark);
-  // Kabin (pikapta kısa, kasası açık; SUV'de arkaya kadar), camlar.
-  const cabinLength = kind === 'suv' ? 3.2 : 2.2;
-  const cabinX = kind === 'suv' ? -0.45 : 0.05;
-  b.box([cabinLength, 0.78, 1.78], [cabinX, 1.65, 0], paint);
-  b.box([0.05, 0.58, 1.6], [cabinX + cabinLength / 2 + 0.01, 1.66, 0], P.glass, { rotation: [0, 0, -14], grain: 0.35 });
-  for (const z of [-0.9, 0.9]) b.box([cabinLength - 0.3, 0.5, 0.04], [cabinX, 1.68, z], P.glass, { grain: 0.35 });
-  if (kind === 'pickup') {
-    for (const z of [-0.9, 0.9]) b.box([1.9, 0.42, 0.08], [-1.35, 1.45, z], paint);
-    b.box([0.08, 0.42, 1.86], [-2.31, 1.45, 0], paint);
-    b.box([0.9, 0.5, 1.1], [-1.4, 1.5, 0], P.cardboard);
-  } else {
-    b.box([0.6, 0.5, 0.5], [-2.45, 1.15, 0], P.dark);
-  }
-  // Ön koruma demiri, tavan çubuğu.
-  b.box([0.12, 0.5, 1.7], [2.42, 0.9, 0], P.dark);
-  b.box([0.3, 0.12, 1.5], [cabinX + cabinLength / 2 - 0.3, 2.1, 0], P.dark);
-  const heads = [-0.62, 0.62].map((z) => new THREE.Vector3(2.37, 1.02, z));
-  const tails = [-0.78, 0.78].map((z) => new THREE.Vector3(-2.37, 1.02, z));
-  const roof = [-0.45, 0, 0.45].map((z) => new THREE.Vector3(cabinX + cabinLength / 2 - 0.15, 2.12, z));
-  for (const head of heads) b.box([0.04, 0.16, 0.36], head, EMISSIVE.headlight.color, { emissive: EMISSIVE.headlight.strength });
-  for (const tail of tails) b.box([0.04, 0.18, 0.14], tail, EMISSIVE.tailLight.color, { emissive: EMISSIVE.tailLight.strength });
-  for (const lamp of roof) b.box([0.04, 0.1, 0.36], lamp, EMISSIVE.lampFace.color, { emissive: 4 });
-  return { heads, tails, roof };
-}
 
 /** Farın yere düşen ışığı: aracın önünde uzayan, toplamalı karışımla çizilen yumuşak havuz. */
 function createHeadlightPool() {
@@ -144,7 +109,7 @@ export function createVehicles(baker: Baker, glowMaterial: THREE.ShaderMaterial)
 
   const vehicles = VEHICLES.map((spec) => {
     const builder = new Builder(ambientBaker);
-    const lamps = buildVehicle(builder, spec.kind, spec.body);
+    const lamps = buildVehicleBody(builder, spec.kind, spec.body, { cargo: spec.kind === 'pickup' });
     const geometry = builder.build() ?? new THREE.BufferGeometry();
     const material = applySurfaceDetail(new THREE.MeshBasicMaterial({ vertexColors: true }));
     disposables.push(geometry, material);

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { type Builder, type Paint, vec } from './siteBuilder';
 import { EMISSIVE, KIOSK_LOAD_DROP, LAYOUT, PALETTE as P } from './siteConfig';
-import { buildDrum, insulator, truss } from './siteModels';
+import { buildDrum, CORNERS, insulator, truss } from './siteModels';
+import { boltFrame, boltRow, dial, doorHandle, earthStrap, gland, hinge, liftingEye, liftingLug, louvre, nameplate } from './siteParts';
 
 /**
  * Şantiyedeki ürün gruplarının modelleri (`SITE_PRODUCTS`). Her grup kendi kurucusunda, kendi bölgesinde kurulur ve
@@ -17,6 +18,13 @@ function cabinet(b: Builder, width: number, height: number, depth: number, paint
   b.box([width + 0.02, 0.04, depth + 0.02], [0, height + 0.02, 0], paint);
   b.box([width - 0.08, height - 0.3, 0.02], [0, height / 2 + 0.08, depth / 2 + 0.005], P.cabinetDoor);
   b.box([0.03, 0.18, 0.04], [width / 2 - 0.12, height * 0.55, depth / 2 + 0.03], P.dark);
+  b.detail(() => {
+    // Tavanda dört mapa, kapının sol kenarında menteşeler, kaidede cıvatalar.
+    for (const [sx, sz] of CORNERS) liftingEye(b, [sx * (width / 2 - 0.07), height + 0.04, sz * (depth / 2 - 0.07)]);
+    for (const y of [0.35, height - 0.35]) hinge(b, [-width / 2 + 0.05, y, depth / 2 + 0.005], 0.1);
+    nameplate(b, [0, height - 0.22, depth / 2 + 0.012], Math.min(0.22, width * 0.3), 0.06);
+    boltRow(b, [-width / 2 + 0.06, 0.1, depth / 2 - 0.05], [width / 2 - 0.06, 0.1, depth / 2 - 0.05], 2, 'y', 0.014);
+  });
 }
 
 // --- Transformatörler ----------------------------------------------------------------------------------------------
@@ -51,6 +59,19 @@ function hermetic(b: Builder) {
   }
   for (const [x, z] of [[-0.85, -0.45], [0.85, -0.45], [-0.85, 0.45], [0.85, 0.45]] as const) b.box([0.08, 0.12, 0.08], [x, 1.72, z], P.steelDark);
   b.box([0.22, 0.14, 0.01], [0.45, 1.15, 0.68], P.white);
+  // Boşaltma vanası ve topraklama pabuçları (ön altta).
+  b.cylinder(0.045, 0.12, [-0.55, 0.45, 0.66], P.steelDark, { rotation: [90, 0, 0], segments: 8 });
+  for (const x of [-0.82, 0.82]) b.box([0.08, 0.08, 0.02], [x, 0.38, 0.69], P.copper);
+  b.detail(() => {
+    boltFrame(b, [0, 1.685, 0], 1.78, 0.98, 0.16, 0.016, P.transformer);
+    for (const [sx, sz] of CORNERS) liftingLug(b, [sx * 0.78, 1.68, sz * 0.42], 90, P.transformer);
+    nameplate(b, [0.45, 1.15, 0.685], 0.2, 0.12, P.white);
+    b.cylinder(0.08, 0.02, [-0.55, 0.45, 0.73], P.dark, { rotation: [90, 0, 0], segments: 10 });
+    // Kademe değiştirici kolu ve termometre cebi kapakta.
+    b.cylinder(0.06, 0.05, [0.7, 1.71, 0.3], P.steelDark, { segments: 10 });
+    b.box([0.16, 0.02, 0.025], [0.7, 1.75, 0.3], P.dark);
+    b.cylinder(0.025, 0.1, [-0.75, 1.73, 0.3], P.steelDark, { segments: 6 });
+  });
   b.shadowBox([2.2, 2.2, 1.4], [0, 1.1, 0]);
 }
 
@@ -75,6 +96,17 @@ function conservator(b: Builder) {
   }
   for (const x of [-0.55, -0.18, 0.18, 0.55]) b.cylinder(0.045, 0.24, [x, 1.9, 0.02], P.porcelain);
   b.cylinder(0.05, 0.22, [-0.5, 1.98, 0.36], '#c8b07a');
+  // Boşaltma vanası, topraklama pabuçları.
+  b.cylinder(0.045, 0.12, [-0.5, 0.45, 0.53], P.steelDark, { rotation: [90, 0, 0], segments: 8 });
+  for (const x of [-0.75, 0.75]) b.box([0.08, 0.08, 0.02], [x, 0.38, 0.49], P.copper);
+  b.detail(() => {
+    boltFrame(b, [0, 1.785, 0], 1.68, 1.03, 0.16, 0.016, P.transformer);
+    for (const [sx, sz] of CORNERS) liftingLug(b, [sx * 0.74, 1.78, sz * 0.44], 90, P.transformer);
+    // Genleşme tankının ucunda yağ seviye göstergesi, gövdede etiket.
+    dial(b, [0.74, 2.2, 0.36], 0.09, 'x');
+    nameplate(b, [0.35, 1.2, 0.48], 0.22, 0.14, P.white);
+    b.cylinder(0.08, 0.02, [-0.5, 0.45, 0.6], P.dark, { rotation: [90, 0, 0], segments: 10 });
+  });
   b.shadowBox([2, 2.5, 1.5], [0, 1.25, 0]);
 }
 
@@ -98,6 +130,13 @@ function castResin(b: Builder) {
   for (const x of [-0.6, -0.2, 0.2, 0.6]) b.box([0.08, 0.5, 0.02], [x, 2.12, -0.12], P.copper);
   for (const x of [-0.75, 0.75]) b.box([0.1, 0.16, 0.06], [x, 1.97, 0], P.steelDark);
   b.box([0.16, 0.12, 0.08], [0.85, 1.4, 0.24], P.cabinet);
+  // Sargı ile boyunduruk arasındaki takozlar.
+  for (const x of [-0.62, 0, 0.62]) for (const y of [0.57, 1.63]) for (const dz of [-0.2, 0.2]) b.box([0.08, 0.05, 0.06], [x + dz * 0.6, y, dz], '#3a3d41');
+  b.detail(() => {
+    // Boyunduruk sıkma cıvataları, ön ve arkada; etiket.
+    for (const y of [0.43, 1.78]) for (const z of [-0.215, 0.215]) boltRow(b, [-0.85, y, z], [0.85, y, z], 6, 'z', 0.016, P.galvanized);
+    nameplate(b, [-0.75, 1.05, 0.24], 0.16, 0.1);
+  });
   b.shadowBox([2.1, 2.3, 1], [0, 1.15, 0], 0.6);
 }
 
@@ -140,6 +179,13 @@ export function buildEquipmentBay(b: Builder) {
     }
     b.beam([disconnectorX - 0.8, 2.4, z], [disconnectorX + 0.8, 2.4, z], 0.16, P.galvanized);
     b.box([0.4, 2.2, 0.4], [breakerX, 1.1, z], P.galvanized);
+    b.detail(() => {
+      for (const [x, size] of [[arresterX, 0.5], [disconnectorX - 0.6, 0.46], [disconnectorX + 0.6, 0.46], [breakerX, 0.6]] as const) {
+        b.box([size, 0.025, size], [x, 0.0125, z], P.galvanized);
+        boltRow(b, [x - size / 2 + 0.05, 0.035, z - size / 2 + 0.05], [x + size / 2 - 0.05, 0.035, z - size / 2 + 0.05], 2, 'y', 0.018);
+        boltRow(b, [x - size / 2 + 0.05, 0.035, z + size / 2 - 0.05], [x + size / 2 - 0.05, 0.035, z + size / 2 - 0.05], 2, 'y', 0.018);
+      }
+    });
     b.shadowBox([2.6, 4, 0.5], [(arresterX + disconnectorX) / 2, 2, z], 0.4, 0.3);
   });
   // İzolatör sandığı (açık) ve yanında yere yatırılmış izolatörler.
@@ -245,6 +291,15 @@ export function buildCells(b: Builder) {
     b.box([0.02, 0.62, 0.012], [x - 0.12, floor + 1.55, frontZ + 0.025], P.dark);
     b.box([0.18, 0.12, 0.012], [x + 0.12, floor + 1.25, frontZ + 0.025], P.glass, { grain: 0.3 });
     b.box([0.04, 0.16, 0.03], [x + 0.25, floor + 0.6, frontZ + 0.03], P.dark);
+    b.detail(() => {
+      // Menteşeler, üstte havalandırma panjuru, etiket ve tek hat şeması (bara ve fider çizgisi).
+      for (const y of [floor + 1.2, floor + 1.9, floor + 0.4, floor + 0.8]) hinge(b, [x - 0.33, y, frontZ + 0.02], 0.08);
+      louvre(b, [x, floor + 2.43, z + 0.6], 0.5, 0.22, 5);
+      nameplate(b, [x + 0.12, floor + 2.07, frontZ + 0.02], 0.16, 0.05);
+      b.box([0.5, 0.012, 0.004], [x, floor + 1.88, frontZ + 0.024], P.dark);
+      b.box([0.012, 0.3, 0.004], [x + 0.05, floor + 1.73, frontZ + 0.024], P.dark);
+      b.cylinder(0.03, 0.006, [x + 0.05, floor + 1.7, frontZ + 0.026], P.dark, { rotation: [90, 0, 0], segments: 10 });
+    });
     if (lamps) {
       b.box([0.04, 0.04, 0.012], [x - 0.12, floor + 2.32, frontZ + 0.03], '#58ff9a', { emissive: 3 });
       b.box([0.04, 0.04, 0.012], [x - 0.04, floor + 2.32, frontZ + 0.03], '#ff4a2a', { emissive: 2.4 });
@@ -252,6 +307,8 @@ export function buildCells(b: Builder) {
     }
   };
   for (let index = 0; index < 7; index++) cell(x0 + 0.9 + index * 0.75, cz, front, true);
+  // Hücrelerin önünde kablo kanalının çelik kapak sacları (aralarında derz).
+  for (let index = 0; index < 6; index++) b.box([0.86, 0.012, 0.6], [x0 + 1.1 + index * 0.88, floor + 0.006, front + 0.45], P.steelDark, { finish: 'metal' });
   // Gaz yalıtımlı kompakt hücre: alçak gövde, önde şema çizgileri, anahtarlar ve gaz göstergesi.
   {
     const x = x0 + 7.1;
@@ -274,6 +331,13 @@ export function buildCells(b: Builder) {
     b.box([0.74, 2.1, 1.2], [px + dx, floor + 1.19, pz], P.cabinet);
     b.box([0.62, 0.9, 0.02], [px + dx, floor + 1.6, pz + 0.61], P.cabinetDoor);
   }
+  b.detail(() => {
+    // Paletteki hücrelerin altından görünen kablo bağlantı boşlukları ve nakliye kayışı.
+    for (const dx of [-0.38, 0.38]) {
+      for (const gz of [-0.2, 0.2]) gland(b, [px + dx, floor + 0.14, pz + gz], 0.035);
+      b.box([0.76, 0.03, 1.24], [px + dx, floor + 1.4, pz], '#d4a72c', { finish: 'matte' });
+    }
+  });
   b.box([0.5, 0.08, 1.1], [px + 1.1, floor + 0.1, pz], P.barrierRed);
   b.rod([px + 1.1, floor + 0.15, pz], [px + 1.6, floor + 1.1, pz], 0.03, P.dark);
   b.shadowBox([1.6, 2.4, 1.3], [px, 1.2, pz], 0.8, 0.6);
@@ -321,6 +385,14 @@ export function buildBatteryRoom(b: Builder) {
         b.box([0.04, 0.05, 0.04], [rackX - 0.1, floor + tier + 0.44, z + 0.07], P.dark);
       }
       b.beam([rackX - 0.1, floor + tier + 0.47, from + 0.2], [rackX - 0.1, floor + tier + 0.47, to - 0.2], 0.02, P.copper);
+      b.detail(() => {
+        // Aküler arası bağlantı köprüleri ve havalandırma tıpaları.
+        for (let index = 0; index < count; index++) {
+          const z = from + ((index + 0.5) * length) / count;
+          b.cylinder(0.022, 0.03, [rackX + 0.06, floor + tier + 0.435, z], '#2a2c30', { segments: 6 });
+          if (index < count - 1) b.box([0.03, 0.012, length / count - 0.1], [rackX - 0.1, floor + tier + 0.475, z + length / count / 2], P.copper);
+        }
+      });
     }
     b.shadowBox([0.55, 1.5, length], [rackX, floor + 0.75, mid], 0.7, 0.5);
   }
@@ -338,7 +410,16 @@ function concreteKiosk(b: Builder, width: number, height: number, depth: number,
     b.box([0.02, 2.1, 0.02], [x, 0.25 + 1.1, depth / 2 + 0.05], P.dark);
     if (louvered) for (let slat = 0; slat < 9; slat++) b.box([doorWidth - 0.2, 0.05, 0.04], [x, 0.6 + slat * 0.18, depth / 2 + 0.06], P.dark);
     b.box([0.24, 0.24, 0.012], [x + doorWidth * 0.25, 2.05, depth / 2 + 0.055], P.signYellow);
+    b.detail(() => {
+      for (const y of [0.55, 1.35, 2.1]) hinge(b, [x - doorWidth / 2 + 0.04, y, depth / 2 + 0.045], 0.13);
+      doorHandle(b, [x + doorWidth / 2 - 0.12, 1.45, depth / 2 + 0.045]);
+    });
   }
+  b.detail(() => {
+    // Çatıda kaldırma ankrajları, kaidede topraklama bağlantısı.
+    for (const [sx, sz] of CORNERS) b.box([0.12, 0.05, 0.12], [sx * (width / 2 - 0.4), 0.25 + height + 0.205, sz * (depth / 2 - 0.35)], P.galvanized);
+    earthStrap(b, [[width / 2 - 0.3, 0.6, depth / 2 + 0.01], [width / 2 - 0.3, 0.26, depth / 2 + 0.01], [width / 2 - 0.3, 0.02, depth / 2 + 0.5]]);
+  });
   for (const side of [-1, 1]) b.box([0.04, 0.6, 1.2], [side * (width / 2 + 0.01), 0.25 + height - 0.6, 0], P.dark);
 }
 
@@ -374,6 +455,11 @@ export function buildKiosks(b: Builder) {
       b.box([0.04, 0.18, 0.04], [x + 0.55, 1.2, 1.16], P.dark);
     }
     b.box([0.24, 0.24, 0.012], [-1, 1.85, 1.16], P.signYellow);
+    b.detail(() => {
+      for (const x of [-1, 1]) for (const y of [0.5, 1.85]) hinge(b, [x - 0.66, y, 1.15], 0.12);
+      for (const [sx, sz] of CORNERS) liftingEye(b, [sx * 1.9, 2.8, sz * 0.55]);
+      nameplate(b, [0.2, 1.85, 1.15], 0.24, 0.1);
+    });
     b.shadowBox([4.4, 2.8, 2.5], [0, 1.4, 0]);
   });
   // Prefabrik köşkün temeli: kablo giriş boşlukları.
@@ -430,8 +516,19 @@ export function buildDrumYard(b: Builder) {
     for (const side of [-1, 1]) b.box([0.3, 0.22, 0.9 * scale], [x + side * 1.05 * scale * 0.82, 0.11, z], P.woodDark, { rotation: [0, 0, side * 28] });
   }
   // Açılmış makaranın ucu yere iner.
-  b.rod([ox + 8.6 + 0.9, 1.4, oz + 10.6 + 0.3], [ox + 10.2, 0.08, oz + 12.6], 0.06, P.cable);
-  b.rod([ox + 10.2, 0.08, oz + 12.6], [ox + 12.4, 0.08, oz + 13.4], 0.06, P.cable);
+  // Açılmış makaradan sarkan kablo yere iner, biraz kıvrılarak uzanır.
+  b.cable(
+    [
+      [ox + 9.5, 1.4, oz + 10.9],
+      [ox + 9.9, 0.7, oz + 11.7],
+      [ox + 10.4, 0.1, oz + 12.5],
+      [ox + 11.3, 0.07, oz + 12.9],
+      [ox + 12.1, 0.07, oz + 12.8],
+      [ox + 12.9, 0.07, oz + 13.4],
+    ],
+    0.06,
+    P.cable,
+  );
 }
 
 // --- Kablo Ekipmanları ---------------------------------------------------------------------------------------------
@@ -473,7 +570,8 @@ export function buildJointing(b: Builder) {
     }
     b.box([2.5, 0.12, 0.14], [0, 2.6, 0], P.galvanized);
     for (const x of [-0.7, 0, 0.7]) {
-      b.rod([x, 0, 0.35], [x, 1.15, 0.1], 0.06, P.cable);
+      // Kablo yerden yatık gelir, sehpaya doğru kıvrılarak dikleşir.
+      b.cable([[x + 0.1, 0.05, 1.05], [x, 0.08, 0.55], [x, 0.35, 0.2], [x, 1.15, 0.1]], 0.06, P.cable, { step: 0.2 });
       b.box([0.2, 0.06, 0.2], [x, 1.18, 0.1], P.steelDark);
       insulator(b, [x, 1.2, 0.1], [x, 2.35, 0.1], 0.14, 6, '#7f3a28');
       b.box([0.08, 0.2, 0.05], [x, 2.47, 0.1], P.galvanized);

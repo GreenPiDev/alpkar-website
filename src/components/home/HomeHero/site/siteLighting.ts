@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AMBIENT, type BakedLight } from './siteConfig';
+import { AMBIENT, type BakedLight, SHEEN } from './siteConfig';
 
 /**
  * Pişmiş ışık. Sahnede gerçek zamanlı ışık yoktur: yüzeylerin aydınlığı açılışta bir kez hesaplanır, modellerde köşe
@@ -11,6 +11,12 @@ import { AMBIENT, type BakedLight } from './siteConfig';
 const WRAP = 0.15;
 /** Işık haritası 8 bitlik sRGB dokudur: 1'in üstündeki ışınım bu çarpanla sıkıştırılıp malzemede geri açılır. */
 export const LIGHTMAP_SCALE = 4;
+/**
+ * Köşeye yazılan baskın ışığın şiddeti 8 bitte saklanır: karekökü bu ölçeğe bölünerek sıkıştırılır (zayıf ışıkta
+ * çözünürlük kalsın). Yüzey shader'ı aynı sabitle geri açar.
+ */
+export const LIGHT_ENCODE = 10;
+const UP = new THREE.Vector3(0, 1, 0);
 
 type PreparedLight = {
   position: THREE.Vector3;
@@ -20,10 +26,17 @@ type PreparedLight = {
   range: number;
   cosOuter: number;
   cosInner: number;
+  /** Yansıma için ağırlık: ışığın parlaklığının projektör rengine oranı (yansıma tek renkle, projektör rengiyle çizilir). */
+  weight: number;
 };
 
 /** Gölge düşüren kutu (dünya koordinatında). shadow: gölgenin koyuluğu, ao: dibindeki temas karartması. */
 export type Caster = { min: THREE.Vector3; max: THREE.Vector3; shadow: number; ao: number };
+
+const luminance = (color: THREE.Color) => color.r * 0.2126 + color.g * 0.7152 + color.b * 0.0722;
+/** Yansımanın rengi: projektörlerin sıcak beyazı (`SURFACE_UNIFORMS.uFloodColor` ile aynı). */
+export const FLOOD_SPECULAR = '#ffd6a0';
+const FLOOD_LUMINANCE = luminance(new THREE.Color(FLOOD_SPECULAR));
 
 function smoothstep(edge0: number, edge1: number, x: number) {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
@@ -37,6 +50,8 @@ export class Baker {
   private readonly moonColor = new THREE.Color().fromArray(AMBIENT.moonColor);
   readonly moonDirection = new THREE.Vector3().fromArray(AMBIENT.moonDirection).normalize();
   private readonly toLight = new THREE.Vector3();
+  private readonly incoming = new THREE.Vector3();
+  private readonly groundPoint = new THREE.Vector3();
 
   constructor(specs: readonly BakedLight[]) {
     this.lights = specs.map((spec) => {
@@ -50,6 +65,7 @@ export class Baker {
         range: spec.range,
         cosOuter: Math.cos(THREE.MathUtils.degToRad(spec.outer ?? 180)),
         cosInner: Math.cos(THREE.MathUtils.degToRad(spec.inner ?? 180)),
+        weight: luminance(new THREE.Color(spec.color)) / FLOOD_LUMINANCE,
       };
     });
   }
@@ -85,16 +101,45 @@ export class Baker {
     return (light.intensity / (distanceSq + 1)) * window * spot * facing;
   }
 
-  /** Yüzey rengi: malzeme rengi × (ortam + ay + ışıklar) × yere yakınlık karartması. */
-  shade(albedo: THREE.Color, point: THREE.Vector3, normal: THREE.Vector3, out: THREE.Color) {
+  /**
+   * Yüzey rengi: malzeme rengi × (ortam + ay + ışıklar + zeminden sıçrayan ışık) × yere yakınlık karartması.
+   * light verilirse baskın ışık yazılır: xyz gelen ışığın ağırlıklı yönü, w sıkıştırılmış şiddeti (`LIGHT_ENCODE`).
+   * Yansıma ekran kartında bu yönle hesaplanır; yüzey gerçek zamanlı ışık almadan projektöre göre parlar.
+   */
+  shade(albedo: THREE.Color, point: THREE.Vector3, normal: THREE.Vector3, out: THREE.Color, light?: THREE.Vector4) {
     this.ambient(normal, 1, out);
+    const incoming = this.incoming.set(0, 0, 0);
     for (let index = 0; index < this.lights.length; index++) {
       const amount = this.lightAmount(index, point, normal);
       if (amount === 0) continue;
-      const color = this.lights[index].color;
-      out.r += color.r * amount;
-      out.g += color.g * amount;
-      out.b += color.b * amount;
+      const source = this.lights[index];
+      out.r += source.color.r * amount;
+      out.g += source.color.g * amount;
+      out.b += source.color.b * amount;
+      // lightAmount, ışığa doğru birim vektörü toLight'ta bırakır.
+      incoming.addScaledVector(this.toLight, amount * source.weight);
+    }
+    // Zeminden sıçrayan ışık: projektör havuzunun içindeki yapıların yan ve alt yüzleri karanlıkta kaybolmasın.
+    // Aşağı bakan yüz tam, dik yüz yarı, yukarı bakan yüz hiç almaz; yükseldikçe azalır.
+    const facingDown = (1 - normal.y) * 0.5;
+    if (facingDown > 0.02) {
+      const fade = (SHEEN.bounce * facingDown) / (1 + Math.max(0, point.y) * 0.18);
+      const ground = this.groundPoint.set(point.x, 0, point.z);
+      for (let index = 0; index < this.lights.length; index++) {
+        const amount = this.lightAmount(index, ground, UP);
+        if (amount === 0) continue;
+        const color = this.lights[index].color;
+        out.r += color.r * amount * fade;
+        out.g += color.g * amount * fade;
+        out.b += color.b * amount * fade;
+      }
+    }
+    if (light) {
+      const strength = incoming.length();
+      if (strength > 1e-4) {
+        incoming.divideScalar(strength);
+        light.set(incoming.x, incoming.y, incoming.z, Math.sqrt(Math.min(1, strength / LIGHT_ENCODE)));
+      } else light.set(0, 1, 0, 0);
     }
     // Yere yakın yüzeyler ve aşağı bakan yüzler koyulaşır (pişmiş ortam kapanması yerine ucuz bir yaklaşım).
     const nearGround = 0.5 + 0.5 * smoothstep(0, 1.4, point.y);

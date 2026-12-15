@@ -2,14 +2,15 @@ import * as THREE from 'three';
 import { noise3 } from './siteBuilder';
 import { GROUND_COLORS as G, LAYOUT, PERIMETER_ROAD, TERRAIN } from './siteConfig';
 import { type Baker, type GroundFrame, LIGHTMAP_SCALE } from './siteLighting';
-import { applyGroundDetail } from './siteSurface';
+import { applyGroundDetail, type GroundLamp } from './siteSurface';
 
 /**
  * Zemin: tek düzlem, iki doku. Renk dokusu (toprak, çakıllı şalt sahası, yollar, kanal, tekerlek izleri) tuvalde
  * boyanır; ışık haritası `bakeGroundLight` ile pişer. Doku şantiyenin çevresindeki kareyi kaplar, düzlem ufka kadar
  * uzanır: dokunun kenar pikselleri dışarı doğru uzar, kenar şeridi bu yüzden düz renktir; uzak kısmı sis yutar.
  * Şantiyenin çevresi düzdür, uzaklaştıkça hafif tepelere döner; tepelerin yamaçları ay ışığına göre köşe renginde
- * gölgelenir. Ekran kartında üstüne ince tane ve leke eklenir (`applyGroundDetail`).
+ * gölgelenir. Ekran kartında üstüne ince tane ve leke eklenir (`applyGroundDetail`). Boyarken aynı şekillerden ayrıca
+ * küçük bir ıslaklık maskesi çizilir: su birikintileri ve aralıklı ıslak tekerlek izleri lambaları yansıtır.
  */
 
 function smoothstep(edge0: number, edge1: number, value: number) {
@@ -102,6 +103,9 @@ function random(seed: number) {
   };
 }
 
+/** Islaklık maskesinin çözünürlüğü: renk dokusunun dörtte biri (yansıma için yeterli, bellekte küçük). */
+const WET_DIVISOR = 4;
+
 export function paintGround(frame: GroundFrame) {
   const { size, extent } = frame;
   const canvas = document.createElement('canvas');
@@ -110,7 +114,18 @@ export function paintGround(frame: GroundFrame) {
   const context = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  if (!context) return texture;
+  // Islaklık maskesi: siyah zemine beyaz (ıslak). Saydamlık kullanılmaz, kırmızı kanal okunur.
+  const wetSize = Math.max(64, Math.round(size / WET_DIVISOR));
+  const wetCanvas = document.createElement('canvas');
+  wetCanvas.width = wetSize;
+  wetCanvas.height = wetSize;
+  const wetContext = wetCanvas.getContext('2d');
+  const wet = new THREE.CanvasTexture(wetCanvas);
+  wet.colorSpace = THREE.NoColorSpace;
+  if (!context || !wetContext) return { albedo: texture, wet };
+  wetContext.fillStyle = '#000';
+  wetContext.fillRect(0, 0, wetSize, wetSize);
+  const wetScale = wetSize / (extent * 2);
 
   const scale = size / (extent * 2);
   const px = (meters: number) => meters * scale;
@@ -339,6 +354,7 @@ export function paintGround(frame: GroundFrame) {
   stroke(trench, 1.1, G.trench);
 
   // Su birikintileri: üst üste binen elipslerden düzensiz biçim, çevresinde ıslak koyu toprak.
+  const wetLobes: number[][] = [];
   for (const [px0, pz0, rx, rz] of [
     [-6, 9, 2.2, 1.1],
     [14, -1, 1.6, 0.9],
@@ -366,6 +382,48 @@ export function paintGround(frame: GroundFrame) {
         context.ellipse(x(lx), z(lz), px(lrx + grow), px(lrz + grow), angle, 0, Math.PI * 2);
         context.fill();
       }
+    }
+    wetLobes.push(...lobes);
+  }
+
+  // Tekerlek izlerinde su: yolların izleri boyunca ince ıslak şeritler, rastgele lekelerle kesik kesik.
+  wetContext.lineCap = 'round';
+  wetContext.lineJoin = 'round';
+  wetContext.strokeStyle = 'rgba(255,255,255,0.55)';
+  wetContext.lineWidth = Math.max(1, 0.4 * wetScale);
+  for (const road of [haulRoad, craneRoad, yardRoad]) {
+    for (const offset of [-1.25, 1.25]) {
+      wetContext.beginPath();
+      road.forEach(([rx, rz], index) => {
+        const next = road[Math.min(road.length - 1, index + 1)];
+        const previous = road[Math.max(0, index - 1)];
+        const dx = next[0] - previous[0];
+        const dz = next[1] - previous[1];
+        const length = Math.hypot(dx, dz) || 1;
+        const wx = (rx + (-dz / length) * offset + extent) * wetScale;
+        const wz = (rz + (dx / length) * offset + extent) * wetScale;
+        if (index === 0) wetContext.moveTo(wx, wz);
+        else wetContext.lineTo(wx, wz);
+      });
+      wetContext.stroke();
+    }
+  }
+  wetContext.fillStyle = 'rgba(0,0,0,0.75)';
+  for (let index = 0; index < 1600; index++) {
+    wetContext.beginPath();
+    wetContext.arc(rand() * wetSize, rand() * wetSize, (0.8 + rand() * 2.2) * wetScale, 0, Math.PI * 2);
+    wetContext.fill();
+  }
+  // Birikintiler maskede en son: çevresi nemli (yarı), ortası su.
+  for (const [shade, grow] of [
+    ['#555', 0.7],
+    ['#fff', 0],
+  ] as const) {
+    wetContext.fillStyle = shade;
+    for (const [lx, lz, lrx, lrz, angle] of wetLobes) {
+      wetContext.beginPath();
+      wetContext.ellipse((lx + extent) * wetScale, (lz + extent) * wetScale, (lrx + grow) * wetScale, (lrz + grow) * wetScale, angle, 0, Math.PI * 2);
+      wetContext.fill();
     }
   }
 
@@ -403,11 +461,20 @@ export function paintGround(frame: GroundFrame) {
   context.fillRect(size - border, 0, border, size);
 
   texture.needsUpdate = true;
-  return texture;
+  wet.needsUpdate = true;
+  return { albedo: texture, wet };
 }
 
 /** Ufka kadar uzanan zemin; UV'ler doku karesine göre hesaplanır, yükseklik `terrainHeight`'tan. */
-export function createGround(albedo: THREE.Texture, lightMap: THREE.Texture, frame: GroundFrame, anisotropy: number, baker: Baker) {
+export function createGround(
+  albedo: THREE.Texture,
+  wet: THREE.Texture,
+  lamps: readonly GroundLamp[],
+  lightMap: THREE.Texture,
+  frame: GroundFrame,
+  anisotropy: number,
+  baker: Baker,
+) {
   const reach = 700;
   const segments = 140;
   const geometry = new THREE.PlaneGeometry(reach * 2, reach * 2, segments, segments);
@@ -444,7 +511,7 @@ export function createGround(albedo: THREE.Texture, lightMap: THREE.Texture, fra
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.deleteAttribute('normal');
 
-  for (const texture of [albedo, lightMap]) {
+  for (const texture of [albedo, lightMap, wet]) {
     texture.wrapS = THREE.ClampToEdgeWrapping;
     texture.wrapT = THREE.ClampToEdgeWrapping;
     texture.anisotropy = anisotropy;
@@ -457,6 +524,8 @@ export function createGround(albedo: THREE.Texture, lightMap: THREE.Texture, fra
       // MeshBasicMaterial ışık haritasını 1/π ile çarpar; sıkıştırma çarpanı da burada geri açılır.
       lightMapIntensity: Math.PI * LIGHTMAP_SCALE,
     }),
+    wet,
+    lamps,
   );
   const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = -1;

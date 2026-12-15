@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CAMERA, EXPOSURE, FOCUS, FRAME_RATE, SKY, type SiteProduct } from './siteConfig';
-import { createSite, type Site, type SiteProductSpot, type SiteQuality } from './siteScene';
+import { createSite, initialDetailLevel, type Site, type SiteDetailLevel, type SiteProductSpot, type SiteQuality } from './siteScene';
 
 /** Sahnenin sağdan (geniş ekranda pencere) ve alttan (telefonda pencere) kaplanan kısmı, piksel. */
 export type FrameInset = { right: number; bottom: number };
@@ -66,6 +66,8 @@ function pickSpot(ray: THREE.Ray, spots: readonly SiteProductSpot[], point: THRE
  * Şantiyenin tuvali. React Three Fiber yerine doğrudan three: tek tuval, tek sahne, kare döngüsü tamamen burada.
  * - Kare hızı: boşta 30, sürüklerken 60 (yüksek yenileme hızlı ekranda da). Ekran dışında, arka plandaki sekmede,
  *   sayfa kayarken ve hareket azaltmada (etkileşim yokken) hiç çizilmez.
+ * - Kalite bekçisi: kareler hedefin belirgin gerisinde kalırsa önce çözünürlük (1'e kadar), sonra yüzey ayrıntısı ve
+ *   toz, en son yakın plan ayrıntı katmanı kapanır. Geri açılmaz (açılıp kapanıp titremesin).
  * - Fare tekerleği yakalanmaz: sayfa her zaman kayar, sahneye yakınlaşma yoktur.
  * - Yatay sürükleme sahneyi çevirir (dokunmatikte de); dikey parmak hareketi sayfayı kaydırır (touch-action: pan-y).
  * - Ürün grupları (kullanıcı isteği, Aralık 2026): farede üstüne gelinen grup bildirilir (adı imleçte yazar), tıklama ya da
@@ -427,9 +429,10 @@ export default function SiteCanvas(props: SiteCanvasProps) {
     let cameraSettling = true;
     let highlightMoving = false;
     let readyFrames = 0;
-    // Çözünürlük bekçisi: kareler sürekli gecikiyorsa piksel oranı bir kademe düşer.
+    // Kalite bekçisi: kareler sürekli gecikiyorsa bir kademe düşülür (önce piksel oranı, sonra sahnenin ayrıntısı).
     let sampleFrames = 0;
     let slowFrames = 0;
+    let detailLevel: SiteDetailLevel = initialDetailLevel(quality);
 
     const render = (delta: number) => {
       if (!site) return;
@@ -439,7 +442,7 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       if (hoverClient && !drag?.axis) setHovered(pickAt(hoverClient.x, hoverClient.y));
       const { highlighted, selected } = callbacks();
       site.setHighlight(highlighted, selected);
-      highlightMoving = site.update(clock, delta);
+      highlightMoving = site.update(clock, delta, camera.position);
       const lightsOn = reducedMotion ? 1 : THREE.MathUtils.smoothstep(clock - introStart, -0.2, 0.9);
       renderer.toneMappingExposure = EXPOSURE * (readyFrames < 2 ? 1 : lightsOn);
 
@@ -473,9 +476,14 @@ export default function SiteCanvas(props: SiteCanvasProps) {
       sampleFrames++;
       if (now - lastRender > interval * 1.6) slowFrames++;
       if (sampleFrames >= 90) {
-        if (slowFrames > 45 && pixelRatio > 1) {
-          pixelRatio = Math.max(1, pixelRatio * 0.8);
-          resize();
+        if (slowFrames > 45) {
+          if (pixelRatio > 1) {
+            pixelRatio = Math.max(1, pixelRatio * 0.8);
+            resize();
+          } else if (detailLevel < 2 && site) {
+            detailLevel = (detailLevel + 1) as SiteDetailLevel;
+            site.setDetailLevel(detailLevel);
+          }
         }
         sampleFrames = 0;
         slowFrames = 0;

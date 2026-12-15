@@ -1,12 +1,16 @@
 import * as THREE from 'three';
-import { Builder, type Paint, type V3, vec } from './siteBuilder';
 import { EMISSIVE, KIOSK_LOAD_DROP, LAYOUT, PALETTE as P } from './siteConfig';
 import type { Baker } from './siteLighting';
+import { Builder, hash3, type Paint, type V3, vec } from './siteBuilder';
+import { anchorPlate, bolt, boltCircle, boltFrame, dial, doorHandle, earthStrap, extrude, hinge, jitter, liftingLug, nameplate } from './siteParts';
 import { buildKioskLoad } from './siteProducts';
+import { buildVehicleBody } from './siteVehicleBody';
 
 /**
  * Şantiyenin modelleri. Hepsi kodda, ilkel parçalardan (kutu, silindir, kiriş) kurulur; doku dosyası yoktur, rengi,
- * ışığı ve dipteki kirlenmesi köşe renginde pişer, yüzey lekesi ekran kartında konumdan üretilir (`siteSurface.ts`). Ölçüler gerçeğe yakın ama sadeleştirilmiştir (low-poly).
+ * ışığı ve dipteki kirlenmesi köşe renginde pişer; yüzey lekesi, yansıma ve yakın plan kenar aşınması ekran kartında
+ * hesaplanır (`siteSurface.ts`). Ölçüler gerçeğe yakın; ana kütleler sade, cıvata ve menteşe gibi küçük parçalar yalnızca
+ * yakın planda çizilen ayrıntı katmanındadır (`Builder.detail`, `siteParts.ts`).
  * Hareketli parçalar `Kit.part` ile kendi pivotlarında kurulur, animasyonu `siteScene.ts` sürer.
  */
 
@@ -103,17 +107,28 @@ export function truss(b: Builder, from: number, to: number, y: number, height: n
   }
 }
 
-/** Porselen izolatör: gövde ve etekler, iki nokta arasında. */
+/**
+ * İzolatör: iki nokta arasında gövde, iki ucunda galvaniz bağlantı başlığı ve eğimli etekler (büyük ve küçük
+ * etek sırayla, gerçek izolatördeki gibi). Etekler her zaman yukarı bakar (yağmur akar): alçak uç alta alınır.
+ */
 export function insulator(b: Builder, from: V3, to: V3, radius: number, sheds: number, paint: Paint = P.porcelain) {
   const start = vec(from);
   const end = vec(to);
-  const direction = end.clone().sub(start);
+  const [low, high] = start.y <= end.y ? [start, end] : [end, start];
+  const direction = high.clone().sub(low);
   const length = direction.length();
+  if (length < 1e-4) return;
   direction.normalize();
-  b.rod(start, end, radius * 0.5, paint, { segments: 6 });
+  const cap = Math.min(0.09, length * 0.07);
+  b.rod(low, high, radius * 0.42, paint, { segments: 8 });
+  b.rod(low, low.clone().addScaledVector(direction, cap), radius * 0.55, P.galvanized, { segments: 8 });
+  b.rod(high.clone().addScaledVector(direction, -cap), high, radius * 0.55, P.galvanized, { segments: 8 });
+  const pitch = (length - cap * 2) / sheds;
+  const height = Math.min(pitch * 0.85, radius * 0.9);
   for (let index = 0; index < sheds; index++) {
-    const center = start.clone().addScaledVector(direction, (length * (index + 0.5)) / sheds);
-    b.rod(center.clone().addScaledVector(direction, -0.03), center.clone().addScaledVector(direction, 0.03), radius, paint, { segments: 8 });
+    const center = low.clone().addScaledVector(direction, cap + pitch * (index + 0.5));
+    const shedRadius = sheds > 3 && index % 2 === 1 ? radius * 0.8 : radius;
+    b.shed(center.clone().addScaledVector(direction, -height / 2), center.clone().addScaledVector(direction, height / 2), shedRadius, paint);
   }
 }
 
@@ -188,6 +203,18 @@ export function buildEquipment(b: Builder) {
     b.box([0.65, 0.7, 0.5], [breakerX, 2.55, z], P.steel);
     insulator(b, [breakerX, 2.9, z], [breakerX, 4.6, z], 0.3, 9);
     b.box([0.85, 0.32, 0.34], [breakerX, 4.76, z], P.galvanized);
+    // Topraklama lamaları: parafudr ve kesici mesnetlerinden zemine.
+    earthStrap(b, [[arresterX + 0.16, 2.3, z], [arresterX + 0.16, 0.04, z], [arresterX + 0.6, 0.02, z + 0.3]]);
+    earthStrap(b, [[breakerX - 0.21, 1.9, z], [breakerX - 0.21, 0.04, z], [breakerX - 0.7, 0.02, z + 0.3]]);
+    b.detail(() => {
+      for (const [x, size] of [[arresterX, 0.5], [disconnectorX - 0.6, 0.46], [disconnectorX + 0.6, 0.46], [breakerX, 0.6]] as const) anchorPlate(b, [x, 0, z], size);
+      // Parafudr sayacı (kadranlı kutu) ve kesici mekanizma dolabının kapağı.
+      b.box([0.12, 0.17, 0.09], [arresterX + 0.2, 1.5, z], P.cabinetDark);
+      dial(b, [arresterX + 0.265, 1.52, z], 0.04, 'x');
+      hinge(b, [breakerX - 0.28, 2.55, z + 0.25], 0.5);
+      doorHandle(b, [breakerX + 0.25, 2.62, z + 0.25]);
+      nameplate(b, [breakerX, 2.8, z + 0.25], 0.18, 0.08);
+    });
     b.shadowBox([2.6, 4.8, 0.5], [(arresterX + breakerX) / 2, 2.4, z], 0.45, 0.3);
     terminals.push({
       arrester: new THREE.Vector3(arresterX, 4.3, z),
@@ -195,6 +222,12 @@ export function buildEquipment(b: Builder) {
       breaker: new THREE.Vector3(breakerX, 4.95, z),
     });
   }
+  // Ayırıcının ortak tahrik mili ve orta fazdaki kumanda mekanizması (kollu dolap).
+  const driveX = disconnectorX + 0.78;
+  b.rod([driveX, 2.28, zs[0]], [driveX, 2.28, zs[2]], 0.025, P.galvanized);
+  b.rod([driveX, 2.28, zs[1]], [driveX, 1.25, zs[1]], 0.025, P.galvanized);
+  b.box([0.3, 0.42, 0.22], [driveX, 1.0, zs[1] + 0.05], P.cabinet);
+  b.box([0.04, 0.05, 0.3], [driveX + 0.17, 1.0, zs[1] + 0.05], P.dark);
   return terminals;
 }
 
@@ -229,6 +262,30 @@ export function buildTransformer(b: Builder) {
     b.box([0.6, 1.6, 2], [2.5, 1.4, 0], P.transformer);
     b.box([0.35, 1.2, 0.9], [-2.38, 1.6, 0.8], P.steel);
     b.box([0.04, 0.42, 0.42], [-2.22, 2.35, -0.6], '#f2c21b', { rotation: [45, 0, 0] });
+    // Taban şasisi, topraklama lamaları, Buchholz rölesi ve genleşme tankına çıkan boru, basınç tahliye cihazı.
+    b.box([4.5, 0.14, 2.7], [0, 0.42, 0], P.steelDark);
+    for (const side of [-1, 1]) earthStrap(b, [[side * 2.21, 0.75, side * 1.1], [side * 2.21, 0.38, side * 1.1], [side * 2.9, 0.37, side * 1.4]]);
+    b.rod([0.85, 3.47, 0.55], [1.18, 3.72, 0.55], 0.05, P.transformer, { segments: 8 });
+    b.rod([1.18, 3.72, 0.55], [1.55, 3.92, 0.55], 0.05, P.transformer, { segments: 8 });
+    b.box([0.24, 0.2, 0.18], [1.18, 3.72, 0.55], P.steelDark);
+    b.cylinder(0.13, 0.14, [-0.5, 3.54, -0.85], P.steelDark, { segments: 10 });
+    // Dar yüzde merdiven.
+    for (const z of [-0.38, 0.06]) b.box([0.05, 2.9, 0.05], [-2.24, 1.95, z], P.galvanized);
+    for (let rung = 0; rung < 9; rung++) b.rod([-2.24, 0.75 + rung * 0.32, -0.38], [-2.24, 0.75 + rung * 0.32, 0.06], 0.016, P.galvanized);
+    b.detail(() => {
+      boltFrame(b, [0, 3.48, 0], 4.5, 2.7, 0.32, 0.024, P.transformer);
+      for (const [sx, sz] of CORNERS) liftingLug(b, [sx * 2.12, 3.47, sz * 1.22], sx * sz > 0 ? 45 : -45, P.transformer);
+      for (const offset of [-1, 0, 1]) boltCircle(b, [-1.4, 3.68, offset], 0.17, 8, 'y', 0.016, P.steelDark);
+      dial(b, [-2.205, 2.95, -0.15], 0.08, 'x');
+      nameplate(b, [-2.0, 2.45, 1.32], 0.26, 0.18);
+      // Kumanda dolabı: menteşeler, kol, etiket (yüzü -x yönünde).
+      b.place([-2.555, 0, 0.8], -90, () => {
+        hinge(b, [-0.4, 1.9, 0]);
+        hinge(b, [-0.4, 1.3, 0]);
+        doorHandle(b, [0.36, 1.65, 0]);
+        nameplate(b, [0, 2.05, 0], 0.2, 0.07);
+      });
+    });
     b.shadowBox([4.6, 3.5, 4.8], [0, 1.75, 0]);
     b.shadowBox([0.9, 1, 2.4], [1.65, 4.2, 0], 1, 0);
     b.hitBox([6.4, 5.8, 5.4], [0, 2.9, 0]);
@@ -310,45 +367,173 @@ export const CRANE_REST = { trolley: CRANE_TARGET.trolley, rope: 9 };
 /** Temelin üstü: dinlenme yönüne göre dönüş, araba ve halat boyu. */
 export const CRANE_PLINTH = { slew: -35, trolley: CRANE_TARGET.trolley, rope: 27 + 0.55 - KIOSK_LOAD_DROP - 0.32 };
 
-/** Ekskavatör: yürüyen aksam sabit; üst yapı, bom, arm ve kova ayrı pivotlarda. */
+/** Kepçenin koyu parçaları (yürüyüş takımı, şasi), sarı gövdeden ayrışır. */
+const EXCAVATOR_DARK = '#2c2d2f';
+const CHROME_ROD = '#cdd1d4';
+
+/**
+ * Paletli ekskavatör (≈14 t). Yürüyüş takımı sabit: yuvarlak uçlu paletler, üst yüzde pabuçlar, dışta avare ve yürüyüş
+ * dişlisi, alt makaralar, döner tabla. Üst yapı, bom, arm ve kova ayrı pivotlarda döner; üst yapıda arkası yuvarlak
+ * karşı ağırlık, panjurlu motor kaputu, egzoz, korkuluk, camlı kabin. Hidrolik silindirler (bomda iki, armda bir,
+ * kovada bir) iki parçadır: gövde bir uzva, piston kolu diğerine bağlı; her karede birbirine bakacak şekilde döner
+ * (`aim`), uzuv açıldıkça piston kolu gövdeden çıkar.
+ */
 export function buildExcavator(kit: Kit) {
   const position = LAYOUT.excavator;
   const b = kit.builder;
+  const track = new THREE.Shape();
+  track.moveTo(-1.62, 0);
+  track.lineTo(1.62, 0);
+  track.absarc(1.62, 0.38, 0.38, -Math.PI / 2, Math.PI / 2, false);
+  track.lineTo(-1.62, 0.76);
+  track.absarc(-1.62, 0.38, 0.38, Math.PI / 2, Math.PI * 1.5, false);
   b.place(position, 0, () => {
     for (const side of [-1, 1]) {
-      b.box([4, 0.75, 0.65], [0, 0.375, side * 1.15], P.tire);
-      b.box([3.3, 0.35, 0.5], [0, 0.55, side * 1.15], P.dark);
-      for (const x of [-1.75, 1.75]) b.cylinder(0.36, 0.7, [x, 0.38, side * 1.15], P.dark, { rotation: [90, 0, 0] });
+      const z = side * 1.15;
+      extrude(b, track, 0.6, '#2b2a28', { center: z, bevel: 0.03, finish: 'darkMetal', curveSegments: 8, grain: 1.3 });
+      // Pabuçlar (üst yüzde), dış yüzde şasi sacı, avare ve dişli, makaralar.
+      for (let index = 0; index < 16; index++) b.box([0.06, 0.045, 0.64], [-1.6 + index * 0.213, 0.775, z], '#3a3836', { finish: 'darkMetal', grain: 1.3 });
+      b.box([2.7, 0.3, 0.04], [0, 0.4, side * 1.465], '#3d3c39', { finish: 'darkMetal', grain: 1.3 });
+      for (const x of [-1.62, 1.62]) {
+        b.cylinder(0.3, 0.05, [x, 0.38, side * 1.47], '#55585b', { rotation: [90, 0, 0], segments: 16, finish: 'metal' });
+        b.cylinder(0.11, 0.08, [x, 0.38, side * 1.47], EXCAVATOR_DARK, { rotation: [90, 0, 0], segments: 8 });
+      }
+      for (const x of [-0.95, -0.32, 0.32, 0.95]) b.cylinder(0.1, 0.06, [x, 0.15, side * 1.47], '#4a4d50', { rotation: [90, 0, 0], segments: 10, finish: 'metal' });
+      b.cylinder(0.08, 0.06, [0, 0.66, side * 1.47], '#4a4d50', { rotation: [90, 0, 0], segments: 10, finish: 'metal' });
     }
-    b.box([1.4, 0.5, 1.4], [0, 0.8, 0], P.dark);
+    // Alt şasi ve döner tabla.
+    b.box([1.8, 0.4, 1.7], [0, 0.6, 0], EXCAVATOR_DARK);
+    b.cylinder(0.9, 0.16, [0, 0.93, 0], P.steelDark, { segments: 22 });
     b.shadowBox([4.2, 2.8, 3], [0, 1.4, 0]);
   });
+
   const base = kit.frame(position, 0);
   const upper = kit.part(base, [0, 1.05, 0]);
   const u = upper.builder;
-  u.box([3, 1.1, 2.3], [-0.3, 0.55, 0], P.excavator);
-  u.box([0.8, 1, 2.3], [-1.9, 0.6, 0], '#b8791f');
-  u.box([1.4, 0.4, 1.3], [-0.9, 1.3, -0.4], P.excavator);
-  u.rod([-0.5, 1.4, -0.7], [-0.5, 2.1, -0.7], 0.06, P.dark);
-  u.box([1, 1.4, 0.95], [0.7, 1.8, 0.65], P.excavator);
-  u.box([0.05, 0.9, 0.8], [1.22, 1.95, 0.65], P.glass, { grain: 0.35 });
-  u.box([0.85, 0.9, 0.05], [0.7, 1.95, 1.13], P.glass, { grain: 0.35 });
-  u.box([0.3, 0.12, 0.16], [1.05, 2.55, 0.65], EMISSIVE.lampFace.color, { emissive: 4 });
+  // Şasi, motor bölmesi ve arkası yuvarlak karşı ağırlık.
+  u.box([3.1, 0.18, 2.36], [-0.2, 0.09, 0], EXCAVATOR_DARK);
+  u.box([1.5, 0.92, 2.3], [-0.9, 0.64, 0], P.excavator);
+  const counterweight = new THREE.CylinderGeometry(1.15, 1.15, 0.86, 20, 1, false, Math.PI, Math.PI);
+  u.geometry(counterweight, new THREE.Matrix4().makeTranslation(-1.15, 0.61, 0), P.excavator, { smoothness: 1 });
+  counterweight.dispose();
+  u.box([0.06, 0.12, 2.0], [-2.28, 0.4, 0], EXCAVATOR_DARK);
+  u.box([1.4, 0.1, 2.16], [-0.95, 1.13, 0], P.excavator);
+  for (const side of [-1, 1]) for (let slat = 0; slat < 5; slat++) u.box([0.55, 0.03, 0.02], [-0.75, 0.42 + slat * 0.09, side * 1.156], EXCAVATOR_DARK);
+  // Sağ önde takım dolabı, egzoz, kaput üstünde korkuluk.
+  u.box([0.9, 0.72, 0.62], [0.78, 0.54, -0.86], P.excavator);
+  u.rod([-0.5, 1.15, -0.72], [-0.5, 1.72, -0.72], 0.05, EXCAVATOR_DARK, { segments: 8 });
+  u.cylinder(0.065, 0.06, [-0.5, 1.74, -0.72], EXCAVATOR_DARK, { segments: 8 });
+  for (const x of [-1.45, -0.75, -0.05]) u.rod([x, 1.18, -1.1], [x, 1.62, -1.1], 0.022, P.excavator);
+  u.rod([-1.45, 1.62, -1.1], [-0.05, 1.62, -1.1], 0.022, P.excavator);
+  // Kabin (sol ön): taban, camlı gövde, köşe dikmeleri, tavan; tavanda iş lambası.
+  const cab = { x: 0.68, z: 0.66 };
+  u.box([1.0, 0.3, 0.95], [cab.x, 0.33, cab.z], P.excavator);
+  u.box([0.96, 1.12, 0.91], [cab.x, 1.04, cab.z], P.glass, { grain: 0.35 });
+  for (const [dx, dz] of [[-0.48, -0.455], [0.48, -0.455], [0.48, 0.455], [-0.48, 0.455]] as const) {
+    u.box([0.07, 1.14, 0.07], [cab.x + dx, 1.05, cab.z + dz], EXCAVATOR_DARK);
+  }
+  u.box([0.05, 1.1, 0.05], [cab.x - 0.05, 1.05, cab.z + 0.465], EXCAVATOR_DARK);
+  u.box([1.0, 0.06, 0.95], [cab.x, 0.5, cab.z], EXCAVATOR_DARK);
+  u.box([1.08, 0.08, 1.02], [cab.x - 0.02, 1.65, cab.z], P.excavator);
+  u.box([0.3, 0.1, 0.16], [cab.x + 0.42, 1.74, cab.z], EMISSIVE.lampFace.color, { emissive: 4 });
+  u.rod([cab.x + 0.2, 0.55, cab.z + 0.5], [cab.x + 0.2, 1.4, cab.z + 0.5], 0.018, P.galvanized);
+  // Bom ayağının taşıyıcı sacları.
+  for (const dz of [-0.28, 0.28]) u.box([0.75, 1.0, 0.07], [0.95, 0.68, -0.35 + dz], P.excavator);
 
   const boom = kit.part(upper.pivot, [0.9, 1.15, -0.35], [0, 0, EXCAVATOR_REST.boom]);
-  boom.builder.beam([0, 0, 0], [2.6, 1.7, 0], 0.4, P.excavator, { depth: 0.42 });
-  boom.builder.beam([2.6, 1.7, 0], [4.4, 1, 0], 0.34, P.excavator, { depth: 0.38 });
-  boom.builder.rod([0.4, -0.25, 0.26], [2.2, 1.25, 0.26], 0.07, P.galvanized);
+  const bo = boom.builder;
+  // Bom: kutu kesitli, kökten uca daralan "muz" biçimi; dirseklerde yuvarlak geçiş, pim yuvaları.
+  bo.beam([0, 0, 0], [1.35, 1.28, 0], 0.52, P.excavator, { depth: 0.5 });
+  bo.cylinder(0.27, 0.5, [1.35, 1.28, 0], P.excavator, { rotation: [90, 0, 0], segments: 12 });
+  bo.beam([1.35, 1.28, 0], [2.75, 1.7, 0], 0.48, P.excavator, { depth: 0.48 });
+  bo.cylinder(0.25, 0.48, [2.75, 1.7, 0], P.excavator, { rotation: [90, 0, 0], segments: 12 });
+  bo.beam([2.75, 1.7, 0], [4.4, 1.0, 0], 0.38, P.excavator, { depth: 0.44 });
+  bo.cylinder(0.2, 0.5, [4.4, 1.0, 0], P.excavator, { rotation: [90, 0, 0], segments: 12 });
+  for (const [x, y, length] of [[0, 0, 0.72], [4.4, 1.0, 0.6]] as const) bo.cylinder(0.09, length, [x, y, 0], P.steelDark, { rotation: [90, 0, 0], segments: 8 });
+  bo.box([0.32, 0.26, 0.62], [1.9, 1.12, 0], P.excavator);
+  bo.box([0.3, 0.3, 0.3], [1.7, 1.8, 0], P.excavator);
+  // Hidrolik hortumlar bomun sırtı boyunca.
+  for (const dz of [-0.12, 0.12]) bo.cable([[0.25, 0.45, dz], [1.35, 1.6, dz], [2.75, 2.0, dz], [4.15, 1.35, dz]], 0.028, P.cable, { step: 0.4 });
 
   const stick = kit.part(boom.pivot, [4.4, 1, 0], [0, 0, EXCAVATOR_REST.stick]);
-  stick.builder.beam([0, 0.2, 0], [0.3, -2.5, 0], 0.3, P.excavator, { depth: 0.34 });
-  stick.builder.rod([-0.2, 0.4, 0.22], [0.05, -1.4, 0.22], 0.06, P.galvanized);
+  const st = stick.builder;
+  st.beam([-0.05, 0.85, 0], [0.12, -0.9, 0], 0.36, P.excavator, { depth: 0.36 });
+  st.beam([0.12, -0.9, 0], [0.3, -2.5, 0], 0.3, P.excavator, { depth: 0.34 });
+  st.box([0.22, 0.22, 0.3], [-0.15, 0.75, 0], P.excavator);
+  st.box([0.2, 0.2, 0.3], [-0.22, 0.4, 0], P.excavator);
+  st.cylinder(0.15, 0.42, [0.3, -2.5, 0], P.excavator, { rotation: [90, 0, 0], segments: 10 });
 
   const bucket = kit.part(stick.pivot, [0.3, -2.5, 0], [0, 0, EXCAVATOR_REST.bucket]);
-  bucket.builder.box([0.9, 0.7, 0.95], [0.35, -0.25, 0], P.steelDark);
-  for (const z of [-0.3, 0, 0.3]) bucket.builder.box([0.2, 0.08, 0.1], [0.85, -0.55, z], P.galvanized);
+  const bu = bucket.builder;
+  // Kova: kavisli sırt, düz ağız, kesici kenarda dişler; arkasında bağlantı kulakları.
+  const shell = new THREE.Shape();
+  shell.moveTo(-0.12, 0.12);
+  shell.lineTo(0.45, 0.2);
+  shell.quadraticCurveTo(1.0, 0.12, 1.0, -0.42);
+  shell.lineTo(0.92, -0.72);
+  shell.lineTo(0.15, -0.3);
+  shell.closePath();
+  extrude(bu, shell, 0.95, P.steelDark, { bevel: 0.03, curveSegments: 8, grain: 1.4 });
+  const lip = new THREE.Vector3(0.92, -0.72, 0);
+  const tooth = new THREE.Vector3(0.77, -0.42, 0).normalize();
+  for (const z of [-0.36, -0.18, 0, 0.18, 0.36]) bu.beam(lip.clone().setZ(z), lip.clone().addScaledVector(tooth, 0.16).setZ(z), 0.06, P.steelDark, { depth: 0.08 });
+  bu.box([0.2, 0.18, 0.5], [-0.25, 0.25, 0], EXCAVATOR_DARK);
 
-  return { upper: upper.pivot, boom: boom.pivot, stick: stick.pivot, bucket: bucket.pivot };
+  // Hidrolik silindirler. a: gövdenin bağlandığı nokta (A uzvunda), b: piston kolunun ucu (B uzvunda), pivot: B'nin A'daki
+  // eklemi; açı: eklemin z dönüşü. Gövde a'dan b'ye, kol b'den a'ya bakar.
+  type Joint = 'boom' | 'stick' | 'bucket';
+  const hydraulics: { joint: Joint; barrel: THREE.Object3D; rod: THREE.Object3D; a: THREE.Vector2; b: THREE.Vector2; pivot: THREE.Vector2 }[] = [];
+  const solve = (a: THREE.Vector2, bLocal: THREE.Vector2, pivot: THREE.Vector2, degrees: number) => {
+    const angle = THREE.MathUtils.degToRad(degrees);
+    const bInA = bLocal.clone().rotateAround(new THREE.Vector2(), angle).add(pivot);
+    const aInB = a.clone().sub(pivot).rotateAround(new THREE.Vector2(), -angle);
+    return {
+      barrel: Math.atan2(bInA.y - a.y, bInA.x - a.x),
+      rod: Math.atan2(aInB.y - bLocal.y, aInB.x - bLocal.x),
+      length: bInA.distanceTo(a),
+    };
+  };
+  const hydraulic = (
+    joint: Joint,
+    parentA: THREE.Object3D,
+    parentB: THREE.Object3D,
+    a: readonly [number, number, number],
+    bLocal: readonly [number, number, number],
+    pivot: readonly [number, number],
+    offsets: readonly number[],
+    radius: number,
+  ) => {
+    const pa = new THREE.Vector2(a[0], a[1]);
+    const pb = new THREE.Vector2(bLocal[0], bLocal[1]);
+    const pp = new THREE.Vector2(pivot[0], pivot[1]);
+    const rest = solve(pa, pb, pp, EXCAVATOR_REST[joint]);
+    const barrel = kit.part(parentA, a, [0, 0, THREE.MathUtils.radToDeg(rest.barrel)]);
+    const rod = kit.part(parentB, bLocal, [0, 0, THREE.MathUtils.radToDeg(rest.rod)]);
+    const barrelLength = rest.length * 0.6;
+    const rodLength = rest.length * 0.62;
+    for (const dz of offsets) {
+      barrel.builder.cylinder(radius * 1.15, 0.16, [0, 0, dz], P.excavator, { rotation: [90, 0, 0], segments: 10 });
+      barrel.builder.rod([0, 0, dz], [barrelLength, 0, dz], radius, P.excavator, { segments: 10 });
+      barrel.builder.rod([barrelLength - 0.08, 0, dz], [barrelLength, 0, dz], radius * 1.12, EXCAVATOR_DARK, { segments: 10 });
+      rod.builder.rod([0, 0, dz], [rodLength, 0, dz], radius * 0.55, CHROME_ROD, { segments: 8, finish: 'metal' });
+      rod.builder.cylinder(radius * 0.9, 0.14, [0, 0, dz], EXCAVATOR_DARK, { rotation: [90, 0, 0], segments: 10 });
+    }
+    hydraulics.push({ joint, barrel: barrel.pivot, rod: rod.pivot, a: pa, b: pb, pivot: pp });
+  };
+  hydraulic('boom', upper.pivot, boom.pivot, [1.25, 0.45, -0.35], [1.9, 1.0, 0], [0.9, 1.15], [-0.34, 0.34], 0.1);
+  hydraulic('stick', boom.pivot, stick.pivot, [1.7, 1.95, 0], [-0.15, 0.75, 0], [4.4, 1.0], [0], 0.1);
+  hydraulic('bucket', stick.pivot, bucket.pivot, [-0.22, 0.4, 0], [-0.3, 0.3, 0], [0.3, -2.5], [0], 0.08);
+
+  /** Uzuvların açılarına göre silindirleri birbirine çevirir (her karede, açılar ayarlandıktan sonra). */
+  const aim = (state: Record<Joint, number>) => {
+    for (const item of hydraulics) {
+      const solved = solve(item.a, item.b, item.pivot, state[item.joint]);
+      item.barrel.rotation.z = solved.barrel;
+      item.rod.rotation.z = solved.rod;
+    }
+  };
+
+  return { upper: upper.pivot, boom: boom.pivot, stick: stick.pivot, bucket: bucket.pivot, aim };
 }
 
 /** Ekskavatörün dinlenme açıları (derece): kova kanalın ucunda. */
@@ -472,7 +657,23 @@ export function buildLightTower(b: Builder, lamp: THREE.Vector3, target: THREE.V
     ] as const) {
       b.box([0.6, 0.45, 0.18], [x, lamp.y + y, 0], P.dark, { rotation: [tilt, 0, 0] });
       b.box([0.5, 0.36, 0.04], [x, lamp.y + y, 0.11], EMISSIVE.lampFace.color, { emissive: EMISSIVE.lampFace.strength, rotation: [tilt, 0, 0] });
+      // Siperlik: lambanın üstünde öne uzanan sac, ışığı aşağı toplar.
+      b.box([0.64, 0.025, 0.26], [x, lamp.y + y + 0.25, 0.12], P.dark, { rotation: [tilt, 0, 0] });
     }
+    // Teleskopik direğin bilezikleri, direk boyunca inen besleme kablosu ve bağlantı kutusu.
+    for (const y of [5.2, 8.6]) b.box([0.34, 0.1, 0.34], [0, y, 0], P.steelDark);
+    b.cable(
+      [
+        [0.2, lamp.y - 0.4, -0.05],
+        [0.17, 6, -0.12],
+        [0.17, 2.4, -0.15],
+        [0.35, 1.5, -0.5],
+      ],
+      0.018,
+      P.cable,
+      { step: 0.8 },
+    );
+    b.box([0.32, 0.4, 0.2], [0, 1.75, -0.22], '#d6d2c7');
     b.shadowBox([3.2, 1.7, 3.2], [0, 0.85, -0.4], 0.8, 0.8);
   });
   return [-0.7, 0.7].flatMap((x) => [0.25, -0.35].map((y) => b.world([lamp.x, 0, lamp.z]).add(new THREE.Vector3(x * Math.cos(heading), lamp.y + y, -x * Math.sin(heading)))));
@@ -517,27 +718,20 @@ export function buildCamp(b: Builder) {
   });
 }
 
-/** Kamyonet: kapının içinde, farları açık; tepe lambalarının yerlerini döndürür. */
+/**
+ * Kamyonet: kapının içinde, farları açık, tavanında sarı tepe lambaları (şantiye aracı). Gövde çevre yolundaki
+ * araçlarla aynı modeldir (`siteVehicleBody.ts`), burada kapıdan içeri (-z) bakar. Lambaların dünya konumlarını döndürür.
+ */
 export function buildPickup(b: Builder) {
-  const lights: THREE.Vector3[] = [];
-  b.place(LAYOUT.pickup, 0, () => {
-    for (const x of [-0.85, 0.85]) for (const z of [-1.6, 1.5]) b.cylinder(0.38, 0.28, [x, 0.38, z], P.tire, { rotation: [0, 0, 90], segments: 10 });
-    b.box([1.9, 0.55, 5], [0, 0.72, 0], P.white);
-    b.box([1.8, 0.85, 2.2], [0, 1.42, -0.55], P.white);
-    b.box([1.62, 0.55, 0.05], [0, 1.45, -1.67], P.glass, { rotation: [-18, 0, 0], grain: 0.35 });
-    for (const x of [-0.91, 0.91]) b.box([0.04, 0.5, 1.7], [x, 1.5, -0.55], P.glass, { grain: 0.35 });
-    b.box([1.9, 0.45, 0.08], [0, 1.2, 2.46], P.white);
-    for (const x of [-0.92, 0.92]) b.box([0.08, 0.45, 2.3], [x, 1.2, 1.35], P.white);
-    for (const x of [-0.62, 0.62]) {
-      b.box([0.36, 0.16, 0.05], [x, 0.86, -2.52], EMISSIVE.headlight.color, { emissive: EMISSIVE.headlight.strength });
-      b.box([0.16, 0.24, 0.05], [x * 1.35, 1.0, 2.52], EMISSIVE.tailLight.color, { emissive: EMISSIVE.tailLight.strength });
-    }
-    b.box([1.3, 0.12, 0.26], [0, 1.92, -0.7], '#7a4a12');
-    b.shadowBox([1.9, 1.9, 5], [0, 0.95, 0]);
-    lights.push(b.world([-0.45, 2.0, -0.7]), b.world([0.45, 2.0, -0.7]));
+  let beacons: THREE.Vector3[] = [];
+  let headlights: THREE.Vector3[] = [];
+  b.place(LAYOUT.pickup, 90, () => {
+    const lamps = buildVehicleBody(b, 'pickup', P.white, { beacons: true, cargo: true });
+    b.shadowBox([5.4, 1.9, 1.95], [0, 0.95, 0]);
+    beacons = lamps.roof.map((lamp) => b.world(lamp));
+    headlights = lamps.heads.map((lamp) => b.world(lamp));
   });
-  const headlights = [-0.62, 0.62].map((x) => vec(LAYOUT.pickup).add(new THREE.Vector3(x, 0.86, -2.56)));
-  return { beacons: lights, headlights };
+  return { beacons, headlights };
 }
 
 /** Kanat taşıyan tır (türbinin sıradaki kanadı). Tepe lambasının yerini döndürür. */
@@ -599,33 +793,82 @@ export function buildWorker(b: Builder, position: V3, yaw: number, pose: 'stand'
   });
 }
 
-/** Kablo makarası. yaw: y dönüşü (derece), raised: döşeme sehpasında, scale: büyüklük, lagged: kalasla kapatılmış. */
+/** Makara flanşlarının ahşap tonları (yeni, güneş görmüş, eski): her makara konumuna göre birini alır. */
+const DRUM_WOOD = ['#93693f', '#a27c4d', '#7c6043'] as const;
+
+/**
+ * Kablo makarası. yaw: y dönüşü (derece), raised: döşeme sehpasında, scale: büyüklük, lagged: kalasla kapatılmış.
+ * Flanşlar ahşap, dış yüzlerinde çapraz takviye çıtaları, ortada çelik göbek sacı ve mil deliği; birinin üstünde kablo
+ * etiketi. Açık makarada kablo sargısı tur tur okunur, üst katın bir kısmı açılmış (basamak), kablonun ucu flanşın
+ * üstünden dışarı çıkıp kırmızı başlıkla biter. Kalaslı makarada kalaslar tek tek, iki çelik bantla sarılı.
+ */
 export function buildDrum(b: Builder, position: V3, yaw: number, raised = false, scale = 1, lagged = false) {
+  const p = vec(position);
+  const wood = DRUM_WOOD[Math.floor(hash3(p.x * 0.37, 0, p.z * 0.53) * DRUM_WOOD.length)];
   b.place(
     position,
     yaw,
     () => {
       const y = raised ? 1.4 : 1.05;
-      for (const z of [-0.58, 0.58]) b.cylinder(1.05, 0.1, [0, y, z], P.wood, { rotation: [90, 0, 0], segments: 14 });
-      if (lagged) {
-        // Kalaslar: makaranın çevresinde, aralarında koyu derz.
-        b.cylinder(0.97, 1.06, [0, y, 0], P.wood, { rotation: [90, 0, 0], segments: 14 });
-        for (let index = 0; index < 14; index++) {
-          const angle = (index / 14) * Math.PI * 2;
-          b.box([0.04, 0.04, 1.07], [Math.cos(angle) * 0.975, y + Math.sin(angle) * 0.975, 0], P.woodDark);
+      for (const z of [-0.58, 0.58]) {
+        const out = Math.sign(z);
+        const face = z + out * 0.06;
+        b.cylinder(1.05, 0.12, [0, y, z], wood, { rotation: [90, 0, 0], segments: 28, finish: 'wood' });
+        // Takviye çıtaları (# biçiminde) ve çelik göbek sacı.
+        for (const offset of [-0.36, 0.36]) {
+          b.box([1.82, 0.11, 0.05], [0, y + offset, face + out * 0.02], P.woodDark, { finish: 'wood' });
+          b.box([0.11, 1.82, 0.05], [offset, y, face + out * 0.065], P.woodDark, { finish: 'wood' });
         }
-      } else {
-        b.cylinder(0.88, 1.06, [0, y, 0], P.cable, { rotation: [90, 0, 0], segments: 14 });
+        b.cylinder(0.24, 0.02, [0, y, face + out * 0.1], P.steelDark, { rotation: [90, 0, 0], segments: 14 });
+        b.cylinder(0.09, 0.03, [0, y, face + out * 0.1], P.dark, { rotation: [90, 0, 0], segments: 10 });
+        b.detail(() => {
+          for (const [bx, by] of CORNERS) bolt(b, [bx * 0.36, y + by * 0.36, face + out * 0.1], 'z', 0.025);
+          boltCircle(b, [0, y, face + out * 0.115], 0.18, 6, 'z', 0.018, P.galvanized);
+        });
       }
-      b.cylinder(0.16, 1.3, [0, y, 0], P.steelDark, { rotation: [90, 0, 0], segments: 8 });
+      // Kablo etiketi (kâğıt, flanşın dışında).
+      b.box([0.3, 0.2, 0.01], [0.6, y + 0.55, 0.648], '#e6e2d6', { finish: 'matte' });
+      if (lagged) {
+        // Kalaslar ve iki çelik bant.
+        const planks = 22;
+        for (let index = 0; index < planks; index++) {
+          const angle = (index / planks) * Math.PI * 2;
+          const tone = index % 3 === 0 ? P.woodDark : wood;
+          b.box([0.05, 0.27, 1.04], [Math.cos(angle) * 0.97, y + Math.sin(angle) * 0.97, 0], tone, {
+            rotation: [0, 0, THREE.MathUtils.radToDeg(angle)],
+            finish: 'wood',
+          });
+        }
+        for (const z of [-0.3, 0.3]) b.cylinder(1.005, 0.035, [0, y, z], P.galvanized, { rotation: [90, 0, 0], segments: 28 });
+      } else {
+        // Sargı: alt kat dolu, üst kat yarısına kadar; turlar sığ oluklarla okunur.
+        b.cylinder(0.84, 1.04, [0, y, 0], P.cable, { rotation: [90, 0, 0], segments: 22 });
+        const turns = 8;
+        for (let turn = 0; turn < turns; turn++) {
+          const z = -0.47 + (turn / (turns - 1)) * 0.94;
+          const outer = turn < 5;
+          b.cylinder(outer ? 0.9 : 0.865, 0.1, [0, y, z], P.cable, { rotation: [90, 0, 0], segments: 22 });
+        }
+        // Kablonun ucu: üst kattan çıkıp flanşın üstünden dışarı sarkar, kırmızı başlıkla biter.
+        const end = [
+          [-0.15, y + 0.9, 0.0],
+          [0.15, y + 0.98, 0.32],
+          [0.32, y + 1.07, 0.62],
+          [0.42, y + 0.92, 0.78],
+          [0.47, y + 0.7, 0.8],
+        ] as const;
+        b.cable(end, 0.04, P.cable, { step: 0.12 });
+        b.cylinder(0.05, 0.12, [0.47, y + 0.64, 0.8], P.barrierRed, { segments: 8, finish: 'plastic' });
+      }
+      b.cylinder(0.16, 1.36, [0, y, 0], P.steelDark, { rotation: [90, 0, 0], segments: 10 });
       if (raised) {
-        for (const z of [-0.8, 0.8]) {
+        for (const z of [-0.82, 0.82]) {
           b.beam([-0.7, 0, z], [0, y, z], 0.1, P.steelDark);
           b.beam([0.7, 0, z], [0, y, z], 0.1, P.steelDark);
         }
-        b.rod([0, y, -1], [0, y, 1], 0.05, P.galvanized);
+        b.rod([0, y, -1.02], [0, y, 1.02], 0.05, P.galvanized);
       }
-      b.shadowBox([2.1, y + 1.05, 1.3], [0, (y + 1.05) / 2, 0]);
+      b.shadowBox([2.1, y + 1.05, 1.4], [0, (y + 1.05) / 2, 0]);
     },
     scale,
   );
@@ -633,7 +876,8 @@ export function buildDrum(b: Builder, position: V3, yaw: number, raised = false,
 
 /** Trafik konisi. */
 export function buildCone(b: Builder, position: V3) {
-  b.place(position, 0, () => {
+  const p = vec(position);
+  b.placeTilted(p, [jitter(p.x, p.z, 4, 1), jitter(p.x, p.z, 180, 2), jitter(p.x, p.z, 4, 3)], () => {
     b.box([0.38, 0.04, 0.38], [0, 0.02, 0], P.dark);
     b.cone(0.16, 0.72, [0, 0.4, 0], P.cone, { segments: 8 });
     b.cylinder(0.085, 0.1, [0, 0.44, 0], P.white, { segments: 8 });
@@ -642,7 +886,8 @@ export function buildCone(b: Builder, position: V3) {
 
 /** Plastik bariyer (kırmızı / beyaz sırayla). */
 export function buildBarrier(b: Builder, position: V3, yaw: number, white: boolean) {
-  b.place(position, yaw, () => {
+  const p = vec(position);
+  b.placeTilted(p, [jitter(p.x, p.z, 1.5, 4), yaw + jitter(p.x, p.z, 6, 5), jitter(p.x, p.z, 1.5, 6)], () => {
     b.box([1.2, 0.7, 0.3], [0, 0.5, 0], white ? P.white : P.barrierRed);
     for (const x of [-0.45, 0.45]) b.box([0.2, 0.15, 0.6], [x, 0.08, 0], white ? P.white : P.barrierRed);
     b.shadowBox([1.2, 0.85, 0.4], [0, 0.42, 0], 0.8, 0.5);
@@ -669,14 +914,25 @@ export function buildPile(b: Builder, position: V3, radius: number, height: numb
 export function buildStacks(b: Builder) {
   b.place([2, 0, -40], 8, () => {
     for (const x of [-2.6, 0, 2.6]) b.box([0.3, 0.2, 2.4], [x, 0.1, 0], P.wood);
-    for (let layer = 0; layer < 2; layer++) for (let index = 0; index < 4; index++) b.box([7, 0.34, 0.3], [0, 0.37 + layer * 0.36, -0.75 + index * 0.5], '#4d5a66');
+    // Profiller elle istiflenmiş: boyları, uçları ve açıları biraz farklı.
+    for (let layer = 0; layer < 2; layer++) {
+      for (let index = 0; index < 4; index++) {
+        const salt = layer * 4 + index;
+        b.box([7 - Math.abs(jitter(salt, 1, 0.5, 7)), 0.34, 0.3], [jitter(salt, 2, 0.25, 8), 0.37 + layer * 0.36, -0.75 + index * 0.5], '#4d5a66', {
+          rotation: [0, jitter(salt, 3, 1.6, 9), 0],
+        });
+      }
+    }
     b.shadowBox([7, 0.9, 2.4], [0, 0.45, 0]);
   });
   b.place([50, 0, -33], -15, () => {
     const rows = [3, 2, 1];
     rows.forEach((count, layer) => {
       for (let index = 0; index < count; index++) {
-        b.cylinder(0.3, 6, [0, 0.3 + layer * 0.52, (index - (count - 1) / 2) * 0.62], '#62717c', { rotation: [0, 0, 90], segments: 10 });
+        b.cylinder(0.3, 6, [jitter(layer, index, 0.3, 10), 0.3 + layer * 0.52, (index - (count - 1) / 2) * 0.62], '#62717c', {
+          rotation: [0, jitter(layer, index, 2, 11), 90],
+          segments: 12,
+        });
       }
     });
     b.shadowBox([6, 1.6, 2], [0, 0.8, 0]);

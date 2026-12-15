@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gsap } from '../../../../animations/gsap';
 import { Builder, catenary, vec } from './siteBuilder';
-import { ACCENT, ACTIONS, CURRENT, FOCUS, LAYOUT, LIGHTS, PALETTE as P, SITE_PRODUCTS, type SiteAction, type SiteProduct, SKY } from './siteConfig';
+import { ACCENT, ACTIONS, CURRENT, DETAIL, FOCUS, LAYOUT, LIGHTS, PALETTE as P, SITE_PRODUCTS, type SiteAction, type SiteProduct, SKY } from './siteConfig';
 import {
   createCurrent,
   createDust,
@@ -63,7 +63,7 @@ import {
   buildSubstationShell,
   focusBox,
 } from './siteProducts';
-import { applySurfaceDetail } from './siteSurface';
+import { applySurfaceDetail, type GroundLamp, SURFACE_UNIFORMS } from './siteSurface';
 import { createVehicles } from './siteVehicles';
 import { createWalkers } from './siteWalkers';
 
@@ -91,10 +91,25 @@ export type SiteProductSpot = {
   anchor: THREE.Vector3;
 };
 
+/**
+ * Kalite kademesi: 0 tam; 1 yüzey dokusu, kenar ayrıntısı ve hüzmelerdeki toz kapalı; 2 ayrıca yakın plan ayrıntı
+ * katmanı kapalı. Kareler gecikirse SiteCanvas kademe kademe indirir.
+ */
+export type SiteDetailLevel = 0 | 1 | 2;
+
+/** Açılış kademesi: zayıf cihazda (çoğu telefon) yüzey dokusu ve kenar ayrıntısı baştan kapalı, yansıma açık. */
+export function initialDetailLevel(quality: SiteQuality): SiteDetailLevel {
+  return quality === 'low' ? 1 : 0;
+}
+
 export type Site = {
   scene: THREE.Scene;
-  /** Kareyi ilerletir; sıradaki işi zamanı gelince başlatır. Vurgu geçişi sürüyorsa true döner. */
-  update: (time: number, delta: number) => boolean;
+  /**
+   * Kareyi ilerletir; sıradaki işi zamanı gelince başlatır. eye: kameranın konumu (yakın plan ayrıntısı buna göre
+   * açılır). Vurgu geçişi sürüyorsa true döner.
+   */
+  update: (time: number, delta: number, eye: THREE.Vector3) => boolean;
+  setDetailLevel: (level: SiteDetailLevel) => void;
   setPointScale: (scale: number) => void;
   products: readonly SiteProductSpot[];
   /** Üstüne gelinen ve seçili ürün grubu: grup aydınlanır, zeminde köşe işaretleri belirir; seçimde gerisi kararır. */
@@ -237,6 +252,13 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   // Kablo kanalı: kenarında toprak yığınları, kanalın ucunda bariyerler. Döşenen kablo "Kablolar" grubundadır.
   const trench = LAYOUT.trench.map((point) => vec(point));
   const laid = polylineUntil(trench, LAYOUT.cableLaid).map((point) => point.setY(0.1));
+  // Kanalda serilen kablo düz çizgi değil: aralarına hafif yanal kıvrımlar giren yumuşak bir eğri.
+  const laidCurve = laid.flatMap((point, index) => {
+    if (index === laid.length - 1) return [point];
+    const next = laid[index + 1];
+    const side = new THREE.Vector3(-(next.z - point.z), 0, next.x - point.x).normalize();
+    return [point, ...[0.33, 0.66].map((t, step) => point.clone().lerp(next, t).addScaledVector(side, (step === 0 ? 1 : -1) * 0.14 * ((index % 2) * 2 - 1)))];
+  });
   for (let index = 0; index < trench.length - 1; index++) {
     const from = trench[index];
     const to = trench[index + 1];
@@ -310,11 +332,17 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   {
     const cables = kitOf('cables').builder;
     buildDrumYard(cables);
-    for (let index = 0; index < laid.length - 1; index++) cables.rod(laid[index], laid[index + 1], 0.07, P.cable, { segments: 5 });
+    cables.cable(laidCurve, 0.07, P.cable, { step: 0.6 });
     const laidEnd = laid[laid.length - 1];
     const drum = laidEnd.clone().add(new THREE.Vector3(1.4, 0, 2.4));
     buildDrum(cables, drum, 25, true);
-    cables.rod(drum.clone().setY(0.55 + 1.4), laidEnd, 0.06, P.cable);
+    // Makaradan kanala inen kablo: kendi ağırlığıyla sarkar, yere değdiği yerde yatar.
+    const top = drum.clone().setY(0.55 + 1.4);
+    cables.cable(
+      [top, top.clone().lerp(laidEnd, 0.35).setY(1.25), top.clone().lerp(laidEnd, 0.7).setY(0.35), laidEnd.clone().setY(0.12)],
+      0.06,
+      P.cable,
+    );
     cables.hitBox([3.2, 2.8, 2.6], [drum.x, 1.4, drum.z]);
   }
   const jointLamp = buildJointing(kitOf('cableAccessories').builder);
@@ -354,8 +382,15 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   const frame = { size: quality === 'high' ? 1280 : 768, extent: GROUND_EXTENT };
   const lightMap = track(bakeGroundLight(baker, casters, frame));
   await pause();
-  const albedo = track(paintGround({ size: quality === 'high' ? 2048 : 1024, extent: GROUND_EXTENT }));
-  const ground = createGround(albedo, lightMap, frame, anisotropy, baker);
+  const painted = paintGround({ size: quality === 'high' ? 2048 : 1024, extent: GROUND_EXTENT });
+  const albedo = track(painted.albedo);
+  const wet = track(painted.wet);
+  // Islak zeminde yansıyan lambalar: yönlü ışıklar (projektörler, kamyonet farları).
+  const groundLamps: GroundLamp[] = LIGHTS.filter((light) => light.target).map((light) => ({
+    position: vec(light.position),
+    radiance: new THREE.Color(light.color).multiplyScalar(light.intensity),
+  }));
+  const ground = createGround(albedo, wet, groundLamps, lightMap, frame, anisotropy, baker);
   track(ground.geometry);
   track(ground.material);
   scene.add(ground);
@@ -368,13 +403,22 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
   );
   const materialFor = (tag: string | undefined, fallback: THREE.Material) =>
     (tag && productMaterials.get(tag as SiteProduct)) || fallback;
-  const addKit = (kit: Kit, material: THREE.Material) => {
-    const geometry = kit.builder.build();
-    if (geometry) kit.root.add(new THREE.Mesh(track(geometry), material));
-    for (const { pivot, builder, tag } of kit.parts) {
-      const partGeometry = builder.build();
-      if (partGeometry) pivot.add(new THREE.Mesh(track(partGeometry), materialFor(tag, material)));
+  // Yakın plan ayrıntı ağları: kamera bölgeye yaklaşınca görünür (`DETAIL`).
+  const detailMeshes: { mesh: THREE.Mesh; center: THREE.Vector3; radius: number }[] = [];
+  const addGeometry = (builder: Builder, parent: THREE.Object3D, material: THREE.Material) => {
+    const geometry = builder.build();
+    if (geometry) parent.add(new THREE.Mesh(track(geometry), material));
+    for (const detail of builder.buildDetails()) {
+      const mesh = new THREE.Mesh(track(detail), material);
+      mesh.visible = false;
+      parent.add(mesh);
+      const sphere = detail.boundingSphere ?? new THREE.Sphere();
+      detailMeshes.push({ mesh, center: sphere.center.clone(), radius: sphere.radius });
     }
+  };
+  const addKit = (kit: Kit, material: THREE.Material) => {
+    addGeometry(kit.builder, kit.root, material);
+    for (const { pivot, builder, tag } of kit.parts) addGeometry(builder, pivot, materialFor(tag, material));
     scene.add(kit.root);
   };
   addKit(scenery, staticMaterial);
@@ -703,7 +747,28 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     return moving;
   };
 
-  const update = (time: number, delta: number) => {
+  // Yakın plan ayrıntısı: kamera her ağın bölgesine DETAIL.distance'tan yakınsa çizilir. Kamera kıpırdamadıkça sınanmaz.
+  let detailEnabled = true;
+  const lastEye = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const detailCenter = new THREE.Vector3();
+  const updateDetails = (eye: THREE.Vector3, force = false) => {
+    if (!force && eye.distanceToSquared(lastEye) < 0.25) return;
+    lastEye.copy(eye);
+    for (const { mesh, center, radius } of detailMeshes) {
+      detailCenter.copy(center).applyMatrix4(mesh.matrixWorld);
+      mesh.visible = detailEnabled && detailCenter.distanceTo(eye) - radius < DETAIL.distance;
+    }
+  };
+
+  const setDetailLevel = (level: SiteDetailLevel) => {
+    SURFACE_UNIFORMS.uDetail.value = level === 0 ? 1 : 0;
+    dust.visible = level === 0;
+    detailEnabled = level < 2;
+    updateDetails(lastEye, true);
+  };
+
+  const update = (time: number, delta: number, eye: THREE.Vector3) => {
+    updateDetails(eye);
     const ambient = ambientMotion ? 1 : 0;
     glowUniforms.uTime.value = time;
     currentUniforms.uTime.value = ambientMotion ? time : 0;
@@ -746,6 +811,7 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     excavatorRig.boom.rotation.z = THREE.MathUtils.degToRad(excavatorState.boom);
     excavatorRig.stick.rotation.z = THREE.MathUtils.degToRad(excavatorState.stick);
     excavatorRig.bucket.rotation.z = THREE.MathUtils.degToRad(excavatorState.bucket);
+    excavatorRig.aim(excavatorState);
 
     turbineState.angle += (ambient * 0.28 + turbineState.boost) * delta;
     turbineRig.rotor.rotation.z = turbineState.angle;
@@ -764,9 +830,13 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     return highlightMoving;
   };
 
+  // Ortak uniform modül düzeyinde: her açılışta yeniden yazılır. Zayıf cihaz yüzey ayrıntısı olmadan başlar.
+  setDetailLevel(initialDetailLevel(quality));
+
   return {
     scene,
     update,
+    setDetailLevel,
     setPointScale: (scale) => {
       glowUniforms.uScale.value = scale;
       dustUniforms.uScale.value = scale;

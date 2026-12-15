@@ -70,6 +70,54 @@ export const PALETTE = {
   forklift: '#e2b02e',
 } as const;
 
+/**
+ * Yüzey türleri (malzeme yanıtı). Renk ve ışık köşeye pişer; yansıma ise ekran kartında, bakış yönüne göre hesaplanır
+ * (`siteSurface.ts`): kamera dönünce metal parlar, cam göğü yansıtır, beton mat kalır.
+ * reflect: dik bakışta yansıtma (boya ve plastik ≈0.04, metal yüksek), gloss: parlaklık (0 mat, 1 ayna gibi),
+ * wear: yakından görülen kenar aşınması ve kırıkların şiddeti.
+ */
+export const FINISHES = {
+  paint: { reflect: 0.045, gloss: 0.5, wear: 0.55 },
+  metal: { reflect: 0.3, gloss: 0.42, wear: 0.15 },
+  darkMetal: { reflect: 0.16, gloss: 0.38, wear: 0.35 },
+  concrete: { reflect: 0.02, gloss: 0.12, wear: 0.45 },
+  glass: { reflect: 0.06, gloss: 0.9, wear: 0 },
+  glaze: { reflect: 0.05, gloss: 0.8, wear: 0.05 },
+  plastic: { reflect: 0.04, gloss: 0.56, wear: 0.15 },
+  rubber: { reflect: 0.03, gloss: 0.3, wear: 0 },
+  wood: { reflect: 0.02, gloss: 0.14, wear: 0.35 },
+  copper: { reflect: 0.42, gloss: 0.5, wear: 0.1 },
+  matte: { reflect: 0.015, gloss: 0.04, wear: 0 },
+} as const;
+export type Finish = keyof typeof FINISHES;
+
+/**
+ * Yansımanın genel ayarları. specular: genel yansıma şiddeti, clamp: bir pikseldeki yansımanın üst sınırı (parlama
+ * patlamasın), edgeWidth: yakın plandaki kenar pahı (m), grime: yüzlerin dibindeki kir (koyulaşma oranı), bounce:
+ * projektör havuzundan yapıların alt ve yan yüzlerine sıçrayan ışık (zeminin yansıtma oranı).
+ * env: gökyüzünün (üst), ufuk pusunun ve aydınlık zeminin (alt) yansımadaki rengi (sRGB).
+ */
+export const SHEEN = {
+  specular: 0.85,
+  clamp: 2.5,
+  edgeWidth: 0.018,
+  grime: 0.22,
+  bounce: 0.14,
+  env: { sky: '#1d2433', horizon: '#4a3a30', ground: '#2a2520' },
+};
+
+/**
+ * Ayrıntı katmanı (LOD): cıvata, menteşe, kaldırma kulağı gibi küçük parçalar bölge bölge (cell m'lik kareler) ayrı
+ * ağlarda durur, kamera bölgeye distance m'den yakınken çizilir. Açılış bakışında (≈150 m) hiçbiri çizilmez.
+ */
+export const DETAIL = { cell: 24, distance: 80 };
+
+/**
+ * Islak zemin: su birikintileri ve tekerlek izleri projektörleri yansıtır. darken: ıslak toprağın koyulaşması,
+ * glint: lamba yansımasının şiddeti, ripple: su yüzeyindeki kırışıklığın yansımayı kırma oranı.
+ */
+export const WET = { darken: 0.45, glint: 0.9, ripple: 0.035 };
+
 /** Zemin dokusunun renkleri (sRGB). */
 export const GROUND_COLORS = {
   earth: '#66584a',
@@ -113,6 +161,46 @@ export const TERRAIN = {
   wavelength: 110,
   corridor: 16,
 };
+
+/**
+ * Boya renginden yüzey türü: modellerdeki yüzlerce parça ayrı ayrı işaretlenmez, rengi hangi malzemeyi anlatıyorsa o
+ * türle yansır. Listede olmayan renk boyalı yüzeydir; parça kendi türünü `finish` ile ayrıca verebilir.
+ */
+const FINISH_BY_PAINT: ReadonlyMap<string, Finish> = new Map<string, Finish>([
+  ...([PALETTE.galvanized, PALETTE.steel, PALETTE.solarFrame] as const).map((paint) => [paint, 'metal'] as const),
+  ...([PALETTE.steelDark, PALETTE.cabinetDark, PALETTE.dark] as const).map((paint) => [paint, 'darkMetal'] as const),
+  ...([PALETTE.concrete, PALETTE.concreteDark, PALETTE.plaster, PALETTE.kiosk, PALETTE.gravel, PALETTE.brick, '#a9a498', ...NATURE.rock] as const).map(
+    (paint) => [paint, 'concrete'] as const,
+  ),
+  ...([PALETTE.glass, PALETTE.solarCell, '#33497a'] as const).map((paint) => [paint, 'glass'] as const),
+  ...([PALETTE.porcelain, PALETTE.resin, '#7f3a28', '#46525a'] as const).map((paint) => [paint, 'glaze'] as const),
+  ...([PALETTE.tire, PALETTE.mat, PALETTE.cable, PALETTE.glove, PALETTE.gloveOrange, '#2b2d31'] as const).map((paint) => [paint, 'rubber'] as const),
+  ...([PALETTE.wood, PALETTE.woodDark, PALETTE.cardboard] as const).map((paint) => [paint, 'wood'] as const),
+  [PALETTE.copper, 'copper'],
+  ...([PALETTE.cone, PALETTE.barrierRed, PALETTE.toilet, PALETTE.helmet, PALETTE.white, PALETTE.hotStick] as const).map(
+    (paint) => [paint, 'plastic'] as const,
+  ),
+  ...(
+    [
+      PALETTE.dirt,
+      PALETTE.trousers,
+      PALETTE.skin,
+      PALETTE.hiVis,
+      PALETTE.hiVisYellow,
+      PALETTE.canopy,
+      '#c08f24',
+      NATURE.trunk,
+      ...NATURE.conifer,
+      ...NATURE.broadleaf,
+      ...NATURE.bush,
+      ...NATURE.tuft,
+    ] as const
+  ).map((paint) => [paint, 'matte'] as const),
+]);
+
+export function finishOf(paint: unknown): Finish {
+  return (typeof paint === 'string' && FINISH_BY_PAINT.get(paint.toLowerCase())) || 'paint';
+}
 
 /** Kendinden ışıklı yüzeyler: renk ve parlaklık çarpanı (1'in üstü ton eşlemede yumuşakça doyar). */
 export const EMISSIVE = {
