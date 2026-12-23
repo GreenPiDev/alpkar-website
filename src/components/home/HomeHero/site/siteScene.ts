@@ -719,8 +719,8 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
       moving = true;
       return next;
     };
-    // Seçimde gerisi belirgin, yalnızca üstüne gelmede hafif kararır.
-    const rest = selected ? FOCUS.dim : hovered ? FOCUS.hoverDim : 1;
+    // Gerisi yalnızca seçimde kararır; üstüne gelmede sahne olduğu gibi kalır, grup aydınlanır.
+    const rest = selected ? FOCUS.dim : 1;
     highlight.scene = approach(highlight.scene, rest);
     const sceneLevel = highlight.scene;
     staticMaterial.color.setScalar(sceneLevel);

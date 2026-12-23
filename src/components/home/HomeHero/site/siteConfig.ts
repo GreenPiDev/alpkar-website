@@ -428,7 +428,8 @@ export const CAMERA = {
  * çerçevenin ekranın boş kalan kısmına oranı, minDistance: en yakın mesafe (m), yawLimit: yaklaşırken açılış
  * yönünden en çok sapma (grubun arkası değil önü görünsün), smoothing: kameranın hedefe süzülme hızı (1/sn; büyük
  * olan hızlı), dim: seçim varken diğer her şeyin parlaklığı. Üstüne gelme vurgusu kullanıcı isteğiyle (14 Aralık 2026: "çok
- * belli olmuyor") güçlendi: grup daha çok parlar, gerisi hafifçe kararır, köşe işaretleri kalınlaştı.
+ * belli olmuyor") güçlendi, köşe işaretleri kalınlaştı. Üstüne gelmede gerisi kararmaz, yalnızca grup aydınlanır
+ * (23 Aralık 2026, kullanıcı kararı: sahne zaten karanlık).
  */
 export const FOCUS = {
   pitch: 32,
@@ -437,9 +438,8 @@ export const FOCUS = {
   yawLimit: 38,
   smoothing: 2.6,
   dim: 0.42,
-  /** Üstüne gelinen grup: parlaklık artışı ve bu sırada gerisinin parlaklığı (grup sahneden ayrışsın). */
-  hover: 0.85,
-  hoverDim: 0.6,
+  /** Üstüne gelinen grubun parlaklık artışı: gerisi kararmadığı için ayrışma yalnızca bundan gelir. */
+  hover: 1.1,
   selected: 0.18,
   /** Zemindeki köşe işaretlerinin kalınlığı ve en uzun kolu (m): kamera uzakta, ince çizgi kaybolur. */
   bracketWidth: 0.5,
