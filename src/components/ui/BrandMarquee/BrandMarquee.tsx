@@ -182,7 +182,8 @@ export function BrandMarquee({ className = '', ...rest }: ComponentProps<'sectio
       {...rest}
       ref={rootRef}
       className={`${styles.section} ${className}`}
-      aria-label={t('brands.title')}
+      // Görünür bir başlığa bağlanmadıysa bölümün adı ekran okuyucuya buradan verilir.
+      aria-label={rest['aria-labelledby'] ? undefined : t('brands.title')}
     >
       <div ref={viewportRef} className={styles.viewport}>
         <div ref={trackRef} className={styles.track}>

@@ -8,7 +8,7 @@ import type { NavMenuEntry } from './navigation';
  * (Alpkar Katalog 2.pdf, Aralık 2026). Eski siteden gelen, katalogda olmayan ürünler (iletkenler, akım ve gerilim
  * transformatörleri, topraklama) ve tek alt ürünü kalan Güvenlik & Koruma grubu silinmedi, `hidden` ile gizlendi: firma
  * isterse işaret kaldırılınca geri gelir.
- * Gizli ürün menüde, ana sayfada, ürün dizisinde görünmez ve adresi açılmaz; metinleri çeviri dosyalarında durur.
+ * Gizli ürün menüde, footer'da, ana sayfa şantiyesinde, ürün dizisinde görünmez ve adresi açılmaz; metinleri çeviri dosyalarında durur.
  * Grup kapağı alt ürünlerinden birinin görseli olabilir; görseli olmayan üründe kapak null'dır (saha fotoğrafı kullanılmaz).
  *
  * Adresler: `/products/:slug` ve alt ürünü olanlarda `/products/:slug/:childSlug`.

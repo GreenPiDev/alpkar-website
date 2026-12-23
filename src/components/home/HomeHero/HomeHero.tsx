@@ -5,7 +5,6 @@ import { FOOTER_PHOTO, heroPhotoSrc, heroPhotoSrcSet } from '../../../content/ho
 import { SITE_PRODUCT_ENTRIES, type SiteProduct } from '../../../content/siteProducts';
 import { useIsMobile, useIsMobilePortrait, usePrefersReducedMotion } from '../../../hooks/useDevice';
 import { setCursorInteractive, setCursorLabel } from '../../ui/CustomCursor/cursorEvents';
-import { BrandMarquee } from '../BrandMarquee/BrandMarquee';
 import type { FrameInset } from './site/SiteCanvas';
 import type { SiteQuality } from './site/siteScene';
 import { SiteBar } from './SiteBar/SiteBar';
@@ -61,7 +60,7 @@ const isSiteProduct = (key: SiteProduct | null) => key !== null && SITE_PRODUCT_
  * butonlarla da seçilir (Ergü'deki lokasyon şeridi gibi); telefonda butonlar bant gibi akar, fare olmadığı için gruplar
  * sırayla kendiliğinden vurgulanır ve adları üstlerinde yazar (tur), parmak değince tur durur. Sahne sürüklenerek çevrilir, işler kendiliğinden olur; tekerlek sahneye yakınlaştırmaz.
  * Firma adı ve sloganı ekranda görünmez, ekran okuyucu ve arama motoru için `h1`'de durur.
- * WebGL yoksa gece trafo merkezi fotoğrafı gösterilir. Alt kenarda marka bandı durur.
+ * WebGL yoksa gece trafo merkezi fotoğrafı gösterilir. Sayfanın tamamı bu sahnedir, altında bölüm ve footer yoktur.
  */
 export function HomeHero() {
   const { t } = useTranslation('home');
@@ -209,7 +208,7 @@ export function HomeHero() {
   }, []);
 
   return (
-    <section className={styles.hero} aria-labelledby={titleId}>
+    <section aria-labelledby={titleId}>
       {/* İmleç burada karışımsız çizilir: tuvalin üstündeki karışım kaydırmayı takıltıyordu (CustomCursor). */}
       <div ref={stageRef} className={styles.stage} data-surface="dark" data-cursor-blend="off" onPointerDown={pauseTour}>
         {hasFailed ? (
@@ -275,8 +274,6 @@ export function HomeHero() {
         </h1>
 
       </div>
-
-      <BrandMarquee className={styles.marquee} data-surface="light" />
     </section>
   );
 }

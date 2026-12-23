@@ -23,8 +23,6 @@ export const MOTION = {
   base: 0.45,
   slow: 0.8,
   stagger: 0.05,
-  // Ürün dizininde önizleme görselinin fareyi izleme gecikmesi.
-  previewFollow: 0.6,
   // Marka bandının akış hızı (px/sn) ve fare üzerine gelince durup yeniden hızlanma süresi.
   brandMarqueeSpeed: 45,
   brandMarqueeSettle: 0.8,

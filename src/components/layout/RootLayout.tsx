@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation } from 'react-router';
 import { MAIN_CONTENT_ID } from '../../content/navigation';
-import { getLocaleFromPathname } from '../../i18n/locale';
+import { getLocaleFromPathname, stripLocale } from '../../i18n/locale';
 import { SmoothScrollProvider } from '../../providers/SmoothScrollProvider';
 import { CustomCursor } from '../ui/CustomCursor/CustomCursor';
 import { Footer } from './Footer/Footer';
@@ -14,6 +14,7 @@ export function RootLayout() {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const locale = getLocaleFromPathname(pathname);
+  const isHome = stripLocale(pathname) === '/';
 
   // Dilin tek doğruluk kaynağı URL'dir.
   useLayoutEffect(() => {
@@ -34,8 +35,9 @@ export function RootLayout() {
       <main id={MAIN_CONTENT_ID} tabIndex={-1}>
         <Outlet />
       </main>
-      {/* Her sayfada ve dil değişiminde baştan kurulur: giriş hareketi yeni sayfanın sonunda yeniden oynar. */}
-      <Footer key={pathname} />
+      {/* Ana sayfa yalnızca 3D şantiyedir, footer diğer sayfalarda görünür. Her sayfada ve dil değişiminde baştan
+          kurulur: giriş hareketi yeni sayfanın sonunda yeniden oynar. */}
+      {!isHome && <Footer key={pathname} />}
       <QuickActions />
       <CustomCursor />
     </SmoothScrollProvider>

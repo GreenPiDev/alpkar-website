@@ -1,3 +1,21 @@
+/*
+ * Birlikte çalışılan markalar: giriş metninin altında, ekran genişliğinde akan bant. Hero'nun yan paylarını taşarak
+ * kenardan kenara uzanır, uçları zemine solar; etiketi giriş metniyle aynı hizadadır.
+ */
+.partners {
+  display: grid;
+  gap: var(--space-md);
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.partnersLabel {
+  padding-inline: var(--gutter);
+  font-size: var(--text-product-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
 .storyStatement {
   max-inline-size: 20em;
   font-family: var(--font-display);

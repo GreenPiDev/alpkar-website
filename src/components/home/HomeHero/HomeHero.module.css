@@ -1,23 +1,4 @@
-/*
- * Açılış bölümü: ilk ekranı tamamen kaplayan 3D gece şantiyesi; marka bandı sahnenin bittiği yerden, açık zeminde
- * başlar.
- */
-.hero {
-  display: flex;
-  flex-direction: column;
-}
-
-/*
- * Marka bandı, sahnenin altında açık zeminli şerit; sahne ile tanıtımın beyanına eşit uzaklıkta durur.
- * Alttaki boşluğu tanıtım bölümünün üst payı verir, ikisi de `--home-band-space`.
- */
-.marquee {
-  padding-block: var(--home-band-space) 0;
-  color: var(--surface-fg);
-  background: var(--surface-bg);
-}
-
-/* Tam ekran sahne: header'ın arkasından ekranın alt kenarına kadar. Zemin, sahnenin sis rengiyle aynı koyulukta. */
+/* Sayfanın tamamı olan tam ekran sahne: header'ın arkasından ekranın alt kenarına kadar. Zemin, sahnenin sis rengiyle aynı koyulukta. */
 .stage {
   position: relative;
   isolation: isolate;
@@ -55,7 +36,7 @@
 }
 
 /*
- * Karartma: üstte header yazıları okunsun, altta sahne marka bandına yumuşak insin, kenarlarda göz ortaya toplansın.
+ * Karartma: üstte header yazıları okunsun, altta buton şeridi zeminden ayrışsın, kenarlarda göz ortaya toplansın.
  * Post-process yerine maliyetsiz CSS katmanı; işaretçiyi almaz.
  */
 .shade {

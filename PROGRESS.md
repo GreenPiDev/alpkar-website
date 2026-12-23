@@ -2,7 +2,7 @@
 
 ## Durum
 
-Alpkar Enerji için şablondan başlandı. Header, layout, sayfa başlıklı hero, bölüm rayı, çok dil altyapısı, özel imleç ve scrollbar hazır. İletişim sayfası gerçek içerik ve çalışan formla hazır. Ürün sayfaları (menüdeki 20 ürün) kaynak siteden alınan içerikle, TR ve EN olarak hazır, tasarımları yapıldı (tarayıcıda henüz kontrol edilmedi). Hizmet sayfaları (4 hizmet) kaynak siteden alınan içerikle, TR ve EN olarak hazır, tasarımları yapıldı (tarayıcıda henüz kontrol edilmedi). Kurumsal sayfalar (hakkımızda, misyon ve vizyon, değerlerimiz) kaynak siteden alınan içerikle, TR ve EN olarak hazır, tasarımları yapıldı (tarayıcıda henüz kontrol edilmedi). Ana sayfa kaynak sitenin ana sayfasındaki içerikle, TR ve EN olarak hazır, tasarımı yapıldı (tarayıcıda henüz kontrol edilmedi). Referanslar sayfası firmanın referans belgesiyle, TR ve EN olarak hazır, tasarımı yapıldı (tarayıcıda henüz kontrol edilmedi).
+Alpkar Enerji için şablondan başlandı. Header, layout, sayfa başlıklı hero, bölüm rayı, çok dil altyapısı, özel imleç ve scrollbar hazır. İletişim sayfası gerçek içerik ve çalışan formla hazır. Ürün sayfaları (menüdeki 20 ürün) kaynak siteden alınan içerikle, TR ve EN olarak hazır, tasarımları yapıldı (tarayıcıda henüz kontrol edilmedi). Hizmet sayfaları (4 hizmet) kaynak siteden alınan içerikle, TR ve EN olarak hazır, tasarımları yapıldı (tarayıcıda henüz kontrol edilmedi). Kurumsal sayfalar (hakkımızda, misyon ve vizyon, değerlerimiz) kaynak siteden alınan içerikle, TR ve EN olarak hazır, tasarımları yapıldı (tarayıcıda henüz kontrol edilmedi). Ana sayfa yalnızca etkileşimli 3D şantiyeden oluşur, altında bölüm ve footer yoktur (23 Aralık 2026). Referanslar sayfası firmanın referans belgesiyle, TR ve EN olarak hazır, tasarımı yapıldı (tarayıcıda henüz kontrol edilmedi).
 
 ## Yeni Projeye Başlarken
 
@@ -20,6 +20,14 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa başlıklı her
 Şablondan kalan `/sample` örnek sayfaları ve header'daki "Tüm Butonlar" menüsü kaldırıldı: `SampleMenu`, `SAMPLE_NAV_ITEMS`, `SHOW_SAMPLE_PAGES`, `DemoPage`, `SectionPage`, `KnowledgePage`, `components/knowledge/`, `ScrollCue` (yalnızca bilgi merkezinde kullanılıyordu), `content/knowledge.ts`, `knowledge` çevirileri ve `public/knowledge-*.svg`. İlgili çeviri anahtarları (`nav.sampleItems`, `nav.sampleMenu`, `scrollCue`, `device`, `demo`) ve `MOTION.scrollCue*` sabitleri de silindi. Bilgi merkezi bir gün gerekirse git geçmişinden geri alınabilir.
 
 ## Yapılanlar
+
+### Ana sayfa yalnızca 3D şantiye (23 Aralık 2026)
+
+- **Kullanıcı isteği:** ana sayfada yalnızca hero'daki 3D model olsun (Ergü'deki gibi). Heronun altındaki bölümler başka sayfada da varsa kaldırılır, yoksa ilgili sayfaya taşınır; ana sayfada footer da olmaz.
+- **Kaldırılanlar** (bilgisi kendi sayfasında zaten var): `HomeAbout` (tanıtım; hakkımızda sayfasının açılışı, faaliyet alanları ve yaklaşımı kapsıyor), `HomeServices` (dört hizmetin birer cümlesi; hizmet sayfaları), `HomeWhy` ("Neden Biz?"; hakkımızdaki "Neden ALPKAR ENERJİ?"), `HomeProducts` (ürün dizini; menü, footer ve şantiyenin kendisi). Bileşenleri, `homeSection.module.css`, `animations/home.ts`, `HomePage.module.css`, `useIsSingleScreen`, `home:about/services/why/products` metinleri (TR, EN), yalnızca onların kullandığı token'lar (`--text-home-statement/section/service/service-number/why-point/product`, `--home-preview-width`, `--home-band-space`) ve `MOTION.previewFollow` silindi. Yatay dizi altyapısı (`animations/horizontal.ts`, `useHorizontalScroll`) bölüm rayının genel özelliği olduğu için kaldı, şu an hiçbir sayfa kullanmıyor.
+- **Taşınan:** marka bandı (başka yerde yoktu). Bileşen `src/components/ui/BrandMarquee/` oldu, hakkımızda sayfasında hero'nun açık zemininde giriş metninin hemen altında duruyor: metin "lider global ve ulusal firmaların distribütörlüğünü yürütmekte" der, markalar onun kanıtı olarak altında akar. Bant ekran genişliğindedir (hero'nun yan paylarını taşar), üstünde giriş metniyle aynı hizada küçük bir etiket var (`brands.title`, "BİRLİKTE ÇALIŞTIĞIMIZ MARKALAR"); bölüm adı bu etikete `aria-labelledby` ile bağlı. Giriş metniyle birlikte yükselerek gelir (`data-intro-rise`).
+- **Footer:** `RootLayout` ana sayfada (`/`, `/en`) footer'ı çizmez. Sayfa, ekranı kaplayan sahneden ibarettir.
+- Tip kontrolü, lint ve build temiz geçti. **Tarayıcıda kontrol edilmedi:** ana sayfada dikey scroll kalmaması (alçak pencerede sahnenin `min-block-size: 30rem` kadar taşması), hakkımızda girişinde bandın aralığı ve etiket hizası (360–1920 px), bandın sürükleme ve hover renklerinin hero içinde çalışması, hareket azaltmada sarmalanan dizilim.
 
 ### Şantiye: makaralar, kepçe ve kamyonet yeniden (15 Aralık 2026)
 
@@ -182,7 +190,7 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa başlıklı her
 - **Firma onayı:** "Tüm hakları saklıdır" telif satırı ve İngilizcesi. KVKK/gizlilik sayfası henüz yok; olunca alt satıra bağlantısı eklenmeli.
 - Tip kontrolü, lint ve build temiz geçti. **Tarayıcıda görsel kontrol yapılmadı.** Kontrol edilecekler: fotoğrafın yaklaşma hızı ve son ölçekte kırpılması, parlak ışıkların üstünde soluk etiketlerin okunurluğu, atfın 360 px'te dizin başlığına değmemesi, 1024 px'te ürün gruplarının iki sütunda kırılması ("Akım ve Gerilim Transformatörleri"), sayfa sonunda header'ın beyaza dönmesi, açık zeminli kapanıştan (ürün teklif çağrısı) ve ana sayfadaki koyu ürün dizininden footer'a geçiş, çentikli cihazlarda alt ve yan güvenli alan.
 
-### Ana sayfa
+### Ana sayfa (23 Aralık 2026'da yalnızca `HomeHero` kaldı, aşağıdaki diğer bölümler silindi; bkz. "Ana sayfa yalnızca 3D şantiye")
 
 - **İçerik kaynağı:** https://alpkarenerji.com.tr/ ana sayfası (2026-12-09'da alındı). Metinler `src/locales/{tr,en}/home.json` içinde, tipli `home` ad alanı. Ana sayfa ilk açılan sayfa olduğu için bu paket ana pakete girer (`src/i18n/index.ts`), sayfa lazy değildir. İngilizce çeviri tamam.
 - **Bölümler ve fikirleri** (`src/components/home/`, ortak parçalar `homeSection.module.css`, ortak hareketler `src/animations/home.ts`):
@@ -317,7 +325,7 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa başlıklı her
 - `vercel.json`: framework Vite, tüm yollar `index.html`'e yeniden yazılıyor (React Router'ın `/about`, `/en/about` gibi doğrudan açılan yolları için).
 - Özel alan adı henüz bağlanmadı.
 
-### Ana sayfa hero'su ve marka bandı
+### Ana sayfa hero'su ve marka bandı (bant 23 Aralık 2026'da hakkımızda sayfasına taşındı)
 
 - Ana sayfa hero'su ekranı kaplayan koyu 3D sahnedir (`100svh`, `HomeHero`). Altında, açık zeminde marka bandı duruyor (görünür başlığı yok, bölüm adı ekran okuyucuya `aria-label` ile verilir). Hero içeriği için bkz. "Ana sayfa".
 - `BrandMarquee` (`src/components/home/BrandMarquee/`) zemini kendisi belirlemiyor, içinde durduğu bölümden alıyor. Logolar `public/brands/*.webp` dosyalarında beyaz tek renk. `--surface-logo-filter` ile açık zeminde siyah, koyu zeminde beyaz çiziliyor. Ayırıcı çizgiler `--surface-hairline` rengini kullanıyor. Kare dosyaların boş üst ve alt payı kırpılıyor (`--brand-cell-ratio: 0.45`, en yüksek logo HES'e göre).
