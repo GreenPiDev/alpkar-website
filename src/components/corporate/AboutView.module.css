@@ -1,11 +1,15 @@
 /*
- * Birlikte çalışılan markalar: giriş metninin altında, ekran genişliğinde akan bant. Hero'nun yan paylarını taşarak
- * kenardan kenara uzanır, uçları zemine solar; etiketi giriş metniyle aynı hizadadır.
+ * Birlikte çalışılan markalar: açılış beyanının hemen altında, ekran genişliğinde akan bant. Hero'nun yan paylarını
+ * taşarak kenardan kenara uzanır, uçları zemine solar. Üstündeki cümleye ve altındaki metne eşit uzaklıktadır (--space-lg).
  */
 .partners {
-  display: grid;
-  gap: var(--space-md);
+  grid-column: 1 / -1;
   margin-inline: calc(var(--gutter) * -1);
+}
+
+/* Bandın altındaki tanıtım metni soluk değil, zeminin ana metin rengindedir (açık zeminde siyah). */
+.partners + p {
+  color: var(--surface-fg);
 }
 
 .partnersLabel {

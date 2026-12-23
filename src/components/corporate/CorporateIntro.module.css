@@ -11,6 +11,7 @@
 
 .text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-lg);
 }
 
@@ -31,7 +32,8 @@
 }
 
 /* SplitText'in kelime maskesi satır kutusu kadardır. Pay verilmezse ş, ç, y gibi harflerin altı kesilir. */
-.lead > * {
+.lead > *,
+.lead strong > * {
   padding-block: 0.15em;
   margin-block: -0.15em;
 }

@@ -11,6 +11,8 @@ type CorporateIntroProps = {
   /** Sayfanın açılış beyanı: büyük yazılır, vurguları vurgu rengindedir. */
   lead: string;
   text: string;
+  /** Beyan ile tamamlayıcı metin arasına giren içerik. */
+  afterLead?: ReactNode;
   /** Beyanın altında, sayfanın dizini gibi ek içerik. */
   children?: ReactNode;
 };
@@ -19,7 +21,7 @@ type CorporateIntroProps = {
  * Kurumsal sayfanın ilk ekranı (hero'nun içeriği): firmanın kendi cümlesiyle büyük bir açılış beyanı,
  * yanında onu tamamlayan kısa metin. Beyanın kelimeleri perde kalkınca sırayla maskesinden çıkar.
  */
-export function CorporateIntro({ lead, text, children }: CorporateIntroProps) {
+export function CorporateIntro({ lead, text, afterLead, children }: CorporateIntroProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -42,6 +44,7 @@ export function CorporateIntro({ lead, text, children }: CorporateIntroProps) {
         <p className={styles.lead} data-intro-lead>
           <RichText text={lead} />
         </p>
+        {afterLead}
         <p className={styles.support} data-intro-rise>
           <RichText text={text} />
         </p>
