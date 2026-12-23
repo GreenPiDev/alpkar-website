@@ -912,7 +912,7 @@ export function buildPile(b: Builder, position: V3, radius: number, height: numb
 
 /** Çelik profil ve boru istifleri. */
 export function buildStacks(b: Builder) {
-  b.place([2, 0, -40], 8, () => {
+  b.place([2, 0, -65], 8, () => {
     for (const x of [-2.6, 0, 2.6]) b.box([0.3, 0.2, 2.4], [x, 0.1, 0], P.wood);
     // Profiller elle istiflenmiş: boyları, uçları ve açıları biraz farklı.
     for (let layer = 0; layer < 2; layer++) {
@@ -925,7 +925,7 @@ export function buildStacks(b: Builder) {
     }
     b.shadowBox([7, 0.9, 2.4], [0, 0.45, 0]);
   });
-  b.place([50, 0, -33], -15, () => {
+  b.place([51, 0, -62], -15, () => {
     const rows = [3, 2, 1];
     rows.forEach((count, layer) => {
       for (let index = 0; index < count; index++) {

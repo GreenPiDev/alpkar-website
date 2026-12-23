@@ -155,7 +155,7 @@ export const NATURE = {
  * başına), wavelength: tepelerin genişliği (m). corridor: enerji hattının altı düz kalır (yarım genişlik).
  */
 export const TERRAIN = {
-  flat: { x0: -86, x1: 80, z0: -98, z1: 54 },
+  flat: { x0: -86, x1: 80, z0: -126, z1: 54 },
   rise: 90,
   height: { base: 8, perMeter: 0.08 },
   wavelength: 110,
@@ -258,101 +258,107 @@ function flood(x: number, z: number, target: Vec3, scale = 1, outer = 52, inner 
 
 export const LIGHTS: readonly BakedLight[] = [
   // Şalt sahası (OG ekipmanları) ve güç trafosu.
-  flood(-47, -14, [-32, 0, -25]),
-  flood(-13, -10.2, [-18, 0, -22], 0.9),
+  flood(-47, -38, [-32, 0, -49]),
+  flood(-13, -34.2, [-18, 0, -46], 0.9),
   // Dağıtım transformatörleri.
-  flood(-4, -21, [-4, 0, -29], 0.8, 50, 20),
+  flood(-4, -45, [-4, 0, -53], 0.8, 50, 20),
   // Trafo merkezi binasının önü (hücreler ve akü odası içeriden de aydınlanır).
-  flood(7, 3.2, [4, 0, -12], 0.9),
+  flood(7, -8, [4, 0, -24], 0.9),
   // Köşkler ve vincin indirdiği köşkün temeli.
-  flood(31, -2, [32, 0, -13], 0.9),
+  flood(31, -18, [32, 0, -29], 0.9),
   // Panolar.
-  flood(11, 12, [8, 0, 5], 0.85, 50, 20),
+  flood(11, 8, [8, 0, 1], 0.85, 50, 20),
   // Kablo makarası sahası.
-  flood(37, 25, [27, 0, 12], 0.9, 50, 20),
-  // Güneş tarlası.
-  flood(45, 31, [54, 0, 10], 0.9, 50, 20),
+  flood(37, 21, [27, 0, 8], 0.9, 50, 20),
+  // Güneş tarlası: ön ve arka sıralar.
+  flood(45, 31, [54, 0, 13], 0.9, 50, 20),
+  flood(44.5, -2, [54, 0, -12], 0.9, 50, 20),
   // Kablo kanalı, ek çadırı ve ekskavatör.
-  flood(-15, 21, [-12, 0, 8], 1, 54, 24),
+  flood(-15, 17, [-12, 0, 4], 1, 54, 24),
   // Kamp ve güvenlik istasyonu.
-  flood(-30, 18, [-36, 0, 9], 0.85, 50, 20),
+  flood(-32, 15, [-37, 0, 2], 0.95, 50, 20),
   // Vinç tabanı.
-  flood(9, -35, [18, 0, -31], 0.7, 50, 20),
+  flood(9, -51, [18, 0, -47], 0.7, 50, 20),
+  // Arka saha: kanat taşıyan tır.
+  flood(20, -59, [27, 0, -68], 0.8, 50, 20),
   // Trafo merkezi binasının içi: tavan lambaları (sıcak beyaz, kısa menzilli).
-  { position: [0, 3.4, -12], color: '#ffe6c4', intensity: 34, range: 11 },
-  { position: [11, 3.4, -12], color: '#ffe6c4', intensity: 26, range: 8 },
+  { position: [0, 3.4, -24], color: '#ffe6c4', intensity: 34, range: 11 },
+  { position: [11, 3.4, -24], color: '#ffe6c4', intensity: 26, range: 8 },
   // Konteyner kapı lambaları (sıcak, kısa menzilli).
-  { position: [-43.65, 2.35, 3.6], color: '#ffb46a', intensity: 9, range: 10 },
-  { position: [-43.65, 4.95, 3.6], color: '#ffb46a', intensity: 6, range: 9 },
+  { position: [-43.65, 2.35, -8.4], color: '#ffb46a', intensity: 9, range: 10 },
+  { position: [-43.65, 4.95, -8.4], color: '#ffb46a', intensity: 6, range: 9 },
   // Köşk kapı lambası.
-  { position: [33, 2.6, -11.4], color: '#ffc98a', intensity: 6, range: 8 },
+  { position: [33, 2.6, -27.4], color: '#ffc98a', intensity: 6, range: 8 },
   // Kamyonetin farları: kapıdan içeri bakar.
   { position: [-2.6, 0.9, 27.7], target: [-2.6, 0, 14], color: '#fff2dc', intensity: 110, range: 22, outer: 26, inner: 10 },
 ];
 
 /** Yerleşim. Değiştirirken kablo ve hat güzergâhları da bu değerlerden türer. */
 export const LAYOUT = {
-  /** Çit: x ve z sınırları, ön kenardaki kapı aralığı (x). */
-  fence: { x0: -66, x1: 62, z0: -44, z1: 34, gate: [-7, 2] as const },
+  /**
+   * Çit: x ve z sınırları, ön kenardaki kapı aralığı (x). Arka kenar -44'ten -76'ya çekildi (kullanıcı isteği,
+   * 23 Aralık 2026: şantiye arkaya doğru genişlesin), bölgeler yeni derinliğe dağıtıldı.
+   */
+  fence: { x0: -66, x1: 62, z0: -76, z1: 34, gate: [-7, 2] as const },
   /** Şalt sahasının çakıl zemini. */
-  yard: { x0: -44, x1: -9, z0: -36, z1: -12 },
+  yard: { x0: -44, x1: -9, z0: -60, z1: -36 },
   /** Enerji nakil direği (kafes kule) ve uzaktaki ikincisi. */
-  pylon: [-58, 0, -27] as Vec3,
+  pylon: [-58, 0, -51] as Vec3,
   /**
    * Uzak direk açılış kadrajında görünsün diye geride, türbinin solunda (kullanıcı isteği, Aralık 2026). Hat bu yüzden
    * çaprazlama geriye gider: direk hatta dik dursun diye döndürülür (derece), hat ondan sonra `lineOut` yönünde ufka uzar.
    */
-  farPylon: [-104, 0, -70] as Vec3,
+  farPylon: [-104, 0, -94] as Vec3,
   farPylonYaw: -43,
   lineOut: [-0.73, -0.68] as const,
   /** Hattın girdiği portal (iki kafes sütun ve kiriş, z boyunca). */
-  gantry: [-40, 0, -27] as Vec3,
+  gantry: [-40, 0, -51] as Vec3,
   /** Fazların z konumları (portal ve direk), teçhizat sırasındaki daralmış konumları. */
-  phaseZ: [-31.5, -27, -22.5] as const,
-  busZ: [-29.5, -27, -24.5] as const,
+  phaseZ: [-55.5, -51, -46.5] as const,
+  busZ: [-53.5, -51, -48.5] as const,
   /** Kurulmakta olan ikinci fider: fazların z konumları (iletkenleri henüz çekilmedi). */
-  busZ2: [-19.5, -17, -14.5] as const,
+  busZ2: [-43.5, -41, -38.5] as const,
   /** Teçhizat sırası (x): parafudr, ayırıcı, kesici. */
   equipmentX: [-35, -31, -27] as const,
   /** Güç trafosunun gövde merkezi (taban y=0); ikinci fiderin boş temeli bunun önünde. */
-  transformer: [-18, 0, -27] as Vec3,
-  secondPlinth: [-18, 0, -17] as Vec3,
+  transformer: [-18, 0, -51] as Vec3,
+  secondPlinth: [-18, 0, -41] as Vec3,
   /** Teslim alınmış dağıtım transformatörleri (kızaklarda): hermetik, genleşme depolu, kuru tip. */
-  distribution: [-4, 0, -29] as Vec3,
+  distribution: [-4, 0, -53] as Vec3,
   /** Trafo merkezi binası (çatısı henüz kapanmamış): merkez, iç ölçüler (x, z), OG odası ile kontrol odası arası (x). */
-  substation: { center: [4, 0, -12] as Vec3, width: 20, depth: 10, partition: 8 },
+  substation: { center: [4, 0, -24] as Vec3, width: 20, depth: 10, partition: 8 },
   /** Köşk sahası: bitmiş beton köşk, sac köşk ve vincin indirdiği prefabrik köşkün temeli. */
-  kiosks: { monoblock: [33, 0, -13] as Vec3, sheetMetal: [41.5, 0, -13] as Vec3, plinth: [24.5, 0, -13] as Vec3 },
+  kiosks: { monoblock: [33, 0, -29] as Vec3, sheetMetal: [41.5, 0, -29] as Vec3, plinth: [24.5, 0, -29] as Vec3 },
   /** Kule vinç. */
-  crane: [18, 0, -31] as Vec3,
+  crane: [18, 0, -47] as Vec3,
   /** Rüzgâr türbini (çitin dışında, arkada). */
-  turbine: [-66, 0, -84] as Vec3,
+  turbine: [-66, 0, -110] as Vec3,
   /** Güneş tarlası: tabla sıraları x boyunca, panel sayısı, sıraların z konumları; son sıra yarım kurulu. */
-  solar: { x0: 47, columns: 6, moduleWidth: 2.2, rows: [-5, 2, 9, 16, 23] as const, installedInLastRow: 3 },
+  solar: { x0: 47, columns: 6, moduleWidth: 2.2, rows: [-17, -7, 3, 13, 23] as const, installedInLastRow: 3 },
   /** Kablo kanalı güzergâhı (trafo merkezinden ekskavatöre). */
   trench: [
-    [-4, 0, -6.5],
-    [-5, 0, 1],
-    [-9, 0, 7],
-    [-15, 0, 11.5],
-    [-22, 0, 13],
+    [-4, 0, -18.5],
+    [-5, 0, -3],
+    [-9, 0, 3],
+    [-15, 0, 7.5],
+    [-22, 0, 9],
   ] as readonly Vec3[],
   /** Kanalda kablonun döşendiği kısım: güzergâhın bu oranına kadar. */
-  cableLaid: 0.62,
-  excavator: [-26.2, 0, 13.9] as Vec3,
+  cableLaid: 0.7,
+  excavator: [-26.2, 0, 9.9] as Vec3,
   /** Kablo ek çadırı (kanalın üstünde) ve kablo başlığı sehpası. */
-  jointTent: [-7.2, 0, 4.2] as Vec3,
-  terminationStand: [-14, 0, 3] as Vec3,
+  jointTent: [-7.2, 0, 0.2] as Vec3,
+  terminationStand: [-14, 0, -1] as Vec3,
   /** Kablo makarası sahası (sol ön köşe, makaralar x ve z boyunca dizilir). */
-  drumYard: [19, 0, 5] as Vec3,
+  drumYard: [19, 0, 1] as Vec3,
   /** Panolar: paletteki dizi (sol ucu) ve forkliftin yeri. */
-  panels: [4.5, 0, 6.5] as Vec3,
-  forklift: [15, 0, 8.5] as Vec3,
+  panels: [4.5, 0, 2.5] as Vec3,
+  forklift: [15, 0, 4.5] as Vec3,
   /** Elektriksel güvenlik istasyonu (kampın yanında). */
-  safety: [-36, 0, 12] as Vec3,
-  containers: [-46, 0, 2] as Vec3,
+  safety: [-36, 0, 6] as Vec3,
+  containers: [-46, 0, -10] as Vec3,
   pickup: [-2.6, 0, 30] as Vec3,
-  bladeTruck: [28, 0, -38] as Vec3,
+  bladeTruck: [28, 0, -68] as Vec3,
 } as const;
 
 /**

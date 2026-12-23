@@ -135,7 +135,7 @@ export function buildNature(b: Builder) {
     const angle = (grove / groves) * Math.PI * 2 + rand() * 0.3;
     const distance = 100 + rand() * 100;
     const cx = Math.cos(angle) * distance * 1.1;
-    const cz = Math.sin(angle) * distance - 14;
+    const cz = Math.sin(angle) * distance - 30;
     const count = 3 + Math.floor(rand() * 6);
     const coniferous = rand() > 0.45;
     for (let tree = 0; tree < count; tree++) {
@@ -163,7 +163,7 @@ export function buildNature(b: Builder) {
     d -= x1 - x0;
     return [x0, z1 - d, -1, 0];
   };
-  for (let index = 0; index < 200; index++) {
+  for (let index = 0; index < 230; index++) {
     const [fx, fz, nx, nz] = pointOnFence(rand());
     if (nz === 1 && fx > gate[0] - 3 && fx < gate[1] + 3) continue;
     const out = rand() * rand() * 9 + 0.6;
@@ -175,7 +175,7 @@ export function buildNature(b: Builder) {
     else tuft(b, x, z, 0.5 + rand() * 0.4, rand);
   }
   // Çitin içinde, dibinde ot öbekleri (biçilmemiş şerit).
-  for (let index = 0; index < 100; index++) {
+  for (let index = 0; index < 115; index++) {
     const [fx, fz, nx, nz] = pointOnFence(rand());
     if (nz === 1 && fx > gate[0] - 3 && fx < gate[1] + 3) continue;
     tuft(b, fx - nx * (0.4 + rand() * 1.2), fz - nz * (0.4 + rand() * 1.2), 0.35 + rand() * 0.3, rand);
@@ -191,15 +191,15 @@ export function buildNature(b: Builder) {
 
   // Taşlar: yığınların, kanalın ve çitin çevresinde birkaç küme.
   const rockSpots: [number, number, number][] = [
-    [-50, -38, 4],
-    [-46, -6, 3],
-    [-20, 16, 3],
-    [-1, 12, 2.5],
-    [46, -30, 4],
+    [-50, -68, 4],
+    [-46, -28, 3],
+    [-20, 13, 3],
+    [-10, 11, 2.5],
+    [55, -48, 4],
     [-60, 26, 4],
     [58, 30, 3],
-    [-60, -40, 3],
-    [10, -40, 3],
+    [-60, -72, 3],
+    [-26, -68, 3],
     [38, 28, 3],
   ];
   for (const [cx, cz, spread] of rockSpots) {
@@ -213,7 +213,7 @@ export function buildNature(b: Builder) {
     const angle = rand() * Math.PI * 2;
     const distance = 75 + rand() * 70;
     const x = Math.cos(angle) * distance;
-    const z = Math.sin(angle) * distance * 0.8 - 6;
+    const z = Math.sin(angle) * distance * 0.95 - 22;
     if (fenceDistance(x, z) < 4 || onRoad(x, z)) continue;
     rock(b, [x, 0, z], 0.5 + rand() * 1.3, rand);
   }

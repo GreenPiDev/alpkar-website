@@ -117,7 +117,12 @@ export type Site = {
   dispose: () => void;
 };
 
+/**
+ * Zemin dokusunun kapladığı kare: yarı kenarı ve merkezinin z'si (m). Merkez geride: şantiye arkaya uzanır, aynı
+ * çözünürlükle hem çevre yolu hem türbinin temeli dokunun içinde kalır.
+ */
 const GROUND_EXTENT = 100;
+const GROUND_CENTER_Z = -26;
 /** Vurgunun (parlaklık, karartma, köşe işaretleri) hedefe süzülme hızı (1/sn). */
 const HIGHLIGHT_SPEED = 7;
 
@@ -276,42 +281,42 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     [0.8, -1.4, 20],
   ].forEach(([dx, dz, yaw], index) => buildBarrier(b, [trenchEnd.x + dx, 0, trenchEnd.z + dz], yaw, index % 2 === 1));
   for (const [x, z] of [
-    [-3, 3.5],
-    [-7.6, 9.8],
-    [-12.4, 13.6],
-    [-3.4, 8.2],
+    [-3, -0.5],
+    [-7.6, 5.8],
+    [-12.4, 9.6],
+    [-3.4, 4.2],
     [-6.2, 26],
     [1.2, 26],
-    [20.6, -9.4],
-    [28.6, -9.6],
-    [-17.6, -10],
-    [-16, -11.4],
+    [20.6, -25.4],
+    [28.6, -25.6],
+    [-17.6, -34],
+    [-16, -35.4],
   ] as const) {
     buildCone(b, [x, 0, z]);
   }
   // Ana yolun kanalı geçtiği yerde çelik plaka.
-  b.box([2.6, 0.05, 3.2], [-4.5, 0.03, -2.2], P.steelDark, { rotation: [0, 30, 0] });
-  buildPile(b, [-54, 0, -38], 3.2, 2.3, P.gravel);
-  buildPile(b, [-48.5, 0, -40.5], 2.4, 1.6, '#a08a63');
+  b.box([2.6, 0.05, 3.2], [-4.3, 0.03, -14.1], P.steelDark, { rotation: [0, 30, 0] });
+  buildPile(b, [-54, 0, -68], 3.2, 2.3, P.gravel);
+  buildPile(b, [-48.5, 0, -70.5], 2.4, 1.6, '#a08a63');
 
   // İşçiler.
-  const weldOrigin = new THREE.Vector3(-27.15, 0.75, -13.1);
-  buildWorker(b, [-27.9, 0, -13.6], -37, 'weld');
-  buildWorker(b, [-2.4, 0.3, -14.2], 90, 'work');
-  buildWorker(b, [11.6, 0.3, -12.5], 0, 'work');
-  buildWorker(b, [21.6, 0, -10.6], -40, 'point');
-  buildWorker(b, [27.6, 0, -10.4], 200, 'stand');
-  buildWorker(b, [-1, 0, -26.2], 160, 'point');
-  buildWorker(b, [-6.3, 0, 5.1], 210, 'weld');
-  buildWorker(b, [-12.6, 0, 4.6], 110, 'stand');
-  buildWorker(b, [9.8, 0, 8.6], 180, 'point');
-  buildWorker(b, [30, 0, 20.5], 150, 'stand');
-  buildWorker(b, [26.5, 0, 18.4], 220, 'work');
-  buildWorker(b, [-35.6, 0, 14.6], 90, 'work');
-  buildWorker(b, [-42.4, 0, 5.6], -30, 'stand');
-  buildWorker(b, [-41.5, 0, 4.5], 150, 'stand');
+  const weldOrigin = new THREE.Vector3(-27.15, 0.75, -37.1);
+  buildWorker(b, [-27.9, 0, -37.6], -37, 'weld');
+  buildWorker(b, [-2.4, 0.3, -26.2], 90, 'work');
+  buildWorker(b, [11.6, 0.3, -24.5], 0, 'work');
+  buildWorker(b, [21.6, 0, -26.6], -40, 'point');
+  buildWorker(b, [27.6, 0, -26.4], 200, 'stand');
+  buildWorker(b, [-1, 0, -50.2], 160, 'point');
+  buildWorker(b, [-6.3, 0, 1.1], 210, 'weld');
+  buildWorker(b, [-12.6, 0, 0.6], 110, 'stand');
+  buildWorker(b, [9.8, 0, 4.6], 180, 'point');
+  buildWorker(b, [30, 0, 16.5], 150, 'stand');
+  buildWorker(b, [26.5, 0, 14.4], 220, 'work');
+  buildWorker(b, [-35.6, 0, 8.6], 90, 'work');
+  buildWorker(b, [-42.4, 0, -6.4], -30, 'stand');
+  buildWorker(b, [-41.5, 0, -7.5], 150, 'stand');
   buildWorker(b, [-0.6, 0, 31.6], 200, 'stand');
-  buildWorker(b, [-23, 0, 15.7], 125, 'point');
+  buildWorker(b, [-23, 0, 11.7], 125, 'point');
   buildWorker(b, [52, 0, 26.8], 90, 'work');
   await pause();
 
@@ -379,10 +384,10 @@ export async function createSite({ quality, ambientMotion, anisotropy, pause }: 
     ...Object.values(kits).flatMap((kit) => kit.builder.casters),
     ...[...products.values()].flatMap((kit) => kit.builder.casters),
   ];
-  const frame = { size: quality === 'high' ? 1280 : 768, extent: GROUND_EXTENT };
+  const frame = { size: quality === 'high' ? 1280 : 768, extent: GROUND_EXTENT, centerZ: GROUND_CENTER_Z };
   const lightMap = track(bakeGroundLight(baker, casters, frame));
   await pause();
-  const painted = paintGround({ size: quality === 'high' ? 2048 : 1024, extent: GROUND_EXTENT });
+  const painted = paintGround({ size: quality === 'high' ? 2048 : 1024, extent: GROUND_EXTENT, centerZ: GROUND_CENTER_Z });
   const albedo = track(painted.albedo);
   const wet = track(painted.wet);
   // Islak zeminde yansıyan lambalar: yönlü ışıklar (projektörler, kamyonet farları).

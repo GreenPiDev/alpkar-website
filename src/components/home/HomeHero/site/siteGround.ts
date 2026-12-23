@@ -107,7 +107,7 @@ function random(seed: number) {
 const WET_DIVISOR = 4;
 
 export function paintGround(frame: GroundFrame) {
-  const { size, extent } = frame;
+  const { size, extent, centerZ } = frame;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -130,7 +130,7 @@ export function paintGround(frame: GroundFrame) {
   const scale = size / (extent * 2);
   const px = (meters: number) => meters * scale;
   const x = (value: number) => (value + extent) * scale;
-  const z = (value: number) => (value + extent) * scale;
+  const z = (value: number) => (value - centerZ + extent) * scale;
   const rand = random(7);
 
   const blot = (cx: number, cy: number, radius: number, color: string, alpha: number) => {
@@ -222,32 +222,36 @@ export function paintGround(frame: GroundFrame) {
     context.stroke();
   };
   const gateX = (LAYOUT.fence.gate[0] + LAYOUT.fence.gate[1]) / 2;
-  stroke([[gateX, z1], [gateX, extent]], 7.5, G.asphalt, 1.5);
+  stroke([[gateX, z1], [gateX, centerZ + extent]], 7.5, G.asphalt, 1.5);
   // Ana yol kapıdan trafo merkezinin önüne, oradan şalt sahasına; vinç yolu köşk sahasına ve vincin dibine; kamp
   // yolu; makara ve pano sahalarına kol.
   const haulRoad: [number, number][] = [
     [gateX, z1 + 1],
     [gateX, 20],
-    [-1, 0],
-    [-8, -4],
-    [-22, -7],
-    [-34, -8],
+    [-1, -12],
+    [-8, -16],
+    [-16, -25],
+    [-26, -31],
+    [-36, -32],
   ];
   const craneRoad: [number, number][] = [
-    [-1, 0],
-    [12, -3],
-    [22, -6],
-    [36, -7],
-    [46, -8.5],
-    [48, -24],
-    [30, -35],
-    [14, -38],
+    [-1, -12],
+    [12, -13.6],
+    [18.5, -13.4],
+    [25, -22],
+    [36, -23],
+    [46.5, -23.6],
+    [49, -32],
+    [49, -44],
+    [42, -59],
+    [28, -66],
+    [14, -68],
   ];
   const yardRoad: [number, number][] = [
-    [gateX, 22],
-    [14, 19.5],
-    [38, 19.5],
-    [44, 12],
+    [gateX, 20],
+    [14, 15.5],
+    [38, 15.5],
+    [44, 8],
   ];
   // Çitin dışında toprak çevre yolu (kapalı halka) ve üstünde tekerlek izleri.
   const perimeter = perimeterRoadPoints();
@@ -275,7 +279,7 @@ export function paintGround(frame: GroundFrame) {
   stroke(haulRoad, 6.5, G.track, 2.5);
   stroke(craneRoad, 6, G.track, 2.5);
   stroke(yardRoad, 5.5, G.track, 2.5);
-  stroke([[-8, -4], [-26, 0], [-40, 6]], 5, G.track, 2);
+  stroke([[-8, -16], [-26, -12], [-40, -6]], 5, G.track, 2);
 
   // Tekerlek izleri: yolların üstünde ince, hafif kıvrımlı çiftler.
   context.globalAlpha = 0.5;
@@ -356,14 +360,14 @@ export function paintGround(frame: GroundFrame) {
   // Su birikintileri: üst üste binen elipslerden düzensiz biçim, çevresinde ıslak koyu toprak.
   const wetLobes: number[][] = [];
   for (const [px0, pz0, rx, rz] of [
-    [-6, 9, 2.2, 1.1],
-    [14, -1, 1.6, 0.9],
-    [-28, -6, 2.8, 1.2],
+    [-6, 5, 2.2, 1.1],
+    [14, -13, 1.6, 0.9],
+    [-28, -30, 2.8, 1.2],
     [-1.5, 22, 1.8, 0.8],
-    [24, 23, 1.3, 0.7],
-    [-38, 10, 1.6, 0.8],
-    [40, -3, 2, 1],
-    [-14, -40, 1.8, 0.9],
+    [24, 19, 1.3, 0.7],
+    [-38, 1, 1.6, 0.8],
+    [40, -19, 2, 1],
+    [-14, -66, 1.8, 0.9],
   ] as const) {
     const lobes = Array.from({ length: 4 }, () => [
       px0 + (rand() - 0.5) * rx,
@@ -401,7 +405,7 @@ export function paintGround(frame: GroundFrame) {
         const dz = next[1] - previous[1];
         const length = Math.hypot(dx, dz) || 1;
         const wx = (rx + (-dz / length) * offset + extent) * wetScale;
-        const wz = (rz + (dx / length) * offset + extent) * wetScale;
+        const wz = (rz + (dx / length) * offset - centerZ + extent) * wetScale;
         if (index === 0) wetContext.moveTo(wx, wz);
         else wetContext.lineTo(wx, wz);
       });
@@ -422,7 +426,7 @@ export function paintGround(frame: GroundFrame) {
     wetContext.fillStyle = shade;
     for (const [lx, lz, lrx, lrz, angle] of wetLobes) {
       wetContext.beginPath();
-      wetContext.ellipse((lx + extent) * wetScale, (lz + extent) * wetScale, (lrx + grow) * wetScale, (lrz + grow) * wetScale, angle, 0, Math.PI * 2);
+      wetContext.ellipse((lx + extent) * wetScale, (lz - centerZ + extent) * wetScale, (lrx + grow) * wetScale, (lrz + grow) * wetScale, angle, 0, Math.PI * 2);
       wetContext.fill();
     }
   }
@@ -486,8 +490,8 @@ export function createGround(
     const pz = position.getZ(index);
     position.setY(index, terrainHeight(px, pz));
     const u = (px + frame.extent) / (frame.extent * 2);
-    // Tuvalin üst satırı (v = 1) dünyada z = -extent.
-    const v = 1 - (pz + frame.extent) / (frame.extent * 2);
+    // Tuvalin üst satırı (v = 1) dünyada z = centerZ - extent.
+    const v = 1 - (pz - frame.centerZ + frame.extent) / (frame.extent * 2);
     uv.setXY(index, u, v);
   }
   geometry.computeVertexNormals();

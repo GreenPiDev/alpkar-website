@@ -204,8 +204,8 @@ function boxBlur(data: Float32Array, width: number, height: number, radius: numb
   }
 }
 
-/** Zemin dokusunun dünya koordinatına eşlenmesi: kare, merkezde, kenarı 2 × extent metre. */
-export type GroundFrame = { size: number; extent: number };
+/** Zemin dokusunun dünya koordinatına eşlenmesi: kenarı 2 × extent metre olan kare, merkezi (0, centerZ). */
+export type GroundFrame = { size: number; extent: number; centerZ: number };
 
 /**
  * Bir bölgenin maskesi: beyaz zemine siyah çokgenler çizilir, okunur ve bulanıklaştırılır (1 açık, 0 gölge).
@@ -233,7 +233,7 @@ function polygonMask(
     context.beginPath();
     points.forEach((point, index) => {
       const px = (point.x + frame.extent) * scale - x0;
-      const py = (point.y + frame.extent) * scale - y0;
+      const py = (point.y - frame.centerZ + frame.extent) * scale - y0;
       if (index === 0) context.moveTo(px, py);
       else context.lineTo(px, py);
     });
@@ -256,7 +256,7 @@ function toSrgb(value: number) {
  * ardından temas karartması. Sonuç sRGB kodlu tuvale yazılır (koyu tonlarda bant oluşmaz).
  */
 export function bakeGroundLight(baker: Baker, casters: readonly Caster[], frame: GroundFrame) {
-  const { size, extent } = frame;
+  const { size, extent, centerZ } = frame;
   const metersPerPixel = (extent * 2) / size;
   const pixelsPerMeter = 1 / metersPerPixel;
   const light = new Float32Array(size * size * 3);
@@ -310,9 +310,9 @@ export function bakeGroundLight(baker: Baker, casters: readonly Caster[], frame:
   baker.lights.forEach((source, lightIndex) => {
     const { position, range } = source;
     const x0 = Math.max(0, Math.floor((position.x - range + extent) * pixelsPerMeter));
-    const y0 = Math.max(0, Math.floor((position.z - range + extent) * pixelsPerMeter));
+    const y0 = Math.max(0, Math.floor((position.z - range - centerZ + extent) * pixelsPerMeter));
     const x1 = Math.min(size, Math.ceil((position.x + range + extent) * pixelsPerMeter));
-    const y1 = Math.min(size, Math.ceil((position.z + range + extent) * pixelsPerMeter));
+    const y1 = Math.min(size, Math.ceil((position.z + range - centerZ + extent) * pixelsPerMeter));
     const width = x1 - x0;
     const height = y1 - y0;
     if (width <= 0 || height <= 0) return;
@@ -333,7 +333,7 @@ export function bakeGroundLight(baker: Baker, casters: readonly Caster[], frame:
     const { r, g, b } = source.color;
 
     for (let y = 0; y < height; y++) {
-      const z = worldX(y0 + y);
+      const z = worldX(y0 + y) + centerZ;
       for (let x = 0; x < width; x++) {
         const visibility = mask[y * width + x];
         if (visibility <= 0.001) continue;

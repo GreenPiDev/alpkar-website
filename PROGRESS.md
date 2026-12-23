@@ -21,6 +21,16 @@ Alpkar Enerji için şablondan başlandı. Header, layout, sayfa başlıklı her
 
 ## Yapılanlar
 
+### Şantiye arkaya doğru genişledi (23 Aralık 2026)
+
+- **Kullanıcı isteği:** uzun kenar aynı kalsın, kısa kenarlar uzasın; şantiye arkaya doğru genişlesin, öğeler dağıtılsın, çevre yolu yeni sınıra taşınsın.
+- **Sınır:** çitin arka kenarı z = -44'ten -76'ya çekildi (128×78 m → 128×110 m, `LAYOUT.fence`). Ön kenar, kapı ve genişlik aynı. Çevre yolu, araçları, çit ve bitkiler bu değerden türediği için kendiliğinden taşındı.
+- **Dağılım** (geriye kayma): şalt sahası, güç trafosu, direkler ve dağıtım trafoları 24 m; kanat tırı 30 m; köşkler ve vinç 16 m; trafo merkezi ve kamp 12 m; güvenlik istasyonu 6 m; makaralar, panolar, ek çadırı ve kepçe 4 m. Güneş sıralarının aralığı 7'den 10 m'ye çıktı. Türbin yeni çevre yolunun dışına (z = -110) alındı. İç yollar, kablo kanalı, işçiler, güzergâhlar, koniler, birikintiler ve taşlar buna göre taşındı.
+- **Işık:** projektörler bölgeleriyle taşındı; arka güneş sıraları ve kanat tırı için iki kule eklendi (11 → 13).
+- **Zemin dokusu:** kare aynı boyda, merkezi geriye alındı (`GROUND_CENTER_Z`, `GroundFrame.centerZ`); çözünürlük değişmedi.
+- **Kamera değişmedi:** projeksiyon hesabında arka çit, direkler ve türbin eskisine yakın yerde kadraja giriyor.
+- Modeller Node'da kurulup denetlendi: bölgeler ve kuleler birbirine girmiyor, işçi güzergâhları ve çevre yolu temiz. Tip kontrolü, lint ve build temiz. **Tarayıcıda kontrol edilmedi:** bölgeler arasındaki boşlukların dengesi, yeni kulelerin ışık dozu, ürün adlarının ve arka bölgelerin açılış bakışında okunması.
+
 ### Ana sayfa yalnızca 3D şantiye (23 Aralık 2026)
 
 - **Kullanıcı isteği:** ana sayfada yalnızca hero'daki 3D model olsun (Ergü'deki gibi). Heronun altındaki bölümler başka sayfada da varsa kaldırılır, yoksa ilgili sayfaya taşınır; ana sayfada footer da olmaz.

@@ -22,17 +22,17 @@ type Route = {
 /** Güzergâhlar yollar ve sahalar arasındaki boşluklardan geçer, modellerin içinden geçmez. */
 const ROUTES: readonly Route[] = [
   // Kapıdan trafo merkezinin önüne.
-  { points: [[0.4, 29], [-0.4, 20], [0.8, 2], [3.4, -2.8]], speed: 1.35, pause: [2, 4], vest: P.hiVis },
+  { points: [[0.4, 29], [-0.4, 20], [0.8, -10], [3.4, -14.8]], speed: 1.35, pause: [2, 4], vest: P.hiVis },
   // Kamptan güvenlik istasyonunun önüne.
-  { points: [[-44, 6.2], [-43, 15.2], [-33, 15.4]], speed: 1.2, pause: [3, 6], vest: P.hiVisYellow },
+  { points: [[-44, -5.8], [-43, 9.2], [-33, 9.4]], speed: 1.2, pause: [3, 6], vest: P.hiVisYellow },
   // Makara sahasında iki sıra arası.
-  { points: [[18.4, 13.3], [36, 13.3]], speed: 1.25, pause: [2, 5], vest: P.hiVis },
+  { points: [[18.4, 9.3], [36, 9.3]], speed: 1.25, pause: [2, 5], vest: P.hiVis },
   // Köşklerin önü.
-  { points: [[20, -8.4], [44.5, -8.4]], speed: 1.3, pause: [2.5, 5], vest: P.hiVisYellow },
+  { points: [[20, -24.4], [44.5, -24.4]], speed: 1.3, pause: [2.5, 5], vest: P.hiVisYellow },
   // Şalt sahasında iki fider arası.
-  { points: [[-38, -22], [-13, -22]], speed: 1.15, pause: [3, 6], vest: P.hiVis },
+  { points: [[-38, -46], [-13, -46]], speed: 1.15, pause: [3, 6], vest: P.hiVis },
   // Güneş tarlasında iki sıra arası.
-  { points: [[46, 12.5], [60.5, 12.5]], speed: 1.1, pause: [3, 7], vest: P.hiVisYellow },
+  { points: [[46, 9.5], [60.5, 9.5]], speed: 1.1, pause: [3, 7], vest: P.hiVisYellow },
 ];
 
 const HIP = 0.85;
